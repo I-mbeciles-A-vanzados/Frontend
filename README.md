@@ -33,8 +33,12 @@ npm run dev
 
 * `React`
   * Librería para construir interfaces de usuario.
-* `Vite` 
+* `Vite`
   * Herramienta de desarrollo rápida para React.
+* `React Router DOM`
+  * Manejo de rutas en la aplicación.
+* `axios`
+  * Sirve para la comunicación con una API desde el Front.
 
 ## Testing
 
