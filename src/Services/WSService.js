@@ -17,23 +17,23 @@ const createWSService = () => {
     }
   };
 
-  // Construye la URL base del WS
-  const buildUrl = () => {
+  // Construye la URL del WS para un canal específico
+  const buildUrl = (path = '') => {
     const env = import.meta.env.VITE_WS_URI;
-    if (env && typeof env === 'string' && env.length > 0) {
-      return env.replace(/\/$/, '');
-    }
-    return DEFAULT_HOST;
+    const base = (env && typeof env === 'string' && env.length > 0)
+      ? env.replace(/\/$/, '')
+      : DEFAULT_HOST;
+    return path ? `${base}/${path}` : base;
   };
 
-  // Crea la conexion con el WS
-  const connect = () => {
+  // Crea la conexion con el canal WS indicado
+  const connect = (path = '') => {
     // Si ya hay una conexion abierta o en proceso, ignorar
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
       return;
     }
 
-    const wsUrl = buildUrl();
+    const wsUrl = buildUrl(path);
     console.log('WSService: connecting to', wsUrl);
 
     try {
@@ -54,10 +54,10 @@ const createWSService = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        if (Array.isArray(data)) {
-          emit('message', data);
-        } else if (data && data.type) {
-          emit(data.type, data.payload);
+        // El backend envía { "event": "nombre", ...resto }
+        // Se emite con el nombre del evento y se pasa el objeto completo al listener.
+        if (data && data.event) {
+          emit(data.event, data);
         } else {
           emit('message', data);
         }
@@ -74,7 +74,7 @@ const createWSService = () => {
       ws = null;
       // Reconectar automaticamente solo si el cierre no fue intencional
       if (!intentionalClose) {
-        setTimeout(() => connect(), 3000);
+        setTimeout(() => connect(path), 3000);
       }
     };
 
@@ -124,5 +124,6 @@ const createWSService = () => {
 };
 
 export {
-  createWSService
+    createWSService
 };
+
