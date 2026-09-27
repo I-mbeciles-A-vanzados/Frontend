@@ -56,6 +56,22 @@ export function clearGame() {
   localStorage.removeItem(GAME_KEY);
 }
 
+// Club API
+export function saveClub(club) {
+  if (!club || !club.id) throw new Error('saveClub: club must have id');
+  setJSON(CLUB_KEY, club);
+  return club;
+}
+export function getClub() {
+  return getJSON(CLUB_KEY, null);
+}
+export function getClubId() {
+  return getClub()?.id ?? null;
+}
+export function clearClub() {
+  localStorage.removeItem(CLUB_KEY);
+}
+
 // Utilities
 export function clearAllStorage() {
   clearUser();
