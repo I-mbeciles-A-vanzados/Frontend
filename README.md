@@ -23,18 +23,46 @@ npm run dev
 
 ## Estructura del Proyecto
 
-<!-- Poner la estructura xd -->
+```
+Frontend/
+├── public/
+├── src/
+│   ├── Components/
+│   ├── Containers/
+│   ├── Pages/
+│   ├── Services/
+│   ├── Styles/
+│   ├── Test/
+│   ├── App.jsx
+│   └── main.jsx
+├── index.html
+├── vite.config.js
+├── eslint.config.js
+└── package.json
+```
 
 ### Directorios
 
-<!-- Poner que contiene cada Directorio -->
+| Directorio | Descripción |
+|---|---|
+| `public/` | Archivos estáticos servidos directamente (imágenes, íconos, etc.) |
+| `src/Components/` | Componentes de UI reutilizables |
+| `src/Containers/` | Componentes con lógica de negocio y estado, que conectan servicios y componentes de UI |
+| `src/Pages/` | Componentes que representan páginas completas/rutas de la aplicación |
+| `src/Services/` | Módulos para comunicación con la API |
+| `src/Styles/` | Archivos CSS/estilos globales |
+| `src/Test/` | Tests unitarios, de integración y E2E del proyecto |
 
 ## Tegnologias Usadas
 
 * `React`
   * Librería para construir interfaces de usuario.
-* `Vite` 
+* `Vite`
   * Herramienta de desarrollo rápida para React.
+* `React Router DOM`
+  * Manejo de rutas en la aplicación.
+* `axios`
+  * Sirve para la comunicación con una API desde el Front.
 
 ## Testing
 
@@ -46,7 +74,12 @@ El proyecto cuenta con varios tests organizados en tres niveles:
 
 ### Estructura de Test
 
-<!-- Poner aca la estructura de los Test -->
+```
+src/Test/
+├── Unit/                    # Tests unitarios de componentes y servicios
+├── Integration/             # Tests de integración entre módulos
+└── E2E/                     # Tests End-to-End de flujos completos
+```
 
 ### Instalación de las Dependencias de los Test
 
