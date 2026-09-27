@@ -8,4 +8,9 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  test: {
+    environment: 'jsdom',  // Simula el navegador (localStorage, WebSocket, etc.)
+    globals: true,         // Permite usar describe/it/expect sin importarlos
+    include: ['src/Test/**/*.test.js'],
+  },
 })
