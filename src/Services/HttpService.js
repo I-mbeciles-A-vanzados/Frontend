@@ -21,6 +21,21 @@ const crearLiga = async (ligaData) => {
   return res.data
 }
 
+/*
+    ========== CLUB ==========
+*/
+
+const obtenerClub = async () => {
+  // const res = await api.get("/club")
+  // return res.data
+
+  // Ejemplo
+  return {
+    nombre: "FC Antigravity",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
+  }
+}
+
 /* 
     * Creamos un objeto para agrupar todas las funciones del servicio, para luego llamarlas mas facilmente.
     Por ejemplo, importamos HttpService y despues lo usamos HttpService.crearLiga(data).
@@ -28,6 +43,7 @@ const crearLiga = async (ligaData) => {
 
 const HttpService = {
   crearLiga,
+  obtenerClub,
 }
 
 export default HttpService
