@@ -26,14 +26,14 @@ const crearLiga = async (ligaData) => {
 */
 
 const obtenerClub = async () => {
-  // const res = await api.get("/club")
-  // return res.data
+  const res = await api.get("/mis_clubes")
+  return res.data
 
   // Ejemplo
-  return {
-    nombre: "FC Antigravity",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
-  }
+  //return {
+    //nombre: "FC Antigravity",
+    //logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
+  //}
 }
 
 /* 
