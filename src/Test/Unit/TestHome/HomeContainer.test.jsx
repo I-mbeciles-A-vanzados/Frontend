@@ -1,0 +1,44 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
+import HttpService from '../../../Services/HttpService.js';
+
+/*
+  * Se mockea HttpService para que los tests no hagan llamados HTTP reales.
+  * Cada test define qué respuesta simulada devuelve obtenerClub.
+*/
+vi.mock('../../../Services/HttpService.js', () => ({
+    default: {
+        obtenerClub: vi.fn(),
+    },
+}));
+
+// Reseteamos el mock para que cada test no afecte al siguiente.
+beforeEach(() => {
+    HttpService.obtenerClub.mockReset();
+});
+
+/*
+  ========== TEST ==========
+*/
+
+describe('HomeContainer', () => {
+    it('muestra "Cargando..." antes de que llegue la respuesta de la API', () => {
+        // La promesa nunca resuelve durante este test, simulando la espera
+        HttpService.obtenerClub.mockReturnValue(new Promise(() => { }));
+        render(<HomeContainer />);
+
+        expect(screen.getByText('Cargando...')).toBeInTheDocument();
+    });
+
+    it('muestra el nombre y logo del club cuando la API responde correctamente', async () => {
+        const club = { nombre: 'Belgrano', logo: 'belgrano.png' };
+        HttpService.obtenerClub.mockResolvedValue(club);
+        render(<HomeContainer />);
+
+        await waitFor(() => {
+            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+            expect(screen.getByAltText('Belgrano')).toHaveAttribute('src', 'belgrano.png');
+        });
+    });
+});
