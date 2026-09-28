@@ -1,11 +1,15 @@
-import { useState } from 'react'
+import { BrowserRouter, Route, Routes } from "react-router-dom"
+
+import FutGame from "./Containers/FutGame/FutGame.jsx";
 
 function App() {
-  const [count, setCount] = useState(0)
 
   return (
-    <>
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/futgame" element={<FutGame />}/>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
