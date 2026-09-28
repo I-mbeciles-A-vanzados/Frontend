@@ -11,6 +11,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',  // Simula el navegador (localStorage, WebSocket, etc.)
     globals: true,         // Permite usar describe/it/expect sin importarlos
-    include: ['src/Test/**/*.test.js'],
+    include: ['src/Test/**/*.test.js', 'src/Test/**/*.test.jsx'],
+    setupFiles: ['./src/Test/setup.js'],
   },
 })
