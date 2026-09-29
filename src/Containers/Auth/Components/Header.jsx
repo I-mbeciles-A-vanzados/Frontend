@@ -1,7 +1,7 @@
-import './../../../Styles/AuthStyles.css';
-import './../../../Styles/TextStyles.css';
+import "../../../Styles/Authentication/AuthStyles.css";
+import "../../../Styles/Authentication/TextStyles.css";
 
-export const Header = () => {
+const Header = () => {
   return (
     <div className="tarjeta-encabezado">
       <div className="encabezado-izquierda">

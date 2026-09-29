@@ -1,6 +1,6 @@
-import './../../../Styles/AuthStyles.css';
+import "../../../Styles/Authentication/AuthStyles.css";
 
-export const InputField = ({ etiqueta, tipo, nombre, valor, manejarCambiosInput, ejemplo, requerido = false }) => {
+const InputField = ({ etiqueta, tipo, nombre, valor, manejarCambiosInput, ejemplo, requerido = false }) => {
   return (
     <div className="inputs">
       <label htmlFor={nombre} className="etiqueta-input">{etiqueta}</label>

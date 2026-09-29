@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import AuthLayout from './AuthLayout';
+import AuthLayout from '../../../Containers/Auth/AuthLayout.jsx';
 
 describe('AuthLayout Component', () => {
   it('debe mostrar el mensaje de error cuando se pasa como prop', () => {
@@ -8,7 +8,7 @@ describe('AuthLayout Component', () => {
       <AuthLayout
         manejarEnviarReg={() => {}}
         enviando={false}
-        error="Error al conectar con el servidor."
+        mensajeError="Error al conectar con el servidor."
       />
     );
 

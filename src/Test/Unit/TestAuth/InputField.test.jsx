@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import InputField from './InputField';
+import InputField from '../../../Containers/Auth/Components/InputField.jsx';
 
 describe('InputField Component', () => {
   it('debe renderizar la etiqueta y pasar el valor al input', () => {

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import Header from './Header';
+import Header from '../../../Containers/Auth/Components/Header.jsx';
 
 describe('Header Component', () => {
   it('debe renderizar el título "REGISTRARSE" y el botón "LOGIN"', () => {

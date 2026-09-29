@@ -1,14 +1,14 @@
 import React from 'react';
 import Header from './Components/Header.jsx';
 import RegisterForm from './Components/RegisterForm.jsx';
-import './../../Styles/AuthStyles.css';
+import "../../Styles/Authentication/AuthStyles.css";
 
-export const AuthLayout = ({ manejarEnviarReg, enviando, error }) => {
+const AuthLayout = ({ manejarEnviarReg, enviando, mensajeError }) => {
   return (
     <div className="fondo">
       <div className="tarjeta-registro">
         <Header />
-        {error && <p className="mensaje-error">{error}</p>}
+        {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
         <RegisterForm manejarEnviarReg={manejarEnviarReg} enviando={enviando}/>
       </div>
     </div>

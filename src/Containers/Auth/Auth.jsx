@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import AuthLayout from './AuthLayout.jsx';
 import HttpService from '../../Services/HttpService.js'
 
-export const Auth = () => {
+const Auth = () => {
   const [enviando, setEnviando] = useState(false);
   const [mensajeError, setMensajeError] = useState('');
 

@@ -1,10 +1,14 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Auth from './Auth';
-import HttpService from '../../Services/HttpService.js';
+import Auth from '../../../Containers/Auth/Auth.jsx';
+import HttpService from '../../../Services/HttpService.js';
 
 // Mockear el modulo HttpService
-vi.mock('../../Services/HttpService.js');
+vi.mock('../../../Services/HttpService.js', () => ({
+  default: {
+    registrarUsuario: vi.fn(),
+  },
+}));
 
 describe('Auth Container Component', () => {
   beforeEach(() => {

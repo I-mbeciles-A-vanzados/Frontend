@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import RegisterForm from './RegisterForm';
+import RegisterForm from '../../../Containers/Auth/Components/RegisterForm.jsx';
 
 describe('RegisterForm Component', () => {
   it('debe actualizar los campos y enviar la información al hacer submit', () => {

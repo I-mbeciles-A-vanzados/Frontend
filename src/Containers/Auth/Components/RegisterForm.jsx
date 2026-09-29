@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import InputField from './InputField.jsx';
-import './../../../Styles/AuthStyles.css';
+import "../../../Styles/Authentication/AuthStyles.css";
 
-export const RegisterForm = ({ manejarEnviarReg, enviando }) => {
+const RegisterForm = ({ manejarEnviarReg, enviando }) => {
   const [regInfo, setRegInfo] = useState({
     nombre: '',
     contrasena: '',
