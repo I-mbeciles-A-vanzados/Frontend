@@ -23,6 +23,25 @@ export default function HomeContainer() {
         }
     }
 
+    // Ejemplo para probar el dropdown
+    /*
+    const fetchComportamientos = async () => {
+        const mockData = [
+            { id: 1, nombre: "Presión alta" },
+            { id: 2, nombre: "Contraataque rápido" },
+            { id: 3, nombre: "Posesión corta" },
+            { id: 4, nombre: "Juego directo" },
+            { id: 5, nombre: "Defensa en bloque" },
+            { id: 6, nombre: "Pressing intenso" },
+            { id: 7, nombre: "Salida desde atrás" },
+            { id: 8, nombre: "Flancos abiertos" },
+            { id: 9, nombre: "Pivote central" },
+            { id: 10, nombre: "Repliegue defensivo" },
+        ]
+        setComportamientos(mockData)
+    }
+    */
+
     // Manejador del dropdown
     const handlerDropdown = async () => {
         if (!comportamientos) {
