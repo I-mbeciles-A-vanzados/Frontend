@@ -108,9 +108,9 @@
 /* Lista del dropdown */
 .list-comportamientos {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 2px);
     left: 0;
-    width: 100%;
+    right: 0;
 
     background-color: #e7e9c9;
     border: 2px solid #2d6e3a;
