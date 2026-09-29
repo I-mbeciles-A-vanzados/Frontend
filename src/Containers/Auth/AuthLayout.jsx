@@ -6,10 +6,15 @@ import "../../Styles/Authentication/AuthStyles.css";
 const AuthLayout = ({ manejarEnviarReg, enviando, mensajeError }) => {
   return (
     <div className="fondo">
-      <div className="tarjeta-registro">
-        <Header />
-        {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
-        <RegisterForm manejarEnviarReg={manejarEnviarReg} enviando={enviando}/>
+      <div className="tarjetas-form">
+        <div className="tarjeta-registro">
+          <Header />
+          {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
+          <RegisterForm manejarEnviarReg={manejarEnviarReg} enviando={enviando}/>
+        </div>
+        <div className="tarjeta-club">
+          <ClubForm/>
+        </div>
       </div>
     </div>
   );

@@ -3,24 +3,33 @@ import InputField from './InputField.jsx';
 import "../../../Styles/Authentication/AuthStyles.css";
 
 const RegisterForm = ({ manejarEnviarReg, enviando }) => {
-  const [regInfo, setRegInfo] = useState({
+  const [formInfo, setFormInfo] = useState({
     nombre: '',
     contrasena: '',
-    email: ''
+    email: '',
+    nombreClub: '',
+    escudoClub: ''
   });
 
   const manejarCambiosInput = (e) => {
     const { name, value } = e.target;
-    setRegInfo({
-      ...regInfo,
+    setFormInfo({
+      ...formInfo,
       [name]: value
     });
   };
 
+  const seleccionarEscudo = (escudoUrl) => {
+    setFormInfo((prev) => ({
+      ...prev,
+      escudoClub: escudoUrl
+    }));
+  };
+
   const manejarEnvio = (e) => {
     e.preventDefault();
-    manejarEnviarReg(regInfo);
-    console.log('Datos enviados al backend:', regInfo);
+    manejarEnviarReg(formInfo);
+    console.log('Datos enviados al backend:', formInfo);
   };
 
   return (

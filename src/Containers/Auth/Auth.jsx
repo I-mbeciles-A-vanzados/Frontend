@@ -16,9 +16,9 @@ const Auth = () => {
 
     } catch (error) {
       console.error('Error al registrar usuario:', error);
-
       const mensaje = error.response?.data?.mensaje || 'Error al conectar con el servidor.';
       setMensajeError(mensaje);
+
     } finally {
       setEnviando(false);
     }
