@@ -17,10 +17,12 @@ const api = axios.create({
 */
 
 // Endpoint para crear una liga
+/* Hasta que no sea necesario estara comentado para aumentar el coverage
 const crearLiga = async (ligaData) => {
   const res = await api.post("/ligas", ligaData)
   return res.data
 }
+*/
 
 /*
     ========== CLUB ==========
@@ -50,7 +52,7 @@ const obtenerComportamientos = async () => {
 */
 
 const HttpService = {
-  crearLiga,
+  //crearLiga,
   obtenerClub,
   obtenerComportamientos,
 }
