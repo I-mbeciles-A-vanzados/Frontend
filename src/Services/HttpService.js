@@ -5,12 +5,21 @@ const api = axios.create({
       * Todos los endpoint se van a concatentar a esta URL (VITE_API_URL)
       O sea, si baseURL = "http://localhost:x", cuando se llame un endpoint va a quedar "http://localhost:x/ligas"
   */
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
   /* Le indica al servidor que el cuerpo del request viene en formato JSON */
   headers: {
     "Content-Type": "application/json"
   }
 })
+
+/*
+    ========== AUTENTICACIÓN ==========
+*/
+
+const registrarUsuario = async (usuarioData) => {
+  const res = await api.post("/usuario/registrar", usuarioData);
+  return res.data;
+};
 
 /*
     ========== LIGAS ==========
@@ -42,8 +51,9 @@ const obtenerClub = async () => {
 */
 
 const HttpService = {
+  registrarUsuario,
   crearLiga,
-  obtenerClub,
+  obtenerClub
 }
 
 export default HttpService

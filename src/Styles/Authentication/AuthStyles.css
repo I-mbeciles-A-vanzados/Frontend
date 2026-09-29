@@ -1,0 +1,100 @@
+.fondo {
+  display: flex;
+  justify-content: center; /* Centra horizontalmente */
+  align-items: center;     /* Centra verticalmente */
+  min-height: 100vh;       /* Hace que ocupe todo el alto de la pantalla */
+  background-color: #e7e9c9; /* Opcional: fondo para toda la pantalla */
+}
+
+/*.tarjeta {
+  background-color: #7dcf88;
+  border-radius: 20px;
+  padding: 50px;
+  width: 100px;
+}*/
+
+.tarjeta-registro {
+  background-color: rgb(103, 182, 114);
+  border-radius: 16px;
+  border: 1px solid rgba(0, 19, 3, 0.815);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.tarjeta-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 50px;
+  margin-bottom: 16px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid rgba(0, 19, 3, 0.815);
+}
+
+.boton-login {
+  background-color: #64ec5f;
+  color: #000000;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border: 1px solid rgba(0, 19, 3, 0.815);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.boton-login:hover {
+  color: #042401;
+  background-color: #6dff60;
+}
+
+.etiqueta-input {
+  display: flex;
+  align-items: center;
+  padding: 2px 5px;
+  font-size: 14px;
+  font-weight: 1000;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #000000;
+}
+
+.campo-input {
+  width: 100%;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: #dbf7e0;
+  border: 1px solid rgba(4, 56, 12, 0.815);
+  color: #000000;
+  font-size: 14px;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  transition: all 0.2s ease;
+}
+
+.campo-input:focus {
+  outline: none;
+  background-color: #e7e9c9;
+  border: 1.5px solid rgba(0, 0, 0, 0.815);
+}
+
+.boton-submit {
+  background-color: #5ddf29;
+  color: #000000;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border: 1px solid rgba(0, 19, 3, 0.815);
+  border-radius: 10px;
+  cursor: pointer;
+  
+  transition: all 0.3s ease;
+}
+
+.boton-submit:hover {
+  color: #042401;
+  background-color: #48ff00;
+}
