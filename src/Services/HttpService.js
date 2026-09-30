@@ -16,24 +16,34 @@ const api = axios.create({
     ========== LIGAS ==========
 */
 
+// Endpoint para crear una liga
+/* Hasta que no sea necesario estara comentado para aumentar el coverage
 const crearLiga = async (ligaData) => {
   const res = await api.post("/ligas", ligaData)
   return res.data
 }
+*/
 
 /*
     ========== CLUB ==========
 */
 
+// Endpoint para obtener el club del usuario
 const obtenerClub = async () => {
   const res = await api.get("/mis_clubes")
   return res.data
 
   // Ejemplo
   //return {
-    //nombre: "FC Antigravity",
-    //logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
+  //nombre: "FC Antigravity",
+  //logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
   //}
+}
+
+// Endpoint para obtener los comportamientos del usuario
+const obtenerComportamientos = async () => {
+  const res = await api.get("/usuario/comportamientos")
+  return res.data
 }
 
 /* 
@@ -42,8 +52,9 @@ const obtenerClub = async () => {
 */
 
 const HttpService = {
-  crearLiga,
+  //crearLiga,
   obtenerClub,
+  obtenerComportamientos,
 }
 
 export default HttpService

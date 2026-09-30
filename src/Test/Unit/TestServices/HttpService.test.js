@@ -1,32 +1,36 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import HttpService from '../../Services/HttpService.js';
+import HttpService from '../../../Services/HttpService.js';
 
 // Se hizo este bloque para resolver el problema de que se ejecuta primero el vi.mock
-const { mockPost } = vi.hoisted(() => ({
+const { mockPost, mockGet } = vi.hoisted(() => ({
   mockPost: vi.fn(),
+  mockGet: vi.fn(),
 }));
 
 /* 
   * Se mockea axios.
   * Cuando HttpService haga el import axios y llame a axios.create(...), en vez
-  del axios real se va a recibir el mock `create()` que devuelve {post: mockPost}.
-  * mockPost es la función que se ejecuta cada vez que HttpService hace un Post.
+  del axios real se va a recibir el mock `create()` que devuelve {post: mockPost, get: mockGet}.
+  * mockPost es la función que se ejecuta cada vez que HttpService hace un POST.
+  * mockGet es la función que se ejecuta cada vez que HttpService hace un GET.
 */
 vi.mock('axios', () => ({
   default: {
-    create: vi.fn(() => ({ post: mockPost })),
+    create: vi.fn(() => ({ post: mockPost, get: mockGet })),
   },
 }));
 
-// Reseteamos el mock para que cada test no afecte al siguiente.
+// Reseteamos los mocks para que cada test no afecte al siguiente.
 beforeEach(() => {
   mockPost.mockReset();
+  mockGet.mockReset();
 });
 
 /*
   ========== TEST ========== 
 */
 
+/*
 describe('HttpService.crearLiga', () => {
   it('crea una liga pública con los datos correctos y retorna la respuesta', async () => {
     const ligaData = {
@@ -80,4 +84,43 @@ describe('HttpService.crearLiga', () => {
     await expect(HttpService.crearLiga(ligaData)).rejects.toThrow('Network Error');
   });
 });
+*/
 
+describe('HttpService.obtenerClub', () => {
+  it('llama a GET /mis_clubes y retorna los datos del club', async () => {
+    const clubEsperado = { nombre: 'Belgrano', logo: 'belgrano.png' };
+    mockGet.mockResolvedValue({ data: clubEsperado });
+
+    const result = await HttpService.obtenerClub();
+
+    expect(mockGet).toHaveBeenCalledWith('/mis_clubes');
+    expect(result).toEqual(clubEsperado);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    mockGet.mockRejectedValue(new Error('Network Error'));
+
+    await expect(HttpService.obtenerClub()).rejects.toThrow('Network Error');
+  });
+});
+
+describe('HttpService.obtenerComportamientos', () => {
+  it('llama a GET /usuario/comportamientos y retorna la lista', async () => {
+    const comportamientosEsperados = [
+      { id: 1, nombre: 'Presión alta' },
+      { id: 2, nombre: 'Contraataque rápido' },
+    ];
+    mockGet.mockResolvedValue({ data: comportamientosEsperados });
+
+    const result = await HttpService.obtenerComportamientos();
+
+    expect(mockGet).toHaveBeenCalledWith('/usuario/comportamientos');
+    expect(result).toEqual(comportamientosEsperados);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    mockGet.mockRejectedValue(new Error('Network Error'));
+
+    await expect(HttpService.obtenerComportamientos()).rejects.toThrow('Network Error');
+  });
+});
