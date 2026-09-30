@@ -123,14 +123,14 @@ describe('Dropdown de Comportamientos', () => {
         });
     });
 
-    it('si el endpoint devuelve una lista vacía, la lista aparece sin ítems', async () => {
+    it('si el endpoint devuelve una lista vacía, la lista muestra "Vacío"', async () => {
         HttpService.obtenerComportamientos.mockResolvedValue([]);
         render(<HomeContainer />);
 
         fireEvent.click(screen.getByText('Comportamientos'));
 
         await waitFor(() => {
-            expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+            expect(screen.getByText('Vacío')).toBeInTheDocument();
         });
     });
 
