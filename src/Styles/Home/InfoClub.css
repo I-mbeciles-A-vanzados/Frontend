@@ -100,21 +100,22 @@
     position: relative;
 }
 
-.div-crearComportamiento {
+/* .div-crearComportamiento {
     position: absolute;
     right: 10px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 1;
-}
+} */
 
 /* El botón dentro del wrapper hereda el ancho del wrapper */
 .dropdown-comportamientos .btn-comportamientos {
     width: 100%;
     box-sizing: border-box;
-    padding-right: 54px;
+    /* padding-right: 54px; */
 }
 
+/*
 .div-crearComportamiento .btn-crear-comportamiento {
     width: 28px;
     height: 28px;
@@ -133,10 +134,10 @@
     justify-content: center;
     text-transform: none;
 }
-
-.div-crearComportamiento .btn-crear-comportamiento:hover {
+*/
+/* .div-crearComportamiento .btn-crear-comportamiento:hover {
     background-color: #f4f5dc;
-}
+} */
 
 /* Lista del dropdown */
 .list-comportamientos {
@@ -167,6 +168,7 @@
         opacity: 0;
         transform: translateY(-6px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -177,9 +179,11 @@
 .list-comportamientos::-webkit-scrollbar {
     width: 6px;
 }
+
 .list-comportamientos::-webkit-scrollbar-track {
     background: transparent;
 }
+
 .list-comportamientos::-webkit-scrollbar-thumb {
     background-color: #2d6e3a;
     border-radius: 4px;
