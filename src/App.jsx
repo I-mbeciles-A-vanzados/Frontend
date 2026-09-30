@@ -1,9 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import Home from './Pages/Home'
+import Home from "./Pages/Home"
 import FutGame from "./Containers/FutGame/FutGame";
 
 function App() {
-
   return (
     <BrowserRouter>
       <Routes>

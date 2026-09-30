@@ -89,3 +89,101 @@
     background-color: #2d6e3a;
     color: #e7e9c9;
 }
+
+/* =============================================
+   DROPDOWN COMPORTAMIENTOS
+   ============================================= */
+
+/* Wrapper: ocupa todo el ancho y sirve de ancla para el dropdown */
+.dropdown-comportamientos {
+    width: 100%;
+    position: relative;
+}
+
+/* El botón dentro del wrapper hereda el ancho del wrapper */
+.dropdown-comportamientos .btn-comportamientos {
+    width: 100%;
+}
+
+/* Lista del dropdown */
+.list-comportamientos {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+
+    background-color: #e7e9c9;
+    border: 2px solid #2d6e3a;
+    border-radius: 10px;
+
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    z-index: 100;
+
+    /* Máximo 5 filas visibles — el resto se scrollea */
+    max-height: calc(5 * 44px);
+    overflow-y: auto;
+
+    /* Animación de apertura */
+    animation: fadeSlideDown 0.18s ease;
+}
+
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Scrollbar personalizada (navegadores WebKit) */
+.list-comportamientos::-webkit-scrollbar {
+    width: 6px;
+}
+.list-comportamientos::-webkit-scrollbar-track {
+    background: transparent;
+}
+.list-comportamientos::-webkit-scrollbar-thumb {
+    background-color: #2d6e3a;
+    border-radius: 4px;
+}
+
+/* Cada fila */
+.item-comportamiento {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1a3d1f;
+    cursor: pointer;
+
+    border-bottom: 1px solid rgba(45, 110, 58, 0.15);
+    transition: background-color 0.15s ease;
+}
+
+.item-comportamiento:last-child {
+    border-bottom: none;
+}
+
+.item-comportamiento:hover {
+    background-color: #a0dbb9;
+}
+
+/* Estado vacío */
+.item-vacio {
+    color: #7a9e82;
+    font-style: italic;
+    font-weight: 400;
+    cursor: default;
+}
+
+.item-vacio:hover {
+    background-color: transparent;
+}
