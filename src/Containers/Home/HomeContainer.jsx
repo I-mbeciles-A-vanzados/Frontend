@@ -42,6 +42,12 @@ export default function HomeContainer() {
     }
     */
 
+    //Ejemplo Lista Vacia
+    /*const fetchComportamientos = async () => {
+        const mockData = []
+        setComportamientos(mockData)
+    }*/
+
     // Manejador del dropdown
     const handlerDropdown = async () => {
         if (!comportamientos) {
