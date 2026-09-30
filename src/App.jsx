@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import Home from "./Pages/Home";
-import Authentication from "./Containers/Auth/Auth.jsx";
+import Authentication from "./Containers/Auth/AuthContainer.jsx";
 
 function App() {
   return (

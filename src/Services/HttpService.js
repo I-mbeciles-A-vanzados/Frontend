@@ -16,9 +16,45 @@ const api = axios.create({
     ========== AUTENTICACIÓN ==========
 */
 
-const registrarUsuario = async (usuarioData) => {
-  const res = await api.post("/usuario/registrar", usuarioData);
-  return res.data;
+const registrarUsuario = async (nombreUsuario, contrasena, email) => {
+  console.log("POST /usuario/registrar");
+  console.log("Datos enviados:", { nombre_usuario: nombreUsuario, contrasena, email });
+
+  const resUsuario = await api.post("/usuario/registrar", {
+    nombre: nombreUsuario,
+    contrasena: contrasena,
+    email: email,
+  });
+  return resUsuario.data;
+};
+
+const login = async (email, contrasena) => {
+  console.log("POST /usuario/iniciar-sesion");
+    const resLogin = await api.post("/usuario/iniciar-sesion", {
+      email: email,
+      contrasena: contrasena,
+    });
+    console.log("Respuesta de login:", resLogin);
+    return resLogin.data; // Devuelve el token
+  }
+
+const registrarClub = async (nombreClub, avatar, token) => {
+  console.log("POST /club");
+  console.log("Datos enviados:", { nombre_club: nombreClub, avatar });
+
+  const resClub = await api.post(
+    "/club/",
+    {
+      nombre_club: nombreClub,
+      avatar: avatar,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return resClub.data;
 };
 
 /*
@@ -51,7 +87,9 @@ const obtenerClub = async () => {
 */
 
 const HttpService = {
+  login,
   registrarUsuario,
+  registrarClub,
   crearLiga,
   obtenerClub
 }

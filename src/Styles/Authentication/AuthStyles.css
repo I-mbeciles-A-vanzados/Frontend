@@ -3,7 +3,7 @@
   justify-content: center; /* Centra horizontalmente */
   align-items: center;     /* Centra verticalmente */
   min-height: 100vh;       /* Hace que ocupe todo el alto de la pantalla */
-  background-color: #e7e9c9; /* Opcional: fondo para toda la pantalla */
+  background-color: #005c0c; /* Opcional: fondo para toda la pantalla */
 }
 
 /*.tarjeta {
@@ -14,9 +14,9 @@
 }*/
 
 .tarjeta-registro {
-  background-color: rgb(103, 182, 114);
+  background-color: #004609;
   border-radius: 16px;
-  border: 1px solid rgba(0, 19, 3, 0.815);
+  border: 1px solid rgba(0, 255, 38, 0.815);
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -31,16 +31,16 @@
   gap: 50px;
   margin-bottom: 16px;
   padding-bottom: 1px;
-  border-bottom: 1px solid rgba(0, 19, 3, 0.815);
+  border-bottom: 1px solid rgba(0, 255, 38, 0.541);
 }
 
 .boton-login {
-  background-color: #64ec5f;
+  background-color: #087015;
   color: #000000;
   font-size: 14px;
   font-weight: 700;
-  padding: 5px 10px;
-  border: 1px solid rgba(0, 19, 3, 0.815);
+  padding: 10px;
+  border: 1px solid rgba(0, 207, 31, 0.815);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -59,16 +59,16 @@
   font-weight: 1000;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #000000;
+  color: #ffffff;
 }
 
 .campo-input {
   width: 100%;
   padding: 8px 16px;
   border-radius: 8px;
-  background-color: #dbf7e0;
-  border: 1px solid rgba(4, 56, 12, 0.815);
-  color: #000000;
+  background-color: #002c08;
+  border: 1px solid rgba(0, 121, 18, 0.63);
+  color: #969696;
   font-size: 14px;
   box-sizing: border-box;
   margin-bottom: 16px;
@@ -77,18 +77,19 @@
 
 .campo-input:focus {
   outline: none;
-  background-color: #e7e9c9;
+  background-color: #002c087a;
   border: 1.5px solid rgba(0, 0, 0, 0.815);
 }
 
 .boton-submit {
-  background-color: #5ddf29;
+  background-color: #078618;
   color: #000000;
   font-size: 18px;
   font-weight: 700;
-  padding: 5px 10px;
-  border: 1px solid rgba(0, 19, 3, 0.815);
+  padding: 16px;
+  border: 1px solid rgba(3, 231, 37, 0.815);
   border-radius: 10px;
+  margin-top: 16px;
   cursor: pointer;
   
   transition: all 0.3s ease;
@@ -101,11 +102,10 @@
 
 .tarjeta-club {
   grid-column: span 5;
-  background-color: var(--color-surface-container-low);
-  backdrop-filter: blur(12px);
-  border-radius: 1rem;
-  border: 1px solid var(--color-outline-variant);
-  padding: 1.5rem;
+  background-color: #004609;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 255, 38, 0.815);
+  padding: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -117,8 +117,8 @@
 }
 
 .tarjeta-escuderia {
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
+  margin-top: 16px;
+  margin-bottom: 16px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -127,30 +127,23 @@
 
 .tarjeta-escuderia-glow {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
+  border-radius: 16px;
   background-color: rgb(0, 255, 102);
-  filter: blur(24px);
+  filter: blur(16px);
 }
 
 .tarjeta-escuderia-encabezado {
   width: 100%;
   display: flex;
   align-items: center;
-  font-size: 0.75rem;
-  font-family: var(--font-title);
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  color: #48ff00;
 }
 
 .tarjeta-escuderia-escudo-dinamico {
   position: relative;
   width: 10rem;
   height: 12rem;
-  background: linear-gradient(to bottom, var(--color-surface-container-high), var(--color-surface-container-lowest));
-  border-radius: 1rem;
-  border: 2px solid rgba(0, 255, 102, 0.6);
   padding: 0.5rem;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
   display: flex;
@@ -161,42 +154,35 @@
 }
 
 .tarjeta-escuderia-estrellas {
-  width: 100%;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding-top: 0.5rem;
+  align-items: center;
+  gap: 4px;
+  color: #f1c40f;
+  margin-bottom: 8px;
 }
 
 .estrella-sm {
-  color: #fbbf24;
-  font-size: 1.125rem;
+  font-size: 18px;
 }
 
 .estrella-lg {
-  color: #fbbf24;
-  font-size: 1.25rem;
-  margin-left: 0.125rem;
-  margin-right: 0.125rem;
+  font-size: 24px;
 }
 
 .tarjeta-escuderia-escudo {
-  width: 6rem;
-  height: 6rem;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #34d399, #16a34a);
+  width: 100px;
+  height: 100px;
   display: flex;
-  align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
+  align-items: center;
+  margin: 0 auto;
 }
 
 .tarjeta-escuderia-escudo-logo {
-  color: var(--color-surface-container-lowest);
-  font-size: 3rem;
-  font-weight: 900;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .tarjeta-escuderia-nombre {
@@ -211,7 +197,7 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
-  overflow: hidden;
+  overflow:hidden;
   text-overflow: ellipsis;
   padding: 0.125rem 0.5rem;
   background-color: rgba(0, 0, 0, 0.4);
