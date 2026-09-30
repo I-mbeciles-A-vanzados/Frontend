@@ -175,3 +175,15 @@
 .item-comportamiento:hover {
     background-color: #a0dbb9;
 }
+
+/* Estado vacío */
+.item-vacio {
+    color: #7a9e82;
+    font-style: italic;
+    font-weight: 400;
+    cursor: default;
+}
+
+.item-vacio:hover {
+    background-color: transparent;
+}
