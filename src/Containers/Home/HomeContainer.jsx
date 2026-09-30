@@ -59,6 +59,7 @@ export default function HomeContainer() {
             await fetchComportamientos()
         }
         setDropdownComportamientos(!dropdownComportamientos)
+        setDropdownJugadores(false) // Cerramos el otro dropdown
     }
 
     // Llamado al endpoint de obtenerJugadores
@@ -92,6 +93,7 @@ export default function HomeContainer() {
             await fetchJugadores()
         }
         setDropdownJugadores(!dropdownJugadores)
+        setDropdownComportamientos(false) // Cerramos el otro dropdown
     }
 
     /*
