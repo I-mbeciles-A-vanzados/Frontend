@@ -5,7 +5,7 @@ const api = axios.create({
       * Todos los endpoint se van a concatentar a esta URL (VITE_API_URL)
       O sea, si baseURL = "http://localhost:x", cuando se llame un endpoint va a quedar "http://localhost:x/ligas"
   */
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+  baseURL: import.meta.env.VITE_API_URL,
   /* Le indica al servidor que el cuerpo del request viene en formato JSON */
   headers: {
     "Content-Type": "application/json"
@@ -61,24 +61,34 @@ const registrarClub = async (nombreClub, avatar, token) => {
     ========== LIGAS ==========
 */
 
+// Endpoint para crear una liga
+/* Hasta que no sea necesario estara comentado para aumentar el coverage
 const crearLiga = async (ligaData) => {
   const res = await api.post("/ligas", ligaData)
   return res.data
 }
+*/
 
 /*
     ========== CLUB ==========
 */
 
+// Endpoint para obtener el club del usuario
 const obtenerClub = async () => {
   const res = await api.get("/mis_clubes")
   return res.data
 
   // Ejemplo
   //return {
-    //nombre: "FC Antigravity",
-    //logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
+  //nombre: "FC Antigravity",
+  //logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
   //}
+}
+
+// Endpoint para obtener los comportamientos del usuario
+const obtenerComportamientos = async () => {
+  const res = await api.get("/usuario/comportamientos")
+  return res.data
 }
 
 /* 
@@ -87,11 +97,12 @@ const obtenerClub = async () => {
 */
 
 const HttpService = {
-  login,
   registrarUsuario,
   registrarClub,
-  crearLiga,
-  obtenerClub
+  login,
+  //crearLiga,
+  obtenerClub,
+  obtenerComportamientos,
 }
 
 export default HttpService

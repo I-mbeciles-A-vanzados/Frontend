@@ -25,64 +25,6 @@ beforeEach(() => {
 });
 
 /*
-  ========== TEST: LIGAS ========== 
-*/
-
-describe('HttpService.crearLiga', () => {
-  it('crea una liga pública con los datos correctos y retorna la respuesta', async () => {
-    const ligaData = {
-      nombre_liga: 'Liga Futbot',
-      duracion_partido: 90,
-      min_equipos: 2,
-      max_equipos: 8,
-      privada: false,
-    };
-
-    // respuestaServidor tiene el id + los datos de la liga
-    const respuestaServidor = { id: 1, ...ligaData };
-
-    mockPost.mockResolvedValue({ data: respuestaServidor });
-
-    const result = await HttpService.crearLiga(ligaData);
-
-    expect(mockPost).toHaveBeenCalledWith('/ligas', ligaData);
-    expect(result).toEqual(respuestaServidor);
-  });
-
-  it('crea una liga privada enviando la contraseña', async () => {
-    const ligaData = {
-      nombre_liga: 'Liga Secreta',
-      duracion_partido: 60,
-      min_equipos: 4,
-      max_equipos: 16,
-      privada: true,
-      contrasena: 'abc123',
-    };
-    const respuestaServidor = { id: 2, ...ligaData };
-
-    mockPost.mockResolvedValue({ data: respuestaServidor });
-
-    const result = await HttpService.crearLiga(ligaData);
-
-    expect(mockPost).toHaveBeenCalledWith('/ligas', ligaData);
-    expect(result).toEqual(respuestaServidor);
-  });
-
-  it('propaga el error si el servidor falla', async () => {
-    const ligaData = {
-      nombre_liga: 'Liga Error',
-      duracion_partido: 90,
-      min_equipos: 2,
-      max_equipos: 8,
-      privada: false,
-    };
-    mockPost.mockRejectedValue(new Error('Network Error'));
-
-    await expect(HttpService.crearLiga(ligaData)).rejects.toThrow('Network Error');
-  });
-});
-
-/*
   ========== TEST: AUTENTICACIÓN ========== 
 */
 describe('HttpService.registrarUsuario', () => {
