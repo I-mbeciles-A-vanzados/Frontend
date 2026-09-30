@@ -10,6 +10,7 @@ export default function InfoClub({
     comportamientos,
     dropdown,
     handlerDropdown,
+    onComportamientoClick,
 }) {
 
     return (
@@ -58,7 +59,11 @@ export default function InfoClub({
                         {comportamientos && comportamientos.length > 0 ? (
                             comportamientos.map((c) => (
 
-                                <li key={c.id} className="item-comportamiento">
+                                <li
+                                    key={c.id}
+                                    className="item-comportamiento"
+                                    onClick={() => onComportamientoClick(c)}
+                                >
                                     {c.nombre}
                                 </li>
                             ))
