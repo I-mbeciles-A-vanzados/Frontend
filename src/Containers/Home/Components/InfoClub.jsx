@@ -16,7 +16,10 @@ export default function InfoClub({
         <div className="InfoClub">
             {/* Nombre [x] + Logo [x] + Puntos + Jugadores [x] + Comportamientos[x] */}
 
-            {/* Aca se muestra el club con nombre y logo */}
+            {/*
+                Aca se muestra el club con nombre y logo
+                Ver cuando este listo el endpoint como mostrar los datos
+            */}
             {club ? (
                 <>
                     <img src={club.logo} alt={club.nombre} />
@@ -32,14 +35,14 @@ export default function InfoClub({
             {/* Dropdown de comportamientos */}
             <div className="dropdown-comportamientos">
 
-                <div className="div-crearComportamiento">
+                {/* <div className="div-crearComportamiento">
                     <button
                         className="btn-crear-comportamiento"
                         title="Crear Comportamiento"
                     >
                         +
                     </button>
-                </div>
+                </div> */}
 
                 <button
                     className="btn-comportamientos"
