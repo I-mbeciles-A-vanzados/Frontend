@@ -31,14 +31,16 @@ export default function InfoClub({
 
             {/* Dropdown de comportamientos */}
             <div className="dropdown-comportamientos">
+
                 <div className="div-crearComportamiento">
-                    <button 
+                    <button
                         className="btn-crear-comportamiento"
                         title="Crear Comportamiento"
                     >
                         +
                     </button>
                 </div>
+
                 <button
                     className="btn-comportamientos"
                     onClick={handlerDropdown}
@@ -48,15 +50,19 @@ export default function InfoClub({
 
                 {/* si el dropdown esta abierto muestra la lista o "Vacío" */}
                 {dropdown && (
+
                     <ul className="list-comportamientos">
                         {comportamientos && comportamientos.length > 0 ? (
                             comportamientos.map((c) => (
+
                                 <li key={c.id} className="item-comportamiento">
                                     {c.nombre}
                                 </li>
                             ))
                         ) : (
-                            <li className="item-comportamiento item-vacio">Vacío</li>
+                            <li className="item-comportamiento item-vacio">
+                                Vacío
+                            </li>
                         )}
                     </ul>
                 )}
