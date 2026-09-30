@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios from "axios";
 
 const api = axios.create({
   /*
@@ -30,13 +30,13 @@ const registrarUsuario = async (nombreUsuario, contrasena, email) => {
 
 const login = async (email, contrasena) => {
   console.log("POST /usuario/iniciar-sesion");
-    const resLogin = await api.post("/usuario/iniciar-sesion", {
-      email: email,
-      contrasena: contrasena,
-    });
-    console.log("Respuesta de login:", resLogin);
-    return resLogin.data; // Devuelve el token
-  }
+  const resLogin = await api.post("/usuario/iniciar-sesion", {
+    email: email,
+    contrasena: contrasena,
+  });
+  console.log("Respuesta de login:", resLogin);
+  return resLogin.data; // Devuelve el token
+}
 
 const registrarClub = async (nombreClub, avatar, token) => {
   console.log("POST /club");
@@ -91,6 +91,15 @@ const obtenerComportamientos = async () => {
   return res.data
 }
 
+/*
+    ========== JUGADORES ==========
+*/
+
+const obtenerJugadores = async (club_id) => {
+  const res = await api.get(`/club/${club_id}/jugadores`)
+  return res.data
+}
+
 /* 
     * Creamos un objeto para agrupar todas las funciones del servicio, para luego llamarlas mas facilmente.
     Por ejemplo, importamos HttpService y despues lo usamos HttpService.crearLiga(data).
@@ -103,6 +112,7 @@ const HttpService = {
   //crearLiga,
   obtenerClub,
   obtenerComportamientos,
+  obtenerJugadores,
 }
 
 export default HttpService
