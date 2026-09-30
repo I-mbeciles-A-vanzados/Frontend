@@ -33,14 +33,18 @@ export default function InfoClub({ club, comportamientos, dropdown, handlerDropd
                     Comportamientos
                 </button>
 
-                {/* si el dropdown esta abierto y hay comportamientos */}
-                {dropdown && comportamientos && (
+                {/* si el dropdown esta abierto muestra la lista o "Vacío" */}
+                {dropdown && (
                     <ul className="list-comportamientos">
-                        {comportamientos.map((c) => (
-                            <li key={c.id} className="item-comportamiento">
-                                {c.nombre}
-                            </li>
-                        ))}
+                        {comportamientos && comportamientos.length > 0 ? (
+                            comportamientos.map((c) => (
+                                <li key={c.id} className="item-comportamiento">
+                                    {c.nombre}
+                                </li>
+                            ))
+                        ) : (
+                            <li className="item-comportamiento item-vacio">Vacío</li>
+                        )}
                     </ul>
                 )}
             </div>
