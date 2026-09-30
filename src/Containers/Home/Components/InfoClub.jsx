@@ -1,11 +1,20 @@
 import "../../../Styles/Home/InfoClub.css"
+import Dropdown from "./Dropdown"
 
 /*
     Componente que muestra la información del club.
-    Recibe "club", "comportamientos", "dropdown" y "handlerDropdown" como props desde HomeContainer.
+    Recibe "club", "comportamientos", "jugadores" y los props para los dropdowns desde HomeContainer.
     Si club es null, muestra "Cargando..." mientras se espera la respuesta de la API.
 */
-export default function InfoClub({ club, comportamientos, dropdown, handlerDropdown }) {
+export default function InfoClub({
+    club,
+    comportamientos,
+    jugadores,
+    dropdownComportamientos,
+    handlerDropdownComportamientos,
+    dropdownJugadores,
+    handlerDropdownJugadores
+}) {
 
     return (
         <div className="InfoClub">
@@ -21,33 +30,23 @@ export default function InfoClub({ club, comportamientos, dropdown, handlerDropd
                 <p>Cargando...</p>
             )}
 
-            {/* Botones para Listar Jugadores/Comportamientos */}
-            <button className="btn-jugadores">Jugadores</button>
+            {/* Dropdown de jugadores */}
+            <Dropdown
+                title="Jugadores"
+                items={jugadores}
+                isOpen={dropdownJugadores}
+                onClickBoton={handlerDropdownJugadores}
+                className="btn-jugadores"
+            />
 
             {/* Dropdown de comportamientos */}
-            <div className="dropdown-comportamientos">
-                <button
-                    className="btn-comportamientos"
-                    onClick={handlerDropdown}
-                >
-                    Comportamientos
-                </button>
-
-                {/* si el dropdown esta abierto muestra la lista o "Vacío" */}
-                {dropdown && (
-                    <ul className="list-comportamientos">
-                        {comportamientos && comportamientos.length > 0 ? (
-                            comportamientos.map((c) => (
-                                <li key={c.id} className="item-comportamiento">
-                                    {c.nombre}
-                                </li>
-                            ))
-                        ) : (
-                            <li className="item-comportamiento item-vacio">Vacío</li>
-                        )}
-                    </ul>
-                )}
-            </div>
+            <Dropdown
+                title="Comportamientos"
+                items={comportamientos}
+                isOpen={dropdownComportamientos}
+                onClickBoton={handlerDropdownComportamientos}
+                className="btn-comportamientos"
+            />
         </div>
     )
 }
