@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { createWSService } from '../../Services/WSService.js';
+import { createWSService } from '../../../Services/WSService.js';
 
 /*
   * Mock del WebSocket
@@ -171,8 +171,8 @@ describe('createWSService - connect', () => {
   it('construye la URL correcta para cada canal', () => {
     const casos = [
       ['ws/partidos/5', 'ws://127.0.0.1:8000/ws/partidos/5'],
-      ['ws/liga/3',     'ws://127.0.0.1:8000/ws/liga/3'],
-      ['ws/42',         'ws://127.0.0.1:8000/ws/42'],
+      ['ws/liga/3', 'ws://127.0.0.1:8000/ws/liga/3'],
+      ['ws/42', 'ws://127.0.0.1:8000/ws/42'],
     ];
     for (const [path, expected] of casos) {
       const ws = createWSService();
@@ -236,7 +236,7 @@ describe('createWSService - mensajes entrantes', () => {
   it('enruta correctamente multiples eventos distintos en secuencia', () => {
     const ws = createWSService();
     const onTick = vi.fn();
-    const onGol  = vi.fn();
+    const onGol = vi.fn();
     ws.on('tick', onTick);
     ws.on('gol', onGol);
     ws.connect('ws/partidos/5');
