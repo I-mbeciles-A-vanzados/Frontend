@@ -5,7 +5,12 @@ import "../../../Styles/Home/InfoClub.css"
     Recibe "club", "comportamientos", "dropdown" y "handlerDropdown" como props desde HomeContainer.
     Si club es null, muestra "Cargando..." mientras se espera la respuesta de la API.
 */
-export default function InfoClub({ club, comportamientos, dropdown, handlerDropdown }) {
+export default function InfoClub({
+    club,
+    comportamientos,
+    dropdown,
+    handlerDropdown,
+}) {
 
     return (
         <div className="InfoClub">
@@ -26,6 +31,14 @@ export default function InfoClub({ club, comportamientos, dropdown, handlerDropd
 
             {/* Dropdown de comportamientos */}
             <div className="dropdown-comportamientos">
+                <div className="div-crearComportamiento">
+                    <button 
+                        className="btn-crear-comportamiento"
+                        title="Crear Comportamiento"
+                    >
+                        +
+                    </button>
+                </div>
                 <button
                     className="btn-comportamientos"
                     onClick={handlerDropdown}
