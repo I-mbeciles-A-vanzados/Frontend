@@ -1,53 +1,59 @@
 /* =============================================
    INFO CLUB — Card del club en la pantalla Home
-   Paleta: fondo página #e7e9c9 / card #67b672
+   Paleta: fondo página #052310 / glassmorphism
    ============================================= */
 
 .InfoClub {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
 
-    background-color: rgb(103, 182, 114);
+    /* Glassmorphism */
+    background-color: rgba(16, 50, 27, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
     border-radius: 20px;
-    padding: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 32px;
     width: 280px;
 
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
 
 /* --- Logo del club --- */
 .InfoClub img {
-    width: 100px;
-    height: 100px;
+    width: 110px;
+    height: 110px;
     object-fit: contain;
-    border: 3px solid #2d6e3a;
-    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%; /* Modern circle look */
     padding: 8px;
-    background-color: #e7e9c9;
+    background-color: rgba(0, 0, 0, 0.2);
 }
 
 /* Fallback cuando no hay imagen (muestra siglas) */
 .InfoClub .club-logo-placeholder {
-    width: 100px;
-    height: 100px;
+    width: 110px;
+    height: 110px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 3px solid #2d6e3a;
-    border-radius: 14px;
-    background-color: #e7e9c9;
-    color: #2d6e3a;
-    font-size: 1.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.2);
+    color: #00FF66;
+    font-size: 2rem;
     font-weight: 800;
     letter-spacing: 1px;
 }
 
 /* --- Nombre del club --- */
 .InfoClub h1 {
-    color: #1a3d1f;
-    font-size: 1.15rem;
+    color: #FFFFFF;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 1.3rem;
     font-weight: 800;
     text-align: center;
     letter-spacing: 0.5px;
@@ -58,10 +64,10 @@
 /* --- Botones --- */
 .InfoClub button {
     width: 100%;
-    padding: 13px 0;
-    border: none;
-    border-radius: 10px;
-    font-size: 0.85rem;
+    padding: 14px 0;
+    border: 1px solid rgba(0, 255, 102, 0.2);
+    border-radius: 12px;
+    font-size: 0.9rem;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -70,120 +76,121 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: filter 0.2s ease, transform 0.15s ease;
+    
+    background-color: #093314;
+    color: #00FF66;
+    transition: all 0.3s ease;
 }
 
 .InfoClub button:hover {
-    filter: brightness(1.08);
-    transform: translateY(-1px);
-}
-
-/* Botón Jugadores — mint claro */
-.InfoClub .btn-jugadores {
-    background-color: #a0dbb9;
-    color: #1a3d1f;
-}
-
-/* Botón Comportamientos — verde oscuro */
-.InfoClub .btn-comportamientos {
-    background-color: #2d6e3a;
-    color: #e7e9c9;
+    box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+    background-color: #0a3d17;
+    color: #1aff75;
 }
 
 /* =============================================
-   DROPDOWN COMPORTAMIENTOS
+   DROPDOWN COMPONENT
    ============================================= */
 
 /* Wrapper: ocupa todo el ancho y sirve de ancla para el dropdown */
-.dropdown-comportamientos {
+.dropdown-container {
     width: 100%;
     position: relative;
 }
 
 /* El botón dentro del wrapper hereda el ancho del wrapper */
-.dropdown-comportamientos .btn-comportamientos {
+.dropdown-container button {
     width: 100%;
 }
 
 /* Lista del dropdown */
-.list-comportamientos {
+.dropdown-list {
     position: absolute;
-    top: calc(100% + 2px);
+    top: calc(100% + 8px);
     left: 0;
     right: 0;
 
-    background-color: #e7e9c9;
-    border: 2px solid #2d6e3a;
-    border-radius: 10px;
+    background-color: #041C0B;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
 
     list-style: none;
     margin: 0;
-    padding: 4px 0;
+    padding: 8px 0;
     z-index: 100;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
 
     /* Máximo 5 filas visibles — el resto se scrollea */
-    max-height: calc(5 * 44px);
+    max-height: calc(5 * 46px);
     overflow-y: auto;
 
     /* Animación de apertura */
-    animation: fadeSlideDown 0.18s ease;
+    animation: fadeSlideDown 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 @keyframes fadeSlideDown {
     from {
         opacity: 0;
-        transform: translateY(-6px);
+        transform: translateY(-10px) scale(0.98);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
     }
 }
 
 /* Scrollbar personalizada (navegadores WebKit) */
-.list-comportamientos::-webkit-scrollbar {
+.dropdown-list::-webkit-scrollbar {
     width: 6px;
 }
-.list-comportamientos::-webkit-scrollbar-track {
+.dropdown-list::-webkit-scrollbar-track {
     background: transparent;
+    margin: 8px 0;
 }
-.list-comportamientos::-webkit-scrollbar-thumb {
-    background-color: #2d6e3a;
+.dropdown-list::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 255, 102, 0.3);
     border-radius: 4px;
+}
+.dropdown-list::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 255, 102, 0.5);
 }
 
 /* Cada fila */
-.item-comportamiento {
-    height: 44px;
+.dropdown-item {
+    height: 46px;
     display: flex;
     align-items: center;
     padding: 0 16px;
 
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #1a3d1f;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #A3B8A8;
     cursor: pointer;
 
-    border-bottom: 1px solid rgba(45, 110, 58, 0.15);
-    transition: background-color 0.15s ease;
+    transition: all 0.2s ease;
+    border-left: 2px solid transparent;
 }
 
-.item-comportamiento:last-child {
-    border-bottom: none;
-}
-
-.item-comportamiento:hover {
-    background-color: #a0dbb9;
+.dropdown-item:hover {
+    background-color: rgba(0, 255, 102, 0.1);
+    color: #FFFFFF;
+    border-left: 2px solid #00FF66;
+    padding-left: 20px; /* Pequeña animación de deslizamiento lateral */
 }
 
 /* Estado vacío */
-.item-vacio {
-    color: #7a9e82;
+.dropdown-item-vacio {
+    color: #6C8572;
     font-style: italic;
     font-weight: 400;
     cursor: default;
+    justify-content: center;
 }
 
-.item-vacio:hover {
+.dropdown-item-vacio:hover {
     background-color: transparent;
+    color: #6C8572;
+    border-left: 2px solid transparent;
+    padding-left: 16px;
 }
