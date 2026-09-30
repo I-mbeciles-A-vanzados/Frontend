@@ -11,6 +11,7 @@ const usercomps = [
 
 const rightclub = {
     name: "CHAU",
+    id: "1",
     titularplayers: [
         {
           id: 1,
@@ -48,6 +49,7 @@ const rightclub = {
 }
 const leftclub = {
     name: "HOLA",
+    id:2,
     titularplayers: [
         {
           id: 7,
@@ -108,7 +110,7 @@ export default function FutGameLayout() {
         <div className="sett-match-wrapper">
           {/* RIGHT CLUB */}
           <div className="sett-team-box sett-team-left">
-            <h1 className="outfit-font txt-red text-lg2">HOLA</h1>
+            <h1 className="outfit-font txt-red text-lg2">{leftclub.name}</h1>
             <div className="sett-team-logo">
               <span className="symbols" style={{ fontSize: '42px' }}>
                 shield
@@ -118,9 +120,9 @@ export default function FutGameLayout() {
 
           {/* SCORE */}
           <div className="sett-score-box">
-            <span className="anton-font text-xxl txt-white">2</span>
+            <span className="anton-font text-xxl txt-white"></span>
             <span class="anton-font text-md txt-green">VS</span>
-            <span className="anton-font text-xxl txt-white">1</span>
+            <span className="anton-font text-xxl txt-white"></span>
           </div>
 
           {/* LEFT CLUB */}
@@ -130,7 +132,7 @@ export default function FutGameLayout() {
                 military_tech
               </span>
             </div>
-              <h2 className="outfit-font txt-yellow text-lg2">CHAU</h2>
+              <h2 className="outfit-font txt-yellow text-lg2">{rightclub.name}</h2>
             </div>
         </div>
       </div>
@@ -139,10 +141,10 @@ export default function FutGameLayout() {
       <main className="sett-main-grid">
         {/* LEFT CLUB INFO */}
         <ClubInfo
-          name = {leftclub.name}
+          clubName = {leftclub.name}
           behaviors = {usercomps}
-          titularplayers = {leftclub.titularplayers}
-          supplayers = {leftclub.suplentesplayers}
+          titularPlayers = {leftclub.titularplayers}
+          supPlayers = {leftclub.suplentesplayers}
           isRightClub = {false}
         />
 
@@ -162,10 +164,11 @@ export default function FutGameLayout() {
           </svg>
         </div>
         <ClubInfo
-          name = {rightclub.name}
+          clubName = {rightclub.name}
+          clubId = {rightclub.id}
           behaviors = {usercomps}
-          titularplayers = {rightclub.titularplayers}
-          supplayers = {rightclub.suplentesplayers}
+          titularPlayers = {rightclub.titularplayers}
+          supPlayers = {rightclub.suplentesplayers}
           isRightClub = {true}
         />
       </main>
