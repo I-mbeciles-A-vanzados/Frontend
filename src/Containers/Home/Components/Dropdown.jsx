@@ -3,7 +3,8 @@ export default function Dropdown({
     items,
     isOpen,
     onClickBoton,
-    className
+    className,
+    onItemClick
 }) {
 
     return (
@@ -19,7 +20,11 @@ export default function Dropdown({
                 <ul className="dropdown-list">
                     {items && items.length > 0 ? (
                         items.map((item) => (
-                            <li key={item.id} className="dropdown-item">
+                            <li 
+                                key={item.id} 
+                                className="dropdown-item"
+                                onClick={() => onItemClick && onItemClick(item)}
+                            >
                                 {item.nombre}
                             </li>
                         ))

@@ -75,4 +75,29 @@ describe('HomeContainer', () => {
             expect(screen.queryByText('Presión alta')).not.toBeInTheDocument();
         });
     });
+
+    it('abre el modal con el comportamiento seleccionado', async () => {
+        const club = { nombre: 'Belgrano', logo: 'belgrano.png' };
+        const comportamientos = [
+            { id: 1, nombre: 'Presión alta', codigo: 'print("Presión alta")' },
+        ];
+
+        HttpService.obtenerClub.mockResolvedValue(club);
+        HttpService.obtenerComportamientos.mockResolvedValue(comportamientos);
+
+        render(<HomeContainer />);
+
+        fireEvent.click(screen.getByText('Comportamientos'));
+
+        await waitFor(() => {
+            expect(screen.getByText('Presión alta')).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByText('Presión alta'));
+
+        await waitFor(() => {
+            expect(screen.getByRole('heading', { level: 2, name: 'Presión alta' })).toBeInTheDocument();
+            expect(screen.getByText('print("Presión alta")')).toBeInTheDocument();
+        });
+    });
 });

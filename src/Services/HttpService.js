@@ -87,6 +87,10 @@ const obtenerClub = async () => {
   */
 }
 
+/*
+    ========== COMPORTAMIENTOS ==========
+*/
+
 // Endpoint para obtener los comportamientos del usuario
 const obtenerComportamientos = async () => {
   const res = await api.get("/usuario/comportamientos")
@@ -102,6 +106,12 @@ const obtenerJugadores = async (club_id) => {
   return res.data
 }
 
+// Endpoint para crear comportamientos
+/*const crearComportamiento = async (comportamientoData) => {
+  const res = await api.post("/usuario/comportamientos", comportamientoData)
+  return res.data
+}*/
+
 /* 
     * Creamos un objeto para agrupar todas las funciones del servicio, para luego llamarlas mas facilmente.
     Por ejemplo, importamos HttpService y despues lo usamos HttpService.crearLiga(data).
@@ -115,6 +125,7 @@ const HttpService = {
   obtenerClub,
   obtenerComportamientos,
   obtenerJugadores,
+  //crearComportamiento,
 }
 
 export default HttpService

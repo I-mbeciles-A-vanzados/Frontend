@@ -13,14 +13,18 @@ export default function InfoClub({
     dropdownComportamientos,
     handlerDropdownComportamientos,
     dropdownJugadores,
-    handlerDropdownJugadores
+    handlerDropdownJugadores,
+    onComportamientoClick,
 }) {
 
     return (
         <div className="InfoClub">
             {/* Nombre [x] + Logo [x] + Puntos + Jugadores [x] + Comportamientos[x] */}
 
-            {/* Aca se muestra el club con nombre y logo */}
+            {/*
+                Aca se muestra el club con nombre y logo
+                Ver cuando este listo el endpoint como mostrar los datos
+            */}
             {club ? (
                 <>
                     <img src={club.logo} alt={club.nombre} />
@@ -46,6 +50,7 @@ export default function InfoClub({
                 isOpen={dropdownComportamientos}
                 onClickBoton={handlerDropdownComportamientos}
                 className="btn-comportamientos"
+                onItemClick={onComportamientoClick}
             />
         </div>
     )

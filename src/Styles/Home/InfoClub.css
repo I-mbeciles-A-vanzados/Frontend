@@ -99,10 +99,44 @@
     position: relative;
 }
 
+/* .div-crearComportamiento {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+} */
+
 /* El botón dentro del wrapper hereda el ancho del wrapper */
 .dropdown-container button {
     width: 100%;
+    box-sizing: border-box;
+    /* padding-right: 54px; */
 }
+
+/*
+.div-crearComportamiento .btn-crear-comportamiento {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 2px solid #2d6e3a;
+    border-radius: 6px;
+    background-color: #e7e9c9;
+    color: #2d6e3a;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: none;
+}
+*/
+/* .div-crearComportamiento .btn-crear-comportamiento:hover {
+    background-color: #f4f5dc;
+} */
 
 /* Lista del dropdown */
 .dropdown-list {
