@@ -17,7 +17,7 @@ export default function HomeContainer() {
     const [dropdownJugadores, setDropdownJugadores] = useState(false)
 
     // Llamado al endpoitn de obtenerComportamiento
-    /*
+
     const fetchComportamientos = async () => {
         try {
             const dataComportamiento = await HttpService.obtenerComportamientos()
@@ -26,10 +26,10 @@ export default function HomeContainer() {
             console.log("Error al intentar obtener los Comportamientos del usuario", e)
         }
     }
-    */
+
 
     // Ejemplo para probar el dropdown
-
+    /*
     const fetchComportamientos = async () => {
         const mockData = [
             { id: 1, nombre: "Presión alta" },
@@ -45,7 +45,7 @@ export default function HomeContainer() {
         ]
         setComportamientos(mockData)
     }
-
+    */
 
     //Ejemplo Lista Vacia
     /*const fetchComportamientos = async () => {
@@ -63,7 +63,7 @@ export default function HomeContainer() {
     }
 
     // Llamado al endpoint de obtenerJugadores
-    /*
+
     const fetchJugadores = async () => {
         try {
             const dataJugadores = await HttpService.obtenerJugadores()
@@ -72,9 +72,10 @@ export default function HomeContainer() {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
         }
     }
-    */
+
 
     // Ejemplo Mock para probar el dropdown de Jugadores
+    /*
     const fetchJugadores = async () => {
         const mockDataJugadores = [
             { id: 1, nombre: "Lionel Messi" },
@@ -86,6 +87,7 @@ export default function HomeContainer() {
         ]
         setJugadores(mockDataJugadores)
     }
+    */
 
     // Manejador del dropdown jugadores
     const handlerDropdownJugadores = async () => {
