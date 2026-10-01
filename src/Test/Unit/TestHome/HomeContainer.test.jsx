@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
 import HttpService from '../../../Services/HttpService.js';
 
@@ -10,12 +10,14 @@ import HttpService from '../../../Services/HttpService.js';
 vi.mock('../../../Services/HttpService.js', () => ({
     default: {
         obtenerClub: vi.fn(),
+        obtenerComportamientos: vi.fn(),
     },
 }));
 
 // Reseteamos el mock para que cada test no afecte al siguiente.
 beforeEach(() => {
     HttpService.obtenerClub.mockReset();
+    HttpService.obtenerComportamientos.mockReset();
 });
 
 /*
@@ -39,6 +41,31 @@ describe('HomeContainer', () => {
         await waitFor(() => {
             expect(screen.getByText('Belgrano')).toBeInTheDocument();
             expect(screen.getByAltText('Belgrano')).toHaveAttribute('src', 'belgrano.png');
+        });
+    });
+
+    it('abre el modal con el comportamiento seleccionado', async () => {
+        const club = { nombre: 'Belgrano', logo: 'belgrano.png' };
+        const comportamientos = [
+            { id: 1, nombre: 'Presión alta', codigo: 'print("Presión alta")' },
+        ];
+
+        HttpService.obtenerClub.mockResolvedValue(club);
+        HttpService.obtenerComportamientos.mockResolvedValue(comportamientos);
+
+        render(<HomeContainer />);
+
+        fireEvent.click(screen.getByText('Comportamientos'));
+
+        await waitFor(() => {
+            expect(screen.getByText('Presión alta')).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByText('Presión alta'));
+
+        await waitFor(() => {
+            expect(screen.getByRole('heading', { level: 2, name: 'Presión alta' })).toBeInTheDocument();
+            expect(screen.getByText('print("Presión alta")')).toBeInTheDocument();
         });
     });
 });
