@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { userContext } from "./createContext";
+import { UserContext } from "./createContext";
 
 export const UserContextProv = ({ children }) => {
     const [token, setToken] = useState(() => {
@@ -56,7 +56,7 @@ export const UserContextProv = ({ children }) => {
 
 
     return (
-        <userContext.Provider
+        <UserContext.Provider
             value={{
                 token,
                 setToken,
@@ -68,7 +68,7 @@ export const UserContextProv = ({ children }) => {
                 setPlayersInfo
             }}
         >
-        {children}
-        </userContext.Provider>
+            {children}
+        </UserContext.Provider>
     );
 };

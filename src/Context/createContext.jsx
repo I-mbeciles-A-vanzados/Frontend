@@ -1,9 +1,9 @@
 import { useContext, createContext  } from "react";
 
-export const userContext = createContext(); //Objeto Contexto.
+export const UserContext = createContext(); //Objeto Contexto Proveedor.
 
 //Hook para acceder al contexto
 export const useUserContext = () => {
-    const context = useContext(userContext);
+    const context = useContext(UserContext);
     return context;
 };
