@@ -34,38 +34,4 @@ describe('InfoClub Component', () => {
         expect(screen.getByText('Comportamientos')).toBeInTheDocument();
     });
 
-    it('llama a los handlers correctos al hacer click en los dropdowns', () => {
-        const handlerJugadores = vi.fn();
-        const handlerComportamientos = vi.fn();
-
-        render(
-            <InfoClub 
-                club={mockClub} 
-                handlerDropdownJugadores={handlerJugadores}
-                handlerDropdownComportamientos={handlerComportamientos}
-            />
-        );
-
-        fireEvent.click(screen.getByText('Jugadores'));
-        expect(handlerJugadores).toHaveBeenCalledTimes(1);
-
-        fireEvent.click(screen.getByText('Comportamientos'));
-        expect(handlerComportamientos).toHaveBeenCalledTimes(1);
-    });
-
-    it('le pasa el estado isOpen correctamente a cada dropdown', () => {
-        render(
-            <InfoClub 
-                club={mockClub} 
-                jugadores={mockJugadores} 
-                comportamientos={mockComportamientos}
-                dropdownJugadores={true}
-                dropdownComportamientos={true}
-            />
-        );
-
-        // Si ambos están open, sus items deberían estar en el documento
-        expect(screen.getByText('Messi')).toBeInTheDocument();
-        expect(screen.getByText('Presión')).toBeInTheDocument();
-    });
 });

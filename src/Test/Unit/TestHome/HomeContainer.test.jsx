@@ -47,8 +47,10 @@ describe('HomeContainer', () => {
     });
 
     it('los dropdowns se alternan: abrir uno cierra el otro automáticamente', async () => {
-        // En HomeContainer.jsx el usuario dejó fetchJugadores y fetchComportamientos mockeados estáticamente,
-        // por lo que no hace falta inyectar datos con HttpService.
+        // usamos la API real, entonces mockeamos las respuestas
+        HttpService.obtenerJugadores.mockResolvedValue([{ id: 1, nombre: 'Lionel Messi' }]);
+        HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Presión alta' }]);
+
         render(<HomeContainer />);
 
         // 1. Abrimos Jugadores
