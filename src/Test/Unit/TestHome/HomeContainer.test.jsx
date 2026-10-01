@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
 import HttpService from '../../../Services/HttpService.js';
 
@@ -10,12 +10,16 @@ import HttpService from '../../../Services/HttpService.js';
 vi.mock('../../../Services/HttpService.js', () => ({
     default: {
         obtenerClub: vi.fn(),
+        obtenerComportamientos: vi.fn(),
+        obtenerJugadores: vi.fn(),
     },
 }));
 
 // Reseteamos el mock para que cada test no afecte al siguiente.
 beforeEach(() => {
     HttpService.obtenerClub.mockReset();
+    HttpService.obtenerComportamientos.mockReset();
+    HttpService.obtenerJugadores.mockReset();
 });
 
 /*
@@ -39,6 +43,34 @@ describe('HomeContainer', () => {
         await waitFor(() => {
             expect(screen.getByText('Belgrano')).toBeInTheDocument();
             expect(screen.getByAltText('Belgrano')).toHaveAttribute('src', 'belgrano.png');
+        });
+    });
+
+    it('los dropdowns se alternan: abrir uno cierra el otro automáticamente', async () => {
+        // En HomeContainer.jsx el usuario dejó fetchJugadores y fetchComportamientos mockeados estáticamente,
+        // por lo que no hace falta inyectar datos con HttpService.
+        render(<HomeContainer />);
+
+        // 1. Abrimos Jugadores
+        fireEvent.click(screen.getByText('Jugadores'));
+        await waitFor(() => {
+            expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+        });
+
+        // 2. Abrimos Comportamientos
+        fireEvent.click(screen.getByText('Comportamientos'));
+        await waitFor(() => {
+            // Comportamientos debería estar visible
+            expect(screen.getByText('Presión alta')).toBeInTheDocument();
+            // Jugadores debería haberse cerrado
+            expect(screen.queryByText('Lionel Messi')).not.toBeInTheDocument();
+        });
+
+        // 3. Volvemos a abrir Jugadores
+        fireEvent.click(screen.getByText('Jugadores'));
+        await waitFor(() => {
+            expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+            expect(screen.queryByText('Presión alta')).not.toBeInTheDocument();
         });
     });
 });
