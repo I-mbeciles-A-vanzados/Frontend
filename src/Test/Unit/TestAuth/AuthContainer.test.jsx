@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import AuthContainer from '../../../Containers/Auth/AuthContainer.jsx';
 import HttpService from '../../../Services/HttpService.js';
+import { UserContextProv } from '../../../Context/userContext.jsx';
 
 // Mock de react-router-dom para simular useNavigate
 const mockNavigate = vi.fn();
@@ -51,7 +52,11 @@ describe('Authconainer', () => {
     HttpService.login.mockResolvedValue({ token: 'fake-jwt-token' });
     HttpService.registrarClub.mockResolvedValue({});
 
-    render(<AuthContainer />);
+    render(
+          <UserContextProv>
+            <AuthContainer />
+          </UserContextProv>
+        );
 
     fireEvent.click(screen.getByText('Simular Enviar'));
 
@@ -74,7 +79,11 @@ describe('Authconainer', () => {
     };
     HttpService.registrarUsuario.mockRejectedValue(errorRespuesta);
 
-    render(<AuthContainer />);
+    render(
+          <UserContextProv>
+            <AuthContainer />
+          </UserContextProv>
+        );
 
     fireEvent.click(screen.getByText('Simular Enviar'));
 

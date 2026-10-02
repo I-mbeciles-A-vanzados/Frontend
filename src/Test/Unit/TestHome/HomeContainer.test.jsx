@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
 import HttpService from '../../../Services/HttpService.js';
+import { UserContextProv } from '../../../Context/userContext.jsx';
 
 /*
   * Se mockea HttpService para que los tests no hagan llamados HTTP reales.
@@ -30,7 +31,11 @@ describe('HomeContainer', () => {
     it('muestra "Cargando..." antes de que llegue la respuesta de la API', () => {
         // La promesa nunca resuelve durante este test, simulando la espera
         HttpService.obtenerClub.mockReturnValue(new Promise(() => { }));
-        render(<HomeContainer />);
+        render(
+            <UserContextProv>
+                <HomeContainer/>
+            </UserContextProv>
+            );
 
         expect(screen.getByText('Cargando...')).toBeInTheDocument();
     });
@@ -38,7 +43,11 @@ describe('HomeContainer', () => {
     it('muestra el nombre y logo del club cuando la API responde correctamente', async () => {
         const club = { nombre: 'Belgrano', logo: 'belgrano.png' };
         HttpService.obtenerClub.mockResolvedValue(club);
-        render(<HomeContainer />);
+        render(
+            <UserContextProv>
+                <HomeContainer/>
+            </UserContextProv>
+            );
 
         await waitFor(() => {
             expect(screen.getByText('Belgrano')).toBeInTheDocument();
@@ -49,9 +58,13 @@ describe('HomeContainer', () => {
     it('los dropdowns se alternan: abrir uno cierra el otro automáticamente', async () => {
         // usamos la API real, entonces mockeamos las respuestas
         HttpService.obtenerJugadores.mockResolvedValue([{ id: 1, nombre: 'Lionel Messi' }]);
-        HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Presión alta' }]);
+        HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Presión alta', codigo: 'print("Presión alta")'  }]);
 
-        render(<HomeContainer />);
+        render(
+            <UserContextProv>
+                <HomeContainer/>
+            </UserContextProv>
+            );
 
         // 1. Abrimos Jugadores
         fireEvent.click(screen.getByText('Jugadores'));
@@ -85,7 +98,11 @@ describe('HomeContainer', () => {
         HttpService.obtenerClub.mockResolvedValue(club);
         HttpService.obtenerComportamientos.mockResolvedValue(comportamientos);
 
-        render(<HomeContainer />);
+        render(
+            <UserContextProv>
+                <HomeContainer/>
+            </UserContextProv>
+            );
 
         fireEvent.click(screen.getByText('Comportamientos'));
 
