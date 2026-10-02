@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios from "axios";
 
 const api = axios.create({
   /*
@@ -30,13 +30,13 @@ const registrarUsuario = async (nombreUsuario, contrasena, email) => {
 
 const login = async (email, contrasena) => {
   console.log("POST /usuario/iniciar-sesion");
-    const resLogin = await api.post("/usuario/iniciar-sesion", {
-      email: email,
-      contrasena: contrasena,
-    });
-    console.log("Respuesta de login:", resLogin);
-    return resLogin.data; // Devuelve el token
-  }
+  const resLogin = await api.post("/usuario/iniciar-sesion", {
+    email: email,
+    contrasena: contrasena,
+  });
+  console.log("Respuesta de login:", resLogin);
+  return resLogin.data; // Devuelve el token
+}
 
 const registrarClub = async (nombreClub, avatar, token) => {
   console.log("POST /club");
@@ -79,10 +79,12 @@ const obtenerClub = async () => {
   return res.data
 
   // Ejemplo
-  //return {
-  //nombre: "FC Antigravity",
-  //logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
-  //}
+  /*
+  return {
+    nombre: "FC Antigravity",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
+  }
+  */
 }
 
 /*
@@ -92,6 +94,15 @@ const obtenerClub = async () => {
 // Endpoint para obtener los comportamientos del usuario
 const obtenerComportamientos = async () => {
   const res = await api.get("/usuario/comportamientos")
+  return res.data
+}
+
+/*
+    ========== JUGADORES ==========
+*/
+
+const obtenerJugadores = async (club_id) => {
+  const res = await api.get(`/club/${club_id}/jugadores`)
   return res.data
 }
 
@@ -113,6 +124,7 @@ const HttpService = {
   //crearLiga,
   obtenerClub,
   obtenerComportamientos,
+  obtenerJugadores,
   //crearComportamiento,
 }
 
