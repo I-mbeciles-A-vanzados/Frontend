@@ -11,6 +11,7 @@ vi.mock('../../../Services/HttpService.js', () => ({
     default: {
         obtenerClub: vi.fn(),
         obtenerComportamientos: vi.fn(),
+        obtenerJugadores: vi.fn(),
     },
 }));
 
@@ -18,6 +19,7 @@ vi.mock('../../../Services/HttpService.js', () => ({
 beforeEach(() => {
     HttpService.obtenerClub.mockReset();
     HttpService.obtenerComportamientos.mockReset();
+    HttpService.obtenerJugadores.mockReset();
 });
 
 /*
@@ -41,6 +43,36 @@ describe('HomeContainer', () => {
         await waitFor(() => {
             expect(screen.getByText('Belgrano')).toBeInTheDocument();
             expect(screen.getByAltText('Belgrano')).toHaveAttribute('src', 'belgrano.png');
+        });
+    });
+
+    it('los dropdowns se alternan: abrir uno cierra el otro automáticamente', async () => {
+        // usamos la API real, entonces mockeamos las respuestas
+        HttpService.obtenerJugadores.mockResolvedValue([{ id: 1, nombre: 'Lionel Messi' }]);
+        HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Presión alta' }]);
+
+        render(<HomeContainer />);
+
+        // 1. Abrimos Jugadores
+        fireEvent.click(screen.getByText('Jugadores'));
+        await waitFor(() => {
+            expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+        });
+
+        // 2. Abrimos Comportamientos
+        fireEvent.click(screen.getByText('Comportamientos'));
+        await waitFor(() => {
+            // Comportamientos debería estar visible
+            expect(screen.getByText('Presión alta')).toBeInTheDocument();
+            // Jugadores debería haberse cerrado
+            expect(screen.queryByText('Lionel Messi')).not.toBeInTheDocument();
+        });
+
+        // 3. Volvemos a abrir Jugadores
+        fireEvent.click(screen.getByText('Jugadores'));
+        await waitFor(() => {
+            expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+            expect(screen.queryByText('Presión alta')).not.toBeInTheDocument();
         });
     });
 

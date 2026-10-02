@@ -16,10 +16,13 @@ export default function HomeContainer() {
 
     // Comportamientos
     const [comportamientos, setComportamientos] = useState(null)
-    const [dropdown, setDropdown] = useState(false)
+    const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
+    const [jugadores, setJugadores] = useState(null)
+    const [dropdownJugadores, setDropdownJugadores] = useState(false)
+
+    // Pop up
     const [selectedComportamiento, setSelectedComportamiento] = useState(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
-
 
     const fetchComportamientos = async () => {
         try {
@@ -58,12 +61,49 @@ export default function HomeContainer() {
     }
     */
 
-    // Manejador del dropdown
-    const handlerDropdown = async () => {
+    // Manejador del dropdown comportamientos
+    const handlerDropdownComportamientos = async () => {
         if (!comportamientos) {
             await fetchComportamientos()
         }
-        setDropdown(!dropdown)
+        setDropdownComportamientos(!dropdownComportamientos)
+        setDropdownJugadores(false) // Cerramos el otro dropdown
+    }
+
+    // Llamado al endpoint de obtenerJugadores
+
+    const fetchJugadores = async () => {
+        try {
+            const dataJugadores = await HttpService.obtenerJugadores()
+            setJugadores(dataJugadores)
+        } catch (e) {
+            console.log("Error al intentar obtener los Jugadores del usuario", e)
+        }
+    }
+
+
+    // Ejemplo Mock para probar el dropdown de Jugadores
+    /*
+    const fetchJugadores = async () => {
+        const mockDataJugadores = [
+            { id: 1, nombre: "Lionel Messi" },
+            { id: 2, nombre: "Cuti Romero" },
+            { id: 3, nombre: "Pablo Vegetti" },
+            { id: 4, nombre: "Ibrahim Hesar" },
+            { id: 5, nombre: "Thiago Cardozo" },
+            { id: 6, nombre: "Chino Zelarayan" },
+        ]
+        setJugadores(mockDataJugadores)
+    }
+    */
+
+    // Manejador del dropdown jugadores
+    const handlerDropdownJugadores = async () => {
+        if (!jugadores) {
+            await fetchJugadores()
+        }
+        setDropdownJugadores(!dropdownJugadores)
+        setDropdownComportamientos(false) // Cerramos el otro dropdown
     }
 
     // Handler Modal
@@ -76,6 +116,7 @@ export default function HomeContainer() {
         Se usa useEffect ya que React primero renderiza las componentes y despues hace el llamado a la API
     */
     useEffect(() => {
+        // Llamado al endpoint de obtenerClub
         const fetchClub = async () => {
             try {
                 const data = await HttpService.obtenerClub()
@@ -93,8 +134,11 @@ export default function HomeContainer() {
             <InfoClub
                 club={club}
                 comportamientos={comportamientos}
-                dropdown={dropdown}
-                handlerDropdown={handlerDropdown}
+                jugadores={jugadores}
+                dropdownComportamientos={dropdownComportamientos}
+                handlerDropdownComportamientos={handlerDropdownComportamientos}
+                dropdownJugadores={dropdownJugadores}
+                handlerDropdownJugadores={handlerDropdownJugadores}
                 onComportamientoClick={handlerComportamientoClick}
             />
 
