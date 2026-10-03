@@ -41,8 +41,8 @@ describe('HomeContainer', () => {
     });
 
     it('muestra el nombre y logo del club cuando la API responde correctamente', async () => {
-        const club = { nombre: 'Belgrano', logo: 'belgrano.png' };
-        HttpService.obtenerClub.mockResolvedValue(club);
+        const clubResponse = { clubs: [{ club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' }] };
+        HttpService.obtenerClub.mockResolvedValue(clubResponse);
         render(
             <UserContextProv>
                 <HomeContainer/>
@@ -58,7 +58,7 @@ describe('HomeContainer', () => {
     it('los dropdowns se alternan: abrir uno cierra el otro automáticamente', async () => {
         // usamos la API real, entonces mockeamos las respuestas
         HttpService.obtenerJugadores.mockResolvedValue([{ id: 1, nombre: 'Lionel Messi' }]);
-        HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Presión alta', codigo: 'print("Presión alta")'  }]);
+        HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Presión alta', codigo: 'print("Presión alta")' }]);
 
         render(
             <UserContextProv>
@@ -90,13 +90,13 @@ describe('HomeContainer', () => {
     });
 
     it('abre el modal con el comportamiento seleccionado', async () => {
-        const club = { nombre: 'Belgrano', logo: 'belgrano.png' };
-        const comportamientos = [
+        const clubResponse = { clubs: [{ club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' }] };
+        const comportamientosResponse = [
             { id: 1, nombre: 'Presión alta', codigo: 'print("Presión alta")' },
         ];
 
-        HttpService.obtenerClub.mockResolvedValue(club);
-        HttpService.obtenerComportamientos.mockResolvedValue(comportamientos);
+        HttpService.obtenerClub.mockResolvedValue(clubResponse);
+        HttpService.obtenerComportamientos.mockResolvedValue(comportamientosResponse);
 
         render(
             <UserContextProv>
