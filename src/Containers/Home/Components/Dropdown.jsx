@@ -5,6 +5,7 @@ export default function Dropdown({
     onClickBoton,
     className,
     onItemClick,
+    onCrearClick
 }) {
 
     return (
@@ -17,9 +18,17 @@ export default function Dropdown({
                     {title}
                 </button>
 
-                <button className="btn-crearJugador">
-                    +
-                </button>
+                {onCrearClick && (
+                    <button
+                        className="btn-mas"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onCrearClick();
+                        }}
+                    >
+                        +
+                    </button>
+                )}
             </div>
 
             {isOpen && (
