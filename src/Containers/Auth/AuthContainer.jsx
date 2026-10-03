@@ -2,8 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthLayout from './AuthLayout.jsx';
 import HttpService from '../../Services/HttpService.js';
+import { useUserContext } from '../../Context/createContext';
+
 
 const AuthContainer = () => {
+  /* CONTEXT */
+  const { setToken } = useUserContext();
+
   const [enviando, setEnviando] = useState(false);
   const [mensajeError, setMensajeError] = useState('');
   const navigate = useNavigate();
@@ -18,30 +23,26 @@ const AuthContainer = () => {
         formInfo.contrasena,
         formInfo.email
       );
-        console.log("Usuario registrado");
 
       const resLogin = await HttpService.login(
         formInfo.email,
         formInfo.contrasena
       );
-        console.log('Usuario logueado');
       
       const token = resLogin.token || resLogin.access_token;
       if (!token) {
         console.error('Error con el token');
       }
 
-      localStorage.setItem('token', token);
+      setToken(token);
 
       await HttpService.registrarClub(
         formInfo.nombreClub,
         formInfo.escudoClub,
         token
       );
-        console.log('Club registrado ¡FLUJO COMPLETADO!');
       
       navigate('/home');
-      console.log('Redireccionando a /home');
 
     } catch (error) {
         console.error('Error al registrar:', error);

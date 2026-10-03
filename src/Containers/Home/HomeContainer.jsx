@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import HttpService from "../../Services/HttpService";
+import { useUserContext } from '../../Context/createContext';
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
@@ -11,13 +12,16 @@ export default function HomeContainer() {
     /*
         useState le avisa a React que hay datos nuevos y que tiene que volver a renderizar.
     */
-    // Club
-    const [club, setClub] = useState(null)
+    // UserContext
+    const { clubInfo,
+            setClubInfo,
+            behaviors,
+            setBehaviors,
+            players,
+            setPlayers } = useUserContext();
 
-    // Comportamientos
-    const [comportamientos, setComportamientos] = useState(null)
+    // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
-    const [jugadores, setJugadores] = useState(null)
     const [dropdownJugadores, setDropdownJugadores] = useState(false)
 
     // Pop up
@@ -27,12 +31,11 @@ export default function HomeContainer() {
     const fetchComportamientos = async () => {
         try {
             const dataComportamiento = await HttpService.obtenerComportamientos()
-            setComportamientos(dataComportamiento)
+            setBehaviors(dataComportamiento)
         } catch (e) {
             console.log("Error al intentar obtener los Comportamientos del usuario", e)
         }
     }
-
 
     // Ejemplo para probar el dropdown
     /*
@@ -49,7 +52,7 @@ export default function HomeContainer() {
             { id: 9, nombre: "Pivote central", codigo: "def pivote_central():\n    mediocentro.recibir_espaldas()\n    mediocentro.descargar()" },
             { id: 10, nombre: "Repliegue defensivo", codigo: "def repliegue_defensivo():\n    equipo.volver_rapido(area_propia)" },
         ]
-        setComportamientos(mockData)
+        setBehaviors(mockData)
     }
     */
 
@@ -63,7 +66,7 @@ export default function HomeContainer() {
 
     // Manejador del dropdown comportamientos
     const handlerDropdownComportamientos = async () => {
-        if (!comportamientos) {
+        if (!behaviors || behaviors.length === 0) {
             await fetchComportamientos()
         }
         setDropdownComportamientos(!dropdownComportamientos)
@@ -75,7 +78,7 @@ export default function HomeContainer() {
     const fetchJugadores = async () => {
         try {
             const dataJugadores = await HttpService.obtenerJugadores()
-            setJugadores(dataJugadores)
+            setPlayers(dataJugadores)
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
         }
@@ -99,7 +102,7 @@ export default function HomeContainer() {
 
     // Manejador del dropdown jugadores
     const handlerDropdownJugadores = async () => {
-        if (!jugadores) {
+        if (!players || players.length === 0) {
             await fetchJugadores()
         }
         setDropdownJugadores(!dropdownJugadores)
@@ -120,21 +123,20 @@ export default function HomeContainer() {
         const fetchClub = async () => {
             try {
                 const data = await HttpService.obtenerClub()
-                setClub(data)
+                setClubInfo(data)
             } catch (e) {
                 console.error("Error al intentar obtener la información del club", e)
             }
         }
-
         fetchClub()
     }, [])
 
     return (
         <div className="HomeContainer">
             <InfoClub
-                club={club}
-                comportamientos={comportamientos}
-                jugadores={jugadores}
+                club={clubInfo}
+                comportamientos={behaviors}
+                jugadores={players}
                 dropdownComportamientos={dropdownComportamientos}
                 handlerDropdownComportamientos={handlerDropdownComportamientos}
                 dropdownJugadores={dropdownJugadores}
