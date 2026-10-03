@@ -65,6 +65,9 @@ describe('HomeContainer', () => {
                 <HomeContainer/>
             </UserContextProv>
             );
+        
+        // Esperamos a que la petición fetchClub inicial no interfiera (aunque no haya mock de club en este test, es buena práctica)
+        await waitFor(() => {});
 
         // 1. Abrimos Jugadores
         fireEvent.click(screen.getByText('Jugadores'));
@@ -103,6 +106,10 @@ describe('HomeContainer', () => {
                 <HomeContainer/>
             </UserContextProv>
             );
+
+        await waitFor(() => {
+            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+        });
 
         fireEvent.click(screen.getByText('Comportamientos'));
 
