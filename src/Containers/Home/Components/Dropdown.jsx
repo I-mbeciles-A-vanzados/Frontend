@@ -44,7 +44,11 @@ export default function Dropdown({
                             </li>
                         ))
                     ) : (
-                        <li className="dropdown-item dropdown-item-vacio">Vacío</li>
+                        <li
+                            className="dropdown-item dropdown-item-vacio"
+                        >
+                            Vacío
+                        </li>
                     )}
                 </ul>
             )}
