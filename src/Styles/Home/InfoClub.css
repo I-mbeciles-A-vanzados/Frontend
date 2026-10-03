@@ -115,9 +115,9 @@
 }
 
 /* Botón "+" para crear dentro del propio botón de jugadores */
-.InfoClub button.btn-crearJugador,
+.InfoClub button.btn-mas,
 .InfoClub button.btn-crear,
-.InfoClub .btn-crearJugador,
+.InfoClub .btn-mas,
 .InfoClub .btn-crear {
     position: absolute;
     right: 10px;
@@ -143,9 +143,9 @@
     text-transform: none;
 }
 
-.InfoClub button.btn-crearJugador:hover,
+.InfoClub button.btn-mas:hover,
 .InfoClub button.btn-crear:hover,
-.InfoClub .btn-crearJugador:hover,
+.InfoClub .btn-mas:hover,
 .InfoClub .btn-crear:hover {
     background-color: #00FF66;
     color: #041C0B;
@@ -154,9 +154,9 @@
     transform: translateY(-50%) scale(1.08);
 }
 
-.InfoClub button.btn-crearJugador:active,
+.InfoClub button.btn-mas:active,
 .InfoClub button.btn-crear:active,
-.InfoClub .btn-crearJugador:active,
+.InfoClub .btn-mas:active,
 .InfoClub .btn-crear:active {
     transform: translateY(-50%) scale(0.94);
 }
