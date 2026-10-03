@@ -34,13 +34,15 @@ export default function Dropdown({
             {isOpen && (
                 <ul className="dropdown-list">
                     {items && items.length > 0 ? (
-                        items.map((item) => (
+                        // verificamos si tiene id o jugador_id para usarlo como key, sino usamos index
+                        // index no es lo mejor para usarlo como key, pero es una solución temporal si no hay id
+                        items.map((item, index) => (
                             <li
-                                key={item.id}
+                                key={item.id || item.jugador_id || index}
                                 className="dropdown-item"
                                 onClick={() => onItemClick && onItemClick(item)}
                             >
-                                {item.nombre}
+                                {item.nombre || item.nombre_jugador}
                             </li>
                         ))
                     ) : (
