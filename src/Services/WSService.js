@@ -28,6 +28,7 @@ const createWSService = () => {
 
   // Crea la conexion con el canal WS indicado
   const connect = (path = '') => {
+    console.log('WS CONECTADO', data);
     // Si ya hay una conexion abierta o en proceso, ignorar
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
       return;
@@ -54,6 +55,7 @@ const createWSService = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
+        console.log('📩 [WS Mensaje Recibido]:', data);
         // El backend envía { "event": "nombre", ...resto }
         // Se emite con el nombre del evento y se pasa el objeto completo al listener.
         if (data && data.event) {
