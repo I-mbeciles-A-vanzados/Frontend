@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import HttpService from "../../Services/HttpService";
 import { useUserContext } from '../../Context/createContext';
+import HttpService from "../../Services/HttpService";
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
@@ -14,11 +14,11 @@ export default function HomeContainer() {
     */
     // UserContext
     const { clubInfo,
-            setClubInfo,
-            behaviors,
-            setBehaviors,
-            players,
-            setPlayers } = useUserContext();
+        setClubInfo,
+        behaviors,
+        setBehaviors,
+        players,
+        setPlayers } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -81,6 +81,15 @@ export default function HomeContainer() {
             setPlayers(dataJugadores)
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
+        }
+    }
+
+    const handlerCrearJugador = async (datosJugador) => {
+        try {
+            const nuevoJugador = await HttpService.crearJugador(clubInfo.id, datosJugador)
+            setPlayers((prevPlayers) => [...prevPlayers, nuevoJugador])
+        } catch (e) {
+            console.log("Error al intentar crear un nuevo jugador", e)
         }
     }
 
