@@ -20,8 +20,8 @@ export default function Dropdown({
                 <ul className="dropdown-list">
                     {items && items.length > 0 ? (
                         items.map((item) => (
-                            <li 
-                                key={item.id} 
+                            <li
+                                key={item.id}
                                 className="dropdown-item"
                                 onClick={() => onItemClick && onItemClick(item)}
                             >
@@ -29,7 +29,11 @@ export default function Dropdown({
                             </li>
                         ))
                     ) : (
-                        <li className="dropdown-item dropdown-item-vacio">Vacío</li>
+                        <li
+                            className="dropdown-item dropdown-item-vacio"
+                        >
+                            Vacío
+                        </li>
                     )}
                 </ul>
             )}
