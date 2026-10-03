@@ -7,6 +7,7 @@ const createWSService = () => {
   let isConnected = false;
   // Flag para evitar reconexion cuando el cierre es intencional
   let intentionalClose = false;
+  let reconnectTimer = null;
   // Mapa de Eventos (array de callbacks)
   const listeners = {};
 
@@ -28,7 +29,7 @@ const createWSService = () => {
 
   // Crea la conexion con el canal WS indicado
   const connect = (path = '') => {
-    console.log('WS CONECTADO', data);
+    console.log('WS CONECTADO', path);
     // Si ya hay una conexion abierta o en proceso, ignorar
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
       return;
@@ -55,7 +56,7 @@ const createWSService = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        console.log('📩 [WS Mensaje Recibido]:', data);
+        console.log('[WS Mensaje Recibido]:', data);
         // El backend envía { "event": "nombre", ...resto }
         // Se emite con el nombre del evento y se pasa el objeto completo al listener.
         if (data && data.event) {
@@ -76,12 +77,13 @@ const createWSService = () => {
       ws = null;
       // Reconectar automaticamente solo si el cierre no fue intencional
       if (!intentionalClose) {
-        setTimeout(() => connect(path), 3000);
+        reconnectTimer = setTimeout(() => connect(path), 3000);
       }
     };
 
     ws.onerror = (error) => {
       isConnected = false;
+      if (intentionalClose) return;
       console.error('WebSocket error:', error);
       emit('error', error);
     };
@@ -107,8 +109,13 @@ const createWSService = () => {
   // Desconecta del WebSocket de forma intencional (no reconecta).
   // Codigo 1000 = cierre limpio segun el estandar WebSocket.
   const disconnect = () => {
+    ws.onopen = null;
+    ws.onmessage = null;
+    ws.onclose = null;
+    ws.onerror = null;
     if (ws) {
       intentionalClose = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       try {
         ws.close(1000, 'manual-disconnect');
       } catch { /* noop */ }

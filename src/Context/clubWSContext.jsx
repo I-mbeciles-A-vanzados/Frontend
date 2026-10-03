@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useContext } from "react";
 
 import { ClubSocketContext } from "./createContext";
 import { createWSService } from '../Services/WSService';
@@ -8,7 +8,7 @@ import { useUserContext } from './createContext';
 // Para manejar acciones en URLS especificas, se debe importar. (Ejemplo para mensajes toast).
 export const ClubWSProv = ({ children }) => {
   const { clubInfo } = useUserContext(); 
-  const clubId = clubInfo?.club_id;
+  const clubId = clubInfo?.id;
 
   const [clubWSocketService] = useState(() => createWSService());
   const [isConnected, setIsConnected] = useState(false);
