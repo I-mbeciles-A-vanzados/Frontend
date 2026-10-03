@@ -14,11 +14,11 @@ export default function HomeContainer() {
     */
     // UserContext
     const { clubInfo,
-            setClubInfo,
-            behaviors,
-            setBehaviors,
-            players,
-            setPlayers } = useUserContext();
+        setClubInfo,
+        behaviors,
+        setBehaviors,
+        players,
+        setPlayers } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -30,7 +30,8 @@ export default function HomeContainer() {
 
     const fetchComportamientos = async () => {
         try {
-            const dataComportamiento = await HttpService.obtenerComportamientos()
+            const token = localStorage.getItem("token");
+            const dataComportamiento = await HttpService.obtenerComportamientos(token)
             setBehaviors(dataComportamiento)
         } catch (e) {
             console.log("Error al intentar obtener los Comportamientos del usuario", e)
@@ -77,7 +78,8 @@ export default function HomeContainer() {
 
     const fetchJugadores = async () => {
         try {
-            const dataJugadores = await HttpService.obtenerJugadores()
+            const token = localStorage.getItem("token");
+            const dataJugadores = await HttpService.obtenerJugadores(clubInfo.id, token)
             setPlayers(dataJugadores)
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
@@ -122,8 +124,16 @@ export default function HomeContainer() {
         // Llamado al endpoint de obtenerClub
         const fetchClub = async () => {
             try {
-                const data = await HttpService.obtenerClub()
-                setClubInfo(data)
+                const token = localStorage.getItem("token");
+                const data = await HttpService.obtenerClub(token)
+                if (data && data.clubs && data.clubs.length > 0) {
+                    const miClub = data.clubs[0];
+                    setClubInfo({
+                        id: miClub.club_id,
+                        nombre: miClub.nombre,
+                        logo: miClub.avatar
+                    })
+                }
             } catch (e) {
                 console.error("Error al intentar obtener la información del club", e)
             }
