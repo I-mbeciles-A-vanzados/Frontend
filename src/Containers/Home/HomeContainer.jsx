@@ -74,7 +74,8 @@ export default function HomeContainer() {
         try {
             const token = localStorage.getItem("token");
             const dataJugadores = await HttpService.obtenerJugadores(clubInfo.id, token)
-            setPlayers(dataJugadores)
+            console.log("dataJugadores from API:", dataJugadores);
+            setPlayers(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []))
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
         }
@@ -124,7 +125,11 @@ export default function HomeContainer() {
                         id: miClub.club_id,
                         nombre: miClub.nombre,
                         logo: miClub.avatar
-                    })
+                    });
+
+                    // Si cambió el club o simplemente recargamos, limpiamos la cache para forzar a que se traigan los jugadores y comportamientos reales
+                    setPlayers(null);
+                    setBehaviors(null);
                 }
             } catch (e) {
                 console.error("Error al intentar obtener la información del club", e)
