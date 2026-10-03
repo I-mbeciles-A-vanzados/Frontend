@@ -4,6 +4,7 @@ import HttpService from "../../Services/HttpService";
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
+import ModalCrearJugador from "./Components/ModalCrearJugador";
 
 import "../../Styles/Home/Home.css";
 
@@ -26,7 +27,8 @@ export default function HomeContainer() {
 
     // Pop up
     const [selectedComportamiento, setSelectedComportamiento] = useState(null)
-    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
+    const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
 
     const fetchComportamientos = async () => {
         try {
@@ -56,14 +58,6 @@ export default function HomeContainer() {
     }
     */
 
-    //Ejemplo Lista Vacia
-    /*
-    const fetchComportamientos = async () => {
-        const mockData = []
-        setComportamientos(mockData)
-    }
-    */
-
     // Manejador del dropdown comportamientos
     const handlerDropdownComportamientos = async () => {
         if (!behaviors || behaviors.length === 0) {
@@ -84,32 +78,21 @@ export default function HomeContainer() {
         }
     }
 
+    // Handler para cuando se crea un jugador
     const handlerCrearJugador = async (datosJugador) => {
         try {
             const nuevoJugador = await HttpService.crearJugador(clubInfo.id, datosJugador)
-            setPlayers((prevPlayers) => [...prevPlayers, nuevoJugador])
+            // Seteamos la lista de jugadores completa con el nuevo jugador
+            setPlayers((prevPlayers) => [...(prevPlayers || []), nuevoJugador])
+
+            return nuevoJugador
         } catch (e) {
             console.log("Error al intentar crear un nuevo jugador", e)
+            throw e
         }
     }
 
-
-    // Ejemplo Mock para probar el dropdown de Jugadores
-    /*
-    const fetchJugadores = async () => {
-        const mockDataJugadores = [
-            { id: 1, nombre: "Lionel Messi" },
-            { id: 2, nombre: "Cuti Romero" },
-            { id: 3, nombre: "Pablo Vegetti" },
-            { id: 4, nombre: "Ibrahim Hesar" },
-            { id: 5, nombre: "Thiago Cardozo" },
-            { id: 6, nombre: "Chino Zelarayan" },
-        ]
-        setJugadores(mockDataJugadores)
-    }
-    */
-
-    // Manejador del dropdown jugadores
+    // Hanlder del dropdown jugadores
     const handlerDropdownJugadores = async () => {
         if (!players || players.length === 0) {
             await fetchJugadores()
@@ -121,7 +104,7 @@ export default function HomeContainer() {
     // Handler Modal
     const handlerComportamientoClick = (comportamiento) => {
         setSelectedComportamiento(comportamiento)
-        setIsModalOpen(true)
+        setIsModalComportamientoOpen(true)
     }
 
     /*
@@ -146,17 +129,27 @@ export default function HomeContainer() {
                 club={clubInfo}
                 comportamientos={behaviors}
                 jugadores={players}
+                // Dropdowns
                 dropdownComportamientos={dropdownComportamientos}
                 handlerDropdownComportamientos={handlerDropdownComportamientos}
                 dropdownJugadores={dropdownJugadores}
                 handlerDropdownJugadores={handlerDropdownJugadores}
+                // Cuando se clickea un comportamiento => se abre el ModalComportamiento
                 onComportamientoClick={handlerComportamientoClick}
+                // Cuando se clickea "+" => se habre el ModalCrearJugador
+                onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
             />
 
             <ModalComportamiento
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                isOpen={isModalComportamientoOpen}
+                onClose={() => setIsModalComportamientoOpen(false)}
                 comportamiento={selectedComportamiento}
+            />
+
+            <ModalCrearJugador
+                isOpen={isModalCrearJugadorOpen}
+                onClose={() => setIsModalCrearJugadorOpen(false)}
+                onCrearJugador={handlerCrearJugador}
             />
 
             {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
