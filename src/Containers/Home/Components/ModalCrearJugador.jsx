@@ -31,7 +31,9 @@ export default function ModalCrearJugador({
         }
 
         // datosJugador para pasarle al endpoint
-        onCrearJugador?.({ nombre_jugador: nombre, dorsal: Number(dorsal), power: Number(power), agility: Number(agility), control: Number(control), speed: Number(speed), strength: Number(strength) });
+        const datosJugador = { nombre_jugador: nombre, dorsal: Number(dorsal), power: Number(power), agility: Number(agility), control: Number(control), speed: Number(speed), strength: Number(strength) };
+        console.log("Datos enviados al crear jugador:", datosJugador);
+        onCrearJugador?.(datosJugador);
 
         handleCancelar();
     }
