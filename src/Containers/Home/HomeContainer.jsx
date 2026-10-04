@@ -23,7 +23,7 @@ export default function HomeContainer() {
         setPlayers,
         listaClubes,
         setListaClubes
-     } = useUserContext();
+    } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -131,7 +131,13 @@ export default function HomeContainer() {
                         logo: miClub.avatar
                     })
                     // Si cambió el club o simplemente recargamos, limpiamos la cache para forzar a que se traigan los jugadores y comportamientos reales
-                    setPlayers(null);
+                    try {
+                        const dataJugadores = await HttpService.obtenerJugadores(miClub.club_id, token);
+                        setPlayers(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []));
+                    } catch (e) {
+                        console.error("Error al obtener los Jugadores del usuario", e);
+                        setPlayers([]);
+                    }
                     setBehaviors(null);
                 }
                 const dataListaClubes = await HttpService.obtenerListaClubes(token);
@@ -173,10 +179,11 @@ export default function HomeContainer() {
             />
 
             <div className="home-center-column">
-                <ListaClubes 
+                <ListaClubes
                     clubes={listaClubes}
-                    clubSeleccionadoId={clubInfo?.id} 
-                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)} 
+                    clubSeleccionadoId={clubInfo?.id}
+                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
+                    cantidadJugadores={players ? players.length : 0}
                 />
             </div>
 
