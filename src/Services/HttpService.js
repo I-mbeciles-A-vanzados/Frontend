@@ -119,6 +119,22 @@ const obtenerJugadores = async (club_id, token) => {
   return res.data;
 }
 
+/*
+    ========== LISTA CLUBES EXISTENTES ==========
+*/
+
+const obtenerListaClubes = async (token) => {
+  const res = await api.get(
+    `/clubes`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+}
+
 // Endpoint para crear comportamientos
 /*const crearComportamiento = async (comportamientoData) => {
   const res = await api.post("/usuario/comportamientos", comportamientoData)
@@ -139,6 +155,7 @@ const HttpService = {
   obtenerComportamientos,
   obtenerJugadores,
   //crearComportamiento,
+  obtenerListaClubes
 }
 
 export default HttpService

@@ -31,6 +31,16 @@ export const UserContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : null;
     });
 
+    const [listaClubes, setListaClubes] = useState(() => {
+        try {
+            const raw = sessionStorage.getItem("listaClubes");
+            return raw ? JSON.parse(raw) : [];
+        } catch (error) {
+            console.warn("Error al leer listaClubes de sessionStorage:", error);
+            return [];
+        }
+    });
+
     useEffect(() => {
     if (token) {
         localStorage.setItem("token", token);
@@ -63,18 +73,20 @@ export const UserContextProv = ({ children }) => {
     }
     }, [players]);
 
+    useEffect(() => {
+        if (Array.isArray(listaClubes)) {
+            sessionStorage.setItem("listaClubes", JSON.stringify(listaClubes));
+        }
+    }, [listaClubes]);
 
     return (
         <UserContext.Provider
             value={{
-                token,
-                setToken,
-                clubInfo,
-                setClubInfo,
-                behaviors,
-                setBehaviors,
-                players,
-                setPlayers
+                token, setToken,
+                clubInfo, setClubInfo,
+                behaviors, setBehaviors,
+                players, setPlayers,
+                listaClubes, setListaClubes
             }}
         >
             {children}
