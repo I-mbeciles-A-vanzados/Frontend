@@ -6,12 +6,11 @@
   background-color: #005c0c; /* Opcional: fondo para toda la pantalla */
 }
 
-/*.tarjeta {
-  background-color: #7dcf88;
-  border-radius: 20px;
-  padding: 50px;
-  width: 100px;
-}*/
+.tarjetas-form {
+  display: 'flex';
+  gap: '20px';
+  align-items: center;
+}
 
 .tarjeta-registro {
   background-color: #004609;
@@ -27,8 +26,7 @@
 .tarjeta-encabezado {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 50px;
+  justify-content: center;
   margin-bottom: 16px;
   padding-bottom: 1px;
   border-bottom: 1px solid rgba(0, 255, 38, 0.541);
@@ -98,6 +96,13 @@
 .boton-submit:hover {
   color: #042401;
   background-color: #48ff00;
+}
+
+.boton-submit:disabled {
+  background-color: #045e10;
+  color: #888888;
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .tarjeta-club {
