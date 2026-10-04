@@ -108,3 +108,39 @@
     font-size: 0.95rem;
     font-weight: 700;
 }
+
+/* Botón de Invitar */
+.sett-club-card .sett-club-invite {
+    margin-left: auto; /* Empuja el botón a la derecha */
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sett-club-card:hover .sett-club-invite {
+    opacity: 1;
+}
+
+.btn-invite {
+    background-color: #00FF66;
+    color: #093314;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-invite:hover:not(:disabled) {
+    background-color: #00cc52;
+    transform: scale(1.05);
+}
+
+.btn-invite:disabled {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3);
+    cursor: not-allowed;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
