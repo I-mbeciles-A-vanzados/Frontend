@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext, useCallback } from "react";
+import { useEffect, useState } from "react";
 
 import { ClubSocketContext } from "./createContext";
 import { createWSService } from '../Services/WSService';
@@ -23,9 +23,9 @@ export const ClubWSProv = ({ children }) => {
       const nuevoClubRaw = payload?.datos;
       if (nuevoClubRaw) {
         const clubFormateado = {
-          id: nuevoClubRaw.id,
+          club_id: nuevoClubRaw.id,
           nombre: nuevoClubRaw.nombre_club,
-          logo: nuevoClubRaw.avatar
+          avatar: nuevoClubRaw.avatar
         };
 
         setListaClubes((prev) => [clubFormateado, ...(prev || [])]);
@@ -55,5 +55,3 @@ export const ClubWSProv = ({ children }) => {
     </ClubSocketContext.Provider>
   );
 };
-
-export const useClubSocket = () => useContext(ClubSocketContext);

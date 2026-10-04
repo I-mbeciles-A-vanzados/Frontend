@@ -135,7 +135,7 @@ export default function HomeContainer() {
                     setBehaviors(null);
                 }
                 const dataListaClubes = await HttpService.obtenerListaClubes(token);
-                setListaClubes(dataListaClubes);
+                setListaClubes(dataListaClubes.clubs);
             } catch (e) {
                 console.error("Error al cargar datos iniciales", e)
             }
