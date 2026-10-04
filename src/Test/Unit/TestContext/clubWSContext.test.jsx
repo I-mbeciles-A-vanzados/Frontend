@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+
 import { ClubWSProv, useClubSocket } from '../../../Context/clubWSContext.jsx';
 import { UserContextProv } from '../../../Context/userContext.jsx';
-import { createWSService } from '../../../Services/WSService';
+import { useUserContext } from '../../../Context/createContext.jsx';
 
 // Un solo mock aislado para interceptar la conexión de red WebSocket
 const { mockCreateWSService } = vi.hoisted(() => ({
@@ -98,6 +99,48 @@ describe('ClubWSProv & useClubSocket', () => {
         if (eventListeners['disconnected']) eventListeners['disconnected']();
       });
       expect(result.current.isConnected).toBe(false);
+    });
+
+    it('actualiza la listaClubes global en UserContext al recibir el evento "nuevo_club"', () => {
+      const mockClub = { id: 16, nombre: 'Belgrano' };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+
+      // Renderizamos un hook compuesto para consultar la listaClubes desde el mismo wrapper
+      const { result } = renderHook(
+        () => ({
+          socket: useClubSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      // Estado inicial de la lista
+      expect(result.current.userContext.listaClubes).toEqual([]);
+
+      // Simular evento "nuevo_club" enviado por el servidor WebSocket
+      const mockPayload = {
+        tipo: 'nuevo_club',
+        datos: {
+          id: 30,
+          nombre_club: 'Club Amistoso',
+          avatar: '/src/Images/Shields/escudo1.png',
+        },
+      };
+
+      act(() => {
+        if (eventListeners['nuevo_club']) {
+          eventListeners['nuevo_club'](mockPayload);
+        }
+      });
+
+      // Verificamos que se haya formateado e insertado al inicio
+      expect(result.current.userContext.listaClubes).toEqual([
+        {
+          id: 30,
+          nombre: 'Club Amistoso',
+          logo: '/src/Images/Shields/escudo1.png',
+        },
+      ]);
     });
   });
 

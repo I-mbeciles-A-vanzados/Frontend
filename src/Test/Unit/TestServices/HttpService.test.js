@@ -153,3 +153,31 @@ describe('HttpService.obtenerJugadores', () => {
     expect(result).toEqual(jugadoresEsperados);
   });
 });
+
+describe('HttpService.obtenerListaClubes', () => {
+  it('llama a GET /clubes y retorna la lista de clubes existentes', async () => {
+    const clubesEsperados = [
+      { id: 1, nombre: 'Club A', logo: 'logoA.png' },
+      { id: 2, nombre: 'Club B', logo: 'logoB.png' },
+    ];
+    const token = 'fake-token-listaclubes';
+    mockGet.mockResolvedValue({ data: clubesEsperados });
+
+    const result = await HttpService.obtenerListaClubes(token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/clubes',
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(clubesEsperados);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    const token = 'fake-token-listaclubes';
+    mockGet.mockRejectedValue(new Error('Error al obtener la lista de clubes'));
+
+    await expect(HttpService.obtenerListaClubes(token)).rejects.toThrow(
+      'Error al obtener la lista de clubes'
+    );
+  });
+});
