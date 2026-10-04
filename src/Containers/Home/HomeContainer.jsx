@@ -5,6 +5,7 @@ import HttpService from "../../Services/HttpService";
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
+import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
 
 import "../../Styles/Home/Home.css";
@@ -33,6 +34,8 @@ export default function HomeContainer() {
     const [selectedComportamiento, setSelectedComportamiento] = useState(null)
     const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
     const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
+    const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false)
+    const [clubAInvitar, setClubAInvitar] = useState(null)
 
     const fetchComportamientos = async () => {
         try {
@@ -114,6 +117,17 @@ export default function HomeContainer() {
         setIsModalComportamientoOpen(true)
     }
 
+    // Handler para crear amistoso
+    const handlerCrearAmistoso = async (idInvitado, titulares, suplentes) => {
+        try {
+            const token = localStorage.getItem("token");
+            await HttpService.crearPartidoAmistoso(idInvitado, titulares, suplentes, token);
+
+        } catch (error) {
+            console.error("Error al crear amistoso:", error);
+        }
+    }
+
     /*
         Se usa useEffect ya que React primero renderiza las componentes y despues hace el llamado a la API
     */
@@ -178,12 +192,24 @@ export default function HomeContainer() {
                 onCrearJugador={handlerCrearJugador}
             />
 
+            <ModalInvitarAmistoso
+                isOpen={isModalInvitarOpen}
+                onClose={() => setIsModalInvitarOpen(false)}
+                clubInvitado={clubAInvitar}
+                jugadores={players || []}
+                onCreateAmistoso={handlerCrearAmistoso}
+            />
+
             <div className="home-center-column">
                 <ListaClubes
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id}
                     onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
                     cantidadJugadores={players ? players.length : 0}
+                    onInviteClick={(club) => {
+                        setClubAInvitar(club);
+                        setIsModalInvitarOpen(true);
+                    }}
                 />
             </div>
 
