@@ -2,7 +2,7 @@ import React from 'react';
 import InputField from './InputField.jsx';
 import "../../../Styles/Authentication/AuthStyles.css";
 
-const LoginForm = ({ formLogin, setFormLogin, manejarEnviarForm, enviando }) => {
+const LoginForm = ({ manejarEnviarForm, enviando }) => {
 
   const [formLogin, setFormLogin] = useState({
     email: '',
@@ -11,7 +11,7 @@ const LoginForm = ({ formLogin, setFormLogin, manejarEnviarForm, enviando }) => 
 
   const manejarCambiosInput = (e) => {
     const { name, value } = e.target;
-    setFormInfo((prev) => ({
+    setFormLogin((prev) => ({
       ...prev,
       [name]: value
     }));

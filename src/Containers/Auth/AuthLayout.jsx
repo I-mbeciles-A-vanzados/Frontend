@@ -27,6 +27,7 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError }) => {
       <div className="tarjetas-form">
         
         {modoAuth === 'registro' && (
+          /* Tarjeta de la IZQUIERDA (previsualizacion de cub) */
           <div className="tarjeta-club">
             <ClubCard 
               nombreClub={formInfo.nombreClub} 
@@ -35,11 +36,11 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError }) => {
           </div>
         )}
 
-        {/* Tarjeta de la DERECHA (Formulario de Registro) */}
-        <div className="tarjeta-registro">
-          <Header modoAuth={modoAuth} setModoAuth={setModoAuth} />
+          {/* Tarjeta de la DERECHA (formulario de registro) */}
+          <div className="tarjeta-registro">
+            <Header modoAuth={modoAuth} setModoAuth={setModoAuth} />
 
-          {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
+            {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
 
           {modoAuth === 'registro' ? (
             <RegisterForm 

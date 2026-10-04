@@ -18,6 +18,9 @@ const AuthContainer = () => {
     setMensajeError('');
 
     try {
+      if (modoAuth === 'registro') {
+        // REGISTRO
+        
       await HttpService.registrarUsuario(
         formInfo.nombre,
         formInfo.contrasena,
@@ -31,7 +34,7 @@ const AuthContainer = () => {
       
       const token = resLogin.token || resLogin.access_token;
       if (!token) {
-        console.error('Error con el token');
+        console.error('Error de autenticación');
       }
 
       setToken(token);
@@ -43,11 +46,42 @@ const AuthContainer = () => {
       );
       
       navigate('/home');
+    } else {
+        // LOGIN
+        const resLogin = await HttpService.login(
+          datosFormulario.email,
+          datosFormulario.contrasena
+        );
+
+        const token = resLogin.token || resLogin.access_token;
+        if (!token) {
+          throw new Error('Token no recibido');
+        }
+
+        setToken(token);
+      }
+
+      // Redirección exitosa en ambos casos
+      navigate('/home');
 
     } catch (error) {
         console.error('Error al registrar:', error);
         const mensaje = error.response?.data?.mensaje || 'Error durante el registro.';
         setMensajeError(mensaje);
+
+        if (modoAuth === 'login') {
+        if (status === 401 || status === 400 || status === 404) {
+          setMensajeError("El email o la contraseña ingresados son incorrectos.");
+        } else {
+          setMensajeError(backendMessage || "No se pudo conectar con el servidor. Inténtalo más tarde.");
+        }
+      } else {
+        if (status === 400 || status === 409) {
+          setMensajeError(backendMessage || "El email ya se encuentra registrado o los datos no son válidos.");
+        } else {
+          setMensajeError("Ocurrió un error inesperado al registrar el usuario.");
+        }
+      }
 
     } finally {
         setEnviando(false);
