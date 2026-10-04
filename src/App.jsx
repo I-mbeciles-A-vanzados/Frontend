@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import { UserContextProv } from './Context/userContext';
 import { ClubWSProv } from './Context/clubWSContext';
+import { FutGameProvider } from './Context/futGameContext';
 
 //PAGES:
 import Home from "./Pages/Home";
@@ -12,12 +13,14 @@ function App() {
     <BrowserRouter>
       <UserContextProv>
         <ClubWSProv>
-          <Routes>
-            <Route path="/" element={<Navigate to="/authentication" replace />} />
-            <Route path="/authentication" element={<Authentication />} />
-            <Route path='/home' element={<Home/>}/>
-            <Route path="/futgame" element={<FutGame />}/>
-          </Routes>
+          <FutGameProvider>
+            <Routes>
+              <Route path="/" element={<Navigate to="/authentication" replace />} />
+              <Route path="/authentication" element={<Authentication />} />
+              <Route path='/home' element={<Home/>}/>
+              <Route path="/futgame" element={<FutGame />}/>
+            </Routes>
+          </FutGameProvider>
         </ClubWSProv>
       </UserContextProv>
     </BrowserRouter>
