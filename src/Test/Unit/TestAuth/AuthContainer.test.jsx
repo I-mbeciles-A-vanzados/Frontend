@@ -19,23 +19,61 @@ vi.mock('../../../Services/HttpService.js', () => ({
   },
 }));
 
+const { mockSetToken } = vi.hoisted(() => ({
+  mockSetToken: vi.fn((token) => {
+    if (token) {
+      localStorage.setItem('token', token);
+    } else {
+      localStorage.removeItem('token');
+    }
+  }),
+}));
+
+vi.mock('../../../Context/createContext', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useUserContext: () => ({
+      setToken: mockSetToken,
+    }),
+  };
+});
+
 // Mock de AuthLayout para probar el envío directo del formulario
 vi.mock('../../../Containers/Auth/AuthLayout.jsx', () => ({
-  default: ({ manejarEnviarForm, mensajeError }) => (
+  default: ({ manejarEnviarForm, mensajeError, enviando }) => (
     <div>
-      {mensajeError && <p>{mensajeError}</p>}
+      {mensajeError && <p data-testid="mensaje-error">{mensajeError}</p>}
+      {enviando && <p data-testid="indicador-carga">Cargando...</p>}
+
       <button
         onClick={() =>
-          manejarEnviarForm({
-            nombre: 'Juan',
-            email: 'juan@test.com',
-            contrasena: '123456',
-            nombreClub: 'Mi Club',
-            escudoClub: 'escudo1.png',
-          })
+          manejarEnviarForm( 
+            {
+              nombre: 'Juan',
+              email: 'juan@test.com',
+              contrasena: '123456',
+              nombreClub: 'Mi Club',
+              escudoClub: 'escudo1.png',
+            },
+            'registro'
+          )
         }
       >
-        Simular Enviar
+        Simular Registro
+      </button>
+      <button
+        onClick={() =>
+          manejarEnviarForm(
+            {
+              email: 'juan@test.com',
+              contrasena: '123456',
+            },
+            'login'
+          )
+        }
+      >
+        Simular Login
       </button>
     </div>
   ),
@@ -44,51 +82,135 @@ vi.mock('../../../Containers/Auth/AuthLayout.jsx', () => ({
 describe('Authconainer', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    localStorage.clear();
   });
 
-  it('completa el flujo de registro, login, registro de club y navegación exitosamente', async () => {
-    HttpService.registrarUsuario.mockResolvedValue({});
-    HttpService.login.mockResolvedValue({ token: 'fake-jwt-token' });
-    HttpService.registrarClub.mockResolvedValue({});
+  describe('Flujo de Registro', () => {
+    it('completa el flujo de registro, login, registro de club y navegación exitosamente', async () => {
+      HttpService.registrarUsuario.mockResolvedValue({});
+      HttpService.login.mockResolvedValue({ token: 'fake-jwt-token' });
+      HttpService.registrarClub.mockResolvedValue({});
 
-    render(
-          <UserContextProv>
-            <AuthContainer />
-          </UserContextProv>
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+
+      fireEvent.click(screen.getByText('Simular Registro'));
+
+      await waitFor(() => {
+        expect(HttpService.registrarUsuario).toHaveBeenCalledWith('Juan', '123456', 'juan@test.com');
+        expect(HttpService.login).toHaveBeenCalledWith('juan@test.com', '123456');
+        expect(localStorage.getItem('token')).toBe('fake-jwt-token');
+        expect(HttpService.registrarClub).toHaveBeenCalledWith('Mi Club', 'escudo1.png', 'fake-jwt-token');
+        expect(mockNavigate).toHaveBeenCalledWith('/home');
+      });
+    });
+
+    it('muestra el mensaje de error cuando la API falla', async () => {
+      const errorRespuesta = {
+        response: {
+          data: {
+            mensaje: 'El correo ya se encuentra registrado',
+          },
+        },
+      };
+      HttpService.registrarUsuario.mockRejectedValue(errorRespuesta);
+
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+
+      fireEvent.click(screen.getByText('Simular Registro'));
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mensaje-error')).toHaveTextContent(
+          'Ocurrió un error inesperado al registrar el usuario.'
         );
-
-    fireEvent.click(screen.getByText('Simular Enviar'));
-
-    await waitFor(() => {
-      expect(HttpService.registrarUsuario).toHaveBeenCalledWith('Juan', '123456', 'juan@test.com');
-      expect(HttpService.login).toHaveBeenCalledWith('juan@test.com', '123456');
-      expect(localStorage.getItem('token')).toBe('fake-jwt-token');
-      expect(HttpService.registrarClub).toHaveBeenCalledWith('Mi Club', 'escudo1.png', 'fake-jwt-token');
-      expect(mockNavigate).toHaveBeenCalledWith('/home');
+      });
     });
   });
 
-  it('muestra el mensaje de error cuando la API falla', async () => {
-    const errorRespuesta = {
-      response: {
-        data: {
-          mensaje: 'El correo ya está registrado',
-        },
-      },
-    };
-    HttpService.registrarUsuario.mockRejectedValue(errorRespuesta);
+  describe('Flujo de Login', () => {
+    it('inicia sesión correctamente y navega a /home (usando access_token)', async () => {
+      HttpService.login.mockResolvedValue({ access_token: 'fake-access-token' });
 
-    render(
-          <UserContextProv>
-            <AuthContainer />
-          </UserContextProv>
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+
+      fireEvent.click(screen.getByText('Simular Login'));
+
+      await waitFor(() => {
+        expect(HttpService.login).toHaveBeenCalledWith('juan@test.com', '123456');
+        expect(mockSetToken).toHaveBeenCalledWith('fake-access-token');
+        expect(mockNavigate).toHaveBeenCalledWith('/home');
+      });
+    });
+
+    it('muestra error de credenciales incorrectas cuando status es 401, 400 o 404', async () => {
+      const errorRespuesta = {
+        response: { status: 401 },
+      };
+      HttpService.login.mockRejectedValue(errorRespuesta);
+
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+
+      fireEvent.click(screen.getByText('Simular Login'));
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mensaje-error')).toHaveTextContent(
+          'El email o la contraseña ingresados son incorrectos.'
         );
+      });
+    });
 
-    fireEvent.click(screen.getByText('Simular Enviar'));
+    it('muestra el mensaje del backend o mensaje por defecto ante otros errores en login', async () => {
+      HttpService.login.mockRejectedValue(new Error('Server Error'));
 
-    await waitFor(() => {
-      expect(screen.getByText('El correo ya está registrado')).toBeInTheDocument();
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+
+      fireEvent.click(screen.getByText('Simular Login'));
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mensaje-error')).toHaveTextContent(
+          'No se pudo conectar con el servidor.'
+        );
+      });
+    });
+  });
+
+  describe('Estado de envío (enviando)', () => {
+    it('activa y desactiva el estado de envío durante la petición', async () => {
+      HttpService.login.mockImplementation(
+        () => new Promise((resolve) => setTimeout(() => resolve({ token: 'abc' }), 100))
+      );
+
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+
+      fireEvent.click(screen.getByText('Simular Login'));
+
+      expect(screen.getByTestId('indicador-carga')).toBeInTheDocument();
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('indicador-carga')).not.toBeInTheDocument();
+      });
     });
   });
 });

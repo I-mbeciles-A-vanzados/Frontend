@@ -24,17 +24,17 @@ export default function ListaClubes({
 
       <div className="sett-club-list">
         {clubes.map((club) => {
-          const isSelected = clubSeleccionadoId === club.id;
+          const isSelected = clubSeleccionadoId === club.club_id;
 
           return (
             <button
-              key={club.id}
+              key={club.club_id}
               type="button"
               className={`sett-club-card ${isSelected ? "selected" : ""}`}
               onClick={() => onSelectClub && onSelectClub(club)}
             >
               <div className="sett-club-logo-wrapper">
-                <img src={club.logo} alt={club.nombre} className="sett-club-logo" />
+                <img src={club.avatar} alt={club.nombre} className="sett-club-logo" />
               </div>
 
               <div className="sett-club-details">
