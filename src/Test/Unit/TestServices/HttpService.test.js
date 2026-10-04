@@ -224,3 +224,36 @@ describe('HttpService.obtenerListaClubes', () => {
     );
   });
 });
+
+/*
+  ========== TEST: PARTIDO AMISTOSO ==========
+*/
+describe('HttpService.crearPartidoAmistoso', () => {
+  it('envía el id del club invitado, titulares y suplentes correctamente', async () => {
+    const token = 'fake-token-amistoso';
+    const idInvitado = 42;
+    const titulares = [1, 2, 3];
+    const suplentes = [4, 5, 6];
+    const respuestaMock = { id: 10, estado: 'pendiente' };
+
+    mockPost.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.crearPartidoAmistoso(idInvitado, titulares, suplentes, token);
+
+    expect(mockPost).toHaveBeenCalledWith(
+      '/amistoso/invitar',
+      { id_invitado: idInvitado, titulares, suplentes },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si el servidor falla al crear el amistoso', async () => {
+    const token = 'fake-token-amistoso';
+    mockPost.mockRejectedValue(new Error('Error al crear amistoso'));
+
+    await expect(
+      HttpService.crearPartidoAmistoso(99, [1, 2, 3], [4, 5, 6], token)
+    ).rejects.toThrow('Error al crear amistoso');
+  });
+});
