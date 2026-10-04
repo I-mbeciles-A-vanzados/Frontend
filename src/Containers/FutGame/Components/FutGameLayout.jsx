@@ -2,92 +2,7 @@ import '../../../Styles/FutGame.css';
 
 import ClubInfo from "./ClubInfo";
 
-//MOCK PARA VER EJEMPLO
-const usercomps = [
-  {name: "nombre", codigo: "jdsjdjd"},
-  {name: "nombre", codigo: "jdsjdjd"},
-  {name: "nombre", codigo: "jdsjdjd"}
-]
-
-const rightclub = {
-    name: "CHAU",
-    id: "1",
-    titularplayers: [
-        {
-          id: 1,
-          dorsal: 1,
-          nombre: "Pepe",
-        },
-        {
-          id: 2,
-          dorsal: 2,
-          nombre: "Juan",
-        },
-        {
-          id: 3,
-          dorsal: 3,
-          nombre: "Lala",
-        }
-    ],
-    suplentesplayers: [
-        {
-          id: 4,
-          dorsal: 4,
-          nombre: "Pepe1",
-        },
-        {
-          id: 5,
-          dorsal: 5,
-          nombre: "Juan1",
-        },
-        {
-          id: 6,
-          dorsal: 6,
-          nombre: "Lala1",
-        }
-    ]
-}
-const leftclub = {
-    name: "HOLA",
-    id:2,
-    titularplayers: [
-        {
-          id: 7,
-          dorsal: 7,
-          nombre: "Pepe2",
-        },
-        {
-          id: 8,
-          dorsal: 8,
-          nombre: "Juan2",
-        },
-        {
-          id: 9,
-          dorsal: 19,
-          nombre: "Lala2",
-        }
-    ],
-    suplentesplayers: [
-        {
-          id: 10,
-          dorsal: 10,
-          nombre: "Pepe3",
-        },
-        {
-          id: 11,
-          dorsal: 11,
-          nombre: "Juan3",
-        },
-        {
-          id: 12,
-          dorsal: 12,
-          nombre: "Lala3",
-        }
-    ]
-}
-
-export default function FutGameLayout() {
-
+export default function FutGameLayout({clubDer, clubIzq, comportamientos, currentClubId}) {
   return (
     <div className="sett-container body-font">
       {/* HEADER */}
@@ -110,7 +25,7 @@ export default function FutGameLayout() {
         <div className="sett-match-wrapper">
           {/* RIGHT CLUB */}
           <div className="sett-team-box sett-team-left">
-            <h1 className="outfit-font txt-red text-lg2">{leftclub.name}</h1>
+            <h1 className="outfit-font txt-red text-lg2">{clubIzq.nombre}</h1>
             <div className="sett-team-logo">
               <span className="symbols" style={{ fontSize: '42px' }}>
                 shield
@@ -132,7 +47,7 @@ export default function FutGameLayout() {
                 military_tech
               </span>
             </div>
-              <h2 className="outfit-font txt-yellow text-lg2">{rightclub.name}</h2>
+              <h2 className="outfit-font txt-yellow text-lg2">{clubDer.nombre}</h2>
             </div>
         </div>
       </div>
@@ -141,11 +56,13 @@ export default function FutGameLayout() {
       <main className="sett-main-grid">
         {/* LEFT CLUB INFO */}
         <ClubInfo
-          clubName = {leftclub.name}
-          behaviors = {usercomps}
-          titularPlayers = {leftclub.titularplayers}
-          supPlayers = {leftclub.suplentesplayers}
-          isRightClub = {false}
+          nombreClub = {clubIzq.nombre}
+          clubId = {clubIzq.id}
+          currentClubId = {currentClubId}
+          comportamientos = {comportamientos}
+          jugadoresTitulares = {clubIzq.jugadoresTitulares}
+          jugadoresSuplentes = {clubIzq.jugadoresSuplentes}
+          isClubDerecha = {false}
         />
 
         {/* CANCHA */}
@@ -164,12 +81,13 @@ export default function FutGameLayout() {
           </svg>
         </div>
         <ClubInfo
-          clubName = {rightclub.name}
-          clubId = {rightclub.id}
-          behaviors = {usercomps}
-          titularPlayers = {rightclub.titularplayers}
-          supPlayers = {rightclub.suplentesplayers}
-          isRightClub = {true}
+          nombreClub = {clubDer.nombre}
+          clubId = {clubDer.id}
+          currentClubId = {currentClubId}
+          comportamientos = {comportamientos}
+          jugadoresTitulares = {clubDer.jugadoresTitulares}
+          jugadoresSuplentes = {clubDer.jugadoresSuplentes}
+          isClubDerecha = {true}
         />
       </main>
       {/* FOOTER */}

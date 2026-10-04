@@ -1,44 +1,57 @@
 {/* CLUB INFO */}
 import '../../../Styles/FutGame.css';
 
-export default function ClubInfo({clubName, clubId, titularPlayers, supPlayers, behaviors, isRightClub}) {
-  console.log(titularPlayers);
+export default function ClubInfo({nombreClub, clubId, currentClubId, jugadoresTitulares, jugadoresSuplentes, comportamientos, isClubDerecha}) {
+const mockComportamientos = [
+  { id: 1, nombre: "Presión Alta y Robe Rápido" },
+  { id: 2, nombre: "Contraataque por Bandas" },
+  { id: 3, nombre: "Posesión Defensiva (Tikitaka)" },
+  { id: 4, nombre: "Bloque Bajo y Salida Larga" },
+  { id: 5, nombre: "Sobrecarga Central" }
+];
   return (
-    <div className={`sett-club-info ${isRightClub ? 'sett-right-club' : 'sett-left-club'}`}>
+    <div className={`sett-club-info ${isClubDerecha ? 'sett-right-club' : 'sett-left-club'}`}>
       <div className="sett-clubinfo-header">
-        <div className={`outfit-font text-md ${isRightClub ? 'txt-yellow' : 'txt-red'}`}>
-          <span>{clubName}</span>
+        <div className={`outfit-font text-md ${isClubDerecha ? 'txt-yellow' : 'txt-red'}`}>
+          <span>{nombreClub}</span>
         </div>
       </div>
-      {/* TITULARES */}
-      <div className="grotesk-font text-sm txt-pgreen">TITULARES</div>
-      {titularPlayers.map((player) => (
-        <div className="sett-player-box">
-          {/* Fila del Jugador */}
-          <div className="sett-player-row">
-            <div className="sett-player-info grotestk-font txt-white text-sm">
-              <span className="sett-player-num outfit-font txt-pgreen">{player.dorsal}</span>
-              <span>{player.nombre}</span>
-            </div>
+    {/* TITULARES */}
+    <div className="grotesk-font text-sm txt-pgreen">TITULARES</div>
+    {jugadoresTitulares.map((jugador) => (
+      <div key={jugador.id} className="sett-player-box">
+        {/* Fila del Jugador */}
+        <div className="sett-player-row">
+          <div className="sett-player-info grotesk-font txt-white text-sm">
+            <span className="sett-player-num outfit-font txt-pgreen">{jugador.dorsal}</span>
+            <span>{jugador.nombre}</span>
           </div>
-          {/* Selector de Comportamiento 
-          FALTA HACER EL IF DE LOS IDS PARA Q SOLO SE LE MUESTRE ESTO AL USUARIO CORRESP.
-          */}
-          <select className="sett-comp-select outfit-font txt-white text-sm">
-            {behaviors.map((comp) => (
-              <option key={comp.id} value={comp.id}>{comp.name}</option>
+        </div>
+
+        {/* Selector de comportamientos para el club correspondiente */}
+        {currentClubId === clubId && (
+          <select 
+            className="sett-comp-select outfit-font txt-white text-sm"
+            defaultValue={jugador.comportamientoId || ""}
+          >
+            <option value="" disabled>Seleccionar comportamiento</option>
+            {mockComportamientos.map((comp) => (
+              <option key={comp.id} value={comp.id}>
+                {comp.nombre || comp.name}
+              </option>
             ))}
           </select>
-        </div>
-      ))}
+        )}
+      </div>
+    ))}
     {/* SUPLENTES */}
-    <div className="grotesk-font text-sm txt-pgreen" style={{marginTop: 30}}>SUPLENTES</div>
-      {supPlayers.map((player) => (
-        <div className="sett-player-box">
+    <div className="grotesk-font text-sm txt-pgreen" style={{ marginTop: 30 }}>SUPLENTES</div>
+      {jugadoresSuplentes.map((jugador) => (
+        <div key={jugador.id} className="sett-player-box">
           <div className="sett-player-row">
-            <div className="sett-player-info grotestk-font txt-white text-sm">
-              <span className="sett-player-num outfit-font txt-pgreen">{player.dorsal}</span>
-              <span>{player.nombre}</span>
+            <div className="sett-player-info grotesk-font txt-white text-sm">
+              <span className="sett-player-num outfit-font txt-pgreen">{jugador.dorsal}</span>
+              <span>{jugador.nombre}</span>
             </div>
           </div>
         </div>
