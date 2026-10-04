@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import HttpService from "../../Services/HttpService";
+import { createWSService } from "../../Services/WSService"
 import { useUserContext } from '../../Context/createContext';
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
+import InvitacionesList from "./Components/InvitacionesList";
 
 import "../../Styles/Home/Home.css";
 
@@ -131,6 +133,45 @@ export default function HomeContainer() {
         fetchClub()
     }, [])
 
+    useEffect(() => {
+        if (!clubInfo || !clubInfo.id) return;
+
+        const wsService = createWSService();
+        wsService.connect(`ws/${clubInfo.id}`);
+
+        const handleNuevaInvitacion = (data) => {
+            // Se filtra únicamente las invitaciones en estado 'EN ESPERA'
+            const estadoInvitacion = data.estado || 'EN ESPERA';
+            if (estadoInvitacion === 'EN ESPERA') {
+                setInvitaciones((prev) => {
+                    const idNuevo = data.partido_id || data.id;
+                    const yaExiste = prev.some((inv) => (inv.partido_id || inv.id) === idNuevo);
+                    if (yaExiste) return prev;
+                    return [...prev, data];
+                });
+            }
+        };
+
+        wsService.on('invitacion', handleNuevaInvitacion);
+
+        return () => {
+            wsService.off('invitacion', handleNuevaInvitacion);
+            wsService.disconnect();
+        };
+    }, [clubInfo?.id]);
+
+    const handleRechazarInvitacion = async (partidoId) => {
+        try {
+            await HttpService.rechazarInvitacion(partidoId, token);
+            // Criterio de aceptación: eliminar amistoso rechazado de la lista
+            setInvitaciones((prev) =>
+                prev.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            );
+        } catch (error) {
+            console.error("Error al rechazar la invitación:", error);
+        }
+    };
+    
     return (
         <div className="HomeContainer">
             <InfoClub
@@ -144,13 +185,17 @@ export default function HomeContainer() {
                 onComportamientoClick={handlerComportamientoClick}
             />
 
+            {/* Interfaz de lista de invitaciones recibidas */}
+            <InvitacionesList
+                invitaciones={invitaciones}
+                onRechazar={handleRechazarInvitacion}
+            />
+
             <ModalComportamiento
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 comportamiento={selectedComportamiento}
             />
-
-            {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
         </div>
-    )
+    );
 }

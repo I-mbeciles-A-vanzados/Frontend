@@ -117,6 +117,20 @@ const obtenerJugadores = async (club_id) => {
     Por ejemplo, importamos HttpService y despues lo usamos HttpService.crearLiga(data).
 */
 
+/*
+    ========== JUGADORES ==========
+*/
+
+const rechazarInvitacion = async (partidoId, token) => {
+  const res = await api.delete(`/amistoso/${partidoId}/rechazar`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+  return res.data;
+};
+
+
 const HttpService = {
   registrarUsuario,
   registrarClub,
@@ -126,6 +140,7 @@ const HttpService = {
   obtenerComportamientos,
   obtenerJugadores,
   //crearComportamiento,
+  rechazarInvitacion,
 }
 
 export default HttpService
