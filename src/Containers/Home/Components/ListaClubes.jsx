@@ -10,7 +10,8 @@ export default function ListaClubes({
   clubes,
   clubSeleccionadoId,
   onSelectClub,
-  cantidadJugadores
+  cantidadJugadores,
+  onInviteClick
 }) {
 
   if (!clubes || clubes.length === 0) {
@@ -48,10 +49,10 @@ export default function ListaClubes({
                 <div className="sett-club-invite">
                   <button
                     className="btn-invite"
-                    disabled={cantidadJugadores !== 6}
+                    disabled={cantidadJugadores < 6}
                     onClick={(e) => {
                       e.stopPropagation();
-                      console.log("Invitar a", club.nombre);
+                      if (onInviteClick) onInviteClick(club);
                     }}
                   >
                     Invitar
