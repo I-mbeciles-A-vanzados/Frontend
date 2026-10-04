@@ -5,17 +5,28 @@ import { useUserContext } from '../../Context/createContext';
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
-import InvitacionesList from "./Components/InvitacionesList";
+import InvitacionesList from "./Components/InvitationList";
 
 import "../../Styles/Home/Home.css";
 
+/*
+// MOCK DE LA INTERFAZ DE INVITACIONES
+const MOCK_INVITACIONES = [
+  { partido_id: 101, club_desafiante_nombre: "Club Deportivo Los Rayos", estado: "en_espera" },
+  { partido_id: 102, club_desafiante_nombre: "Atlético San Martín", estado: "en_espera" },
+  { partido_id: 103, club_desafiante_nombre: "Real Cordillera", estado: "en_espera" },
+  { partido_id: 104, club_desafiante_nombre: "Deportivo Belgrano FC", estado: "en_espera" },
+  { partido_id: 105, club_desafiante_nombre: "Juventud Unida", estado: "en_espera" },
+];
+*/
 export default function HomeContainer() {
 
     /*
         useState le avisa a React que hay datos nuevos y que tiene que volver a renderizar.
     */
     // UserContext
-    const { clubInfo,
+    const { token,
+            clubInfo,
             setClubInfo,
             behaviors,
             setBehaviors,
@@ -29,6 +40,13 @@ export default function HomeContainer() {
     // Pop up
     const [selectedComportamiento, setSelectedComportamiento] = useState(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
+    
+    // Invitaciones recibidas
+    const [invitaciones, setInvitaciones] = useState([]);
+
+    
+    //MOCK 
+    // const [invitaciones, setInvitaciones] = useState(MOCK_INVITACIONES);
 
     const fetchComportamientos = async () => {
         try {
@@ -39,6 +57,30 @@ export default function HomeContainer() {
         }
     }
 
+/*    // MOCK
+    const handleRechazarInvitacion = async (partidoId) => {
+        try {
+            await HttpService.rechazarInvitacion(partidoId, token);
+            
+            setInvitaciones((lista) =>
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            );
+        } catch (error) {
+            console.error("Error al rechazar la invitación:", error);
+        }
+    };
+
+    // MOCK
+    const simularLlegadaInvitacionWS = () => {
+        const nuevaInvitacionMock = {
+            partido_id: Date.now(),
+            club_desafiante_nombre: `Desafiante #${Math.floor(Math.random() * 100)}`,
+            estado: 'en_espera'
+        };
+
+        setInvitaciones((lista) => [...lista, nuevaInvitacionMock]);
+    }; */
+     
     // Ejemplo para probar el dropdown
     /*
     const fetchComportamientos = async () => {
@@ -76,7 +118,6 @@ export default function HomeContainer() {
     }
 
     // Llamado al endpoint de obtenerJugadores
-
     const fetchJugadores = async () => {
         try {
             const dataJugadores = await HttpService.obtenerJugadores()
@@ -140,14 +181,14 @@ export default function HomeContainer() {
         wsService.connect(`ws/${clubInfo.id}`);
 
         const handleNuevaInvitacion = (data) => {
-            // Se filtra únicamente las invitaciones en estado 'EN ESPERA'
-            const estadoInvitacion = data.estado || 'EN ESPERA';
-            if (estadoInvitacion === 'EN ESPERA') {
-                setInvitaciones((prev) => {
+            // Se filtra únicamente las invitaciones en estado 'en_espera'
+            const estadoInvitacion = data.estado || 'en_espera';
+            if (estadoInvitacion === 'en_espera') {
+                setInvitaciones((lista) => {
                     const idNuevo = data.partido_id || data.id;
-                    const yaExiste = prev.some((inv) => (inv.partido_id || inv.id) === idNuevo);
-                    if (yaExiste) return prev;
-                    return [...prev, data];
+                    const yaExiste = lista.some((inv) => (inv.partido_id || inv.id) === idNuevo);
+                    if (yaExiste) return lista;
+                    return [...lista, data];
                 });
             }
         };
@@ -164,14 +205,51 @@ export default function HomeContainer() {
         try {
             await HttpService.rechazarInvitacion(partidoId, token);
             // Criterio de aceptación: eliminar amistoso rechazado de la lista
-            setInvitaciones((prev) =>
-                prev.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            setInvitaciones((lista) =>
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
             );
         } catch (error) {
             console.error("Error al rechazar la invitación:", error);
         }
     };
     
+   /* PARA MOCK return (
+        <div className="HomeContainer">
+            <InfoClub
+                club={clubInfo}
+                comportamientos={behaviors}
+                jugadores={players}
+                dropdownComportamientos={dropdownComportamientos}
+                handlerDropdownComportamientos={handlerDropdownComportamientos}
+                dropdownJugadores={dropdownJugadores}
+                handlerDropdownJugadores={handlerDropdownJugadores}
+                onComportamientoClick={handlerComportamientoClick}
+            />*/
+
+            /* Botón temporal de prueba para simular un mensaje WS en vivo */
+          /*  <button 
+                type="button" 
+                onClick={simularLlegadaInvitacionWS} 
+                style={{ margin: '10px 0', padding: '8px 12px', cursor: 'pointer' }}
+            >
+                Simular Invitación por WS
+            </button> */
+
+            /* Interfaz de Invitaciones */
+            /*<InvitacionesList
+                invitaciones={invitaciones}
+                onRechazar={handleRechazarInvitacion}
+            />
+
+            <ModalComportamiento
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                comportamiento={selectedComportamiento}
+            />
+        </div>
+    );
+} */
+
     return (
         <div className="HomeContainer">
             <InfoClub

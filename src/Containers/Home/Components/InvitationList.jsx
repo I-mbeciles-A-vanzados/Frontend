@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../Styles/Home/InvitacionesList.css';
+import '../../../Styles/Home/InvitationList.css';
 
 export default function InvitacionesList({ invitaciones, onRechazar }) {
   if (!invitaciones || invitaciones.length === 0) {
@@ -21,11 +21,10 @@ export default function InvitacionesList({ invitaciones, onRechazar }) {
               <span className="nombre-rival">
                 {inv.club_desafiante_nombre || inv.desafiante || 'Rival'}
               </span>
-              <span className="estado-invitacion">{inv.estado || 'EN ESPERA'}</span>
             </div>
             <button
               type="button"
-              className="btn-rechazar"
+              className="boton-rechazar"
               onClick={() => onRechazar(inv.partido_id || inv.id)}
             >
               Rechazar
