@@ -172,14 +172,6 @@ export default function HomeContainer() {
                 onCrearJugador={handlerCrearJugador}
             />
 
-            <div className="home-center-column">
-                <ListaClubes 
-                    clubes={listaClubes}
-                    clubSeleccionadoId={clubInfo?.id} 
-                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)} 
-                />
-            </div>
-
             {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
         </div>
     )

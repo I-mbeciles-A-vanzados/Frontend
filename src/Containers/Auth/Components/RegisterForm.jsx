@@ -63,7 +63,6 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
         nombre="email"
         valor={formInfo.email}
         manejarCambiosInput={manejarCambiosInput}
-        ejemplo="ejemplo@correo.com"
         requerido
       />
 

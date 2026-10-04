@@ -13,7 +13,7 @@ const AuthContainer = () => {
   const [mensajeError, setMensajeError] = useState('');
   const navigate = useNavigate();
 
-  const manejarEnviarForm = async (formInfo) => {
+  const manejarEnviarForm = async (formInfo, modoAuth = 'registro') => {
     setEnviando(true);
     setMensajeError('');
 
@@ -49,8 +49,8 @@ const AuthContainer = () => {
     } else {
         // LOGIN
         const resLogin = await HttpService.login(
-          datosFormulario.email,
-          datosFormulario.contrasena
+          formInfo.email,
+          formInfo.contrasena
         );
 
         const token = resLogin.token || resLogin.access_token;
@@ -65,27 +65,27 @@ const AuthContainer = () => {
       navigate('/home');
 
     } catch (error) {
-        console.error('Error al registrar:', error);
-        const mensaje = error.response?.data?.mensaje || 'Error durante el registro.';
-        setMensajeError(mensaje);
+      console.error(`Error al ${modoAuth}:`, error);
 
-        if (modoAuth === 'login') {
+      const status = error.response?.status;
+      const backendMessage = error.response?.data?.detail || error.response?.data?.mensaje;
+
+      if (modoAuth === 'login') {
         if (status === 401 || status === 400 || status === 404) {
           setMensajeError("El email o la contraseña ingresados son incorrectos.");
         } else {
-          setMensajeError(backendMessage || "No se pudo conectar con el servidor. Inténtalo más tarde.");
+          setMensajeError(backendMessage || "No se pudo conectar con el servidor.");
         }
       } else {
         if (status === 400 || status === 409) {
-          setMensajeError(backendMessage || "El email ya se encuentra registrado o los datos no son válidos.");
+          setMensajeError(backendMessage || "El email ya se encuentra registrado.");
         } else {
           setMensajeError("Ocurrió un error inesperado al registrar el usuario.");
         }
       }
-
-    } finally {
+      } finally {
         setEnviando(false);
-    }
+        }
   };
 
   return (

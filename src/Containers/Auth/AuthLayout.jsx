@@ -18,7 +18,7 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError }) => {
     escudoClub: escudoDefault
   });
 
-  const handleSubmit = (datosFormulario) => {
+  const manejarEnviar = (datosFormulario) => {
     manejarEnviarForm(datosFormulario, modoAuth);
   };
 
@@ -46,12 +46,12 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError }) => {
             <RegisterForm 
               formInfo={formInfo}
               setFormInfo={setFormInfo}
-              manejarEnviarForm={manejarEnviarForm} 
+              manejarEnviarForm={manejarEnviar} 
               enviando={enviando}
             />
           ) : (
             <LoginForm 
-              manejarEnviarForm={handleSubmit} 
+              manejarEnviarForm={manejarEnviar} 
               enviando={enviando}
             />
           )}

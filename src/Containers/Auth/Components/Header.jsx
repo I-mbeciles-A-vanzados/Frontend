@@ -7,17 +7,16 @@ const Header = ({ modoAuth, setModoAuth }) => {
     <div className="tarjeta-encabezado">
       <button
         type="button"
-        className={`boton-pestana ${modoAuth === 'registro' ? 'titulo-principal' : 'boton-login'}`}
+        className={`boton-pestana ${modoAuth === 'registro' ? 'activo': ''}`}
         onClick={() => setModoAuth('registro')}
-        style={{ background: 'none', border: 'none', cursor: 'pointer' }}
       >
         REGISTRARSE
       </button>
+
       <button
         type="button"
-        className={`boton-pestana ${modoAuth === 'login' ? 'titulo-principal' : 'boton-login'}`}
+        className={`boton-pestana ${modoAuth === 'login' ? 'activo': ''}`}
         onClick={() => setModoAuth('login')}
-        style={{ background: 'none', border: 'none', cursor: 'pointer' }}
       >
         LOGIN
       </button>
