@@ -3,8 +3,8 @@ import ListaClubes from '../../../Containers/Home/Components/ListaClubes';
 
 describe('ListaClubes Component', () => {
     const mockClubes = [
-        { id: 1, nombre: 'Club Atlético 1', logo: '/logo1.png' },
-        { id: 2, nombre: 'Club Atlético 2', logo: '/logo2.png' },
+        { club_id: 1, nombre: 'Club Atlético 1', avatar: '/logo1.png' },
+        { club_id: 2, nombre: 'Club Atlético 2', avatar: '/logo2.png' },
     ];
 
     it('muestra el mensaje "No hay clubes disponibles." cuando la lista está vacía', () => {
