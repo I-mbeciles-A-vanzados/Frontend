@@ -11,6 +11,7 @@ const wrapper = ({ children }) => <UserContextProv>{children}</UserContextProv>;
 describe('UserContextProv', () => {
     beforeEach(() => {
         localStorage.clear();
+        sessionStorage.clear();
         vi.restoreAllMocks();
     });
 
@@ -68,6 +69,44 @@ describe('UserContextProv', () => {
             expect(result.current.token).toBeNull();
             expect(warnSpy).toHaveBeenCalledWith(
                 'Error leyendo el token de localStorage:',
+                expect.any(Error)
+            );
+        });
+
+        it('inicializa listaClubes como un array vacío [] cuando sessionStorage está vacío', () => {
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+
+            expect(result.current.listaClubes).toEqual([]);
+        });
+
+        it('inicializa listaClubes parseando JSON desde sessionStorage', () => {
+            const mockListaClubes = [
+                { id: 1, nombre: 'Club 1', logo: '/escudo1.png' },
+                { id: 2, nombre: 'Club 2', logo: '/escudo2.png' }
+            ];
+            sessionStorage.setItem('listaClubes', JSON.stringify(mockListaClubes));
+
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+
+            expect(result.current.listaClubes).toEqual(mockListaClubes);
+        });
+
+        it('maneja errores de lectura en sessionStorage retornando [] de forma segura', () => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            // Interceptamos la clase base Storage filtrando por la clave objetivo
+            vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
+                if (key === 'listaClubes') {
+                    throw new Error('Access Denied');
+                }
+                return null; // O el valor por defecto para el resto de los estados (token, behaviors, etc.)
+            });
+
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+
+            expect(result.current.listaClubes).toEqual([]);
+            expect(warnSpy).toHaveBeenCalledWith(
+                'Error al leer listaClubes de sessionStorage:',
                 expect.any(Error)
             );
         });
@@ -140,6 +179,21 @@ describe('UserContextProv', () => {
                 result.current.setPlayers(null);
             });
             expect(localStorage.getItem('players')).toBeNull();
+        });
+
+        it('guarda listaClubes serializado en sessionStorage al actualizar el estado', () => {
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+
+            const nuevoClub = { id: 30, nombre: 'Nuevo Club', logo: '/logo.png' };
+
+            act(() => {
+                result.current.setListaClubes([nuevoClub]);
+            });
+
+            expect(sessionStorage.getItem('listaClubes')).toBe(
+                JSON.stringify([nuevoClub])
+            );
+            expect(result.current.listaClubes).toEqual([nuevoClub]);
         });
     });
 });

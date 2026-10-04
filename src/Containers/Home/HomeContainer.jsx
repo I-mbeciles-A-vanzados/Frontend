@@ -5,6 +5,7 @@ import HttpService from "../../Services/HttpService";
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
+import ListaClubes from "./Components/ListaClubes";
 
 import "../../Styles/Home/Home.css";
 
@@ -19,7 +20,10 @@ export default function HomeContainer() {
         behaviors,
         setBehaviors,
         players,
-        setPlayers } = useUserContext();
+        setPlayers,
+        listaClubes,
+        setListaClubes
+     } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -115,7 +119,7 @@ export default function HomeContainer() {
     */
     useEffect(() => {
         // Llamado al endpoint de obtenerClub
-        const fetchClub = async () => {
+        const cargarDatosIniciales = async () => {
             try {
                 const token = localStorage.getItem("token");
                 const data = await HttpService.obtenerClub(token)
@@ -125,17 +129,18 @@ export default function HomeContainer() {
                         id: miClub.club_id,
                         nombre: miClub.nombre,
                         logo: miClub.avatar
-                    });
-
+                    })
                     // Si cambió el club o simplemente recargamos, limpiamos la cache para forzar a que se traigan los jugadores y comportamientos reales
                     setPlayers(null);
                     setBehaviors(null);
                 }
+                const dataListaClubes = await HttpService.obtenerListaClubes(token);
+                setListaClubes(dataListaClubes);
             } catch (e) {
-                console.error("Error al intentar obtener la información del club", e)
+                console.error("Error al cargar datos iniciales", e)
             }
         }
-        fetchClub()
+        cargarDatosIniciales()
     }, [])
 
     return (
@@ -166,6 +171,14 @@ export default function HomeContainer() {
                 onClose={() => setIsModalCrearJugadorOpen(false)}
                 onCrearJugador={handlerCrearJugador}
             />
+
+            <div className="home-center-column">
+                <ListaClubes 
+                    clubes={listaClubes}
+                    clubSeleccionadoId={clubInfo?.id} 
+                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)} 
+                />
+            </div>
 
             {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
         </div>
