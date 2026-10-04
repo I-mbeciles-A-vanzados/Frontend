@@ -119,6 +119,16 @@ const obtenerJugadores = async (club_id, token) => {
   return res.data;
 }
 
+const crearJugador = async (club_id, jugadorData, token) => {
+  // Obtenemos el token del localStorage, si no se pasa como parametro => se busca en el localStorage
+  // typeof localStorage !== "undefined" para que los test unitarios funcionen.
+  const authToken = token || (typeof localStorage !== "undefined" ? localStorage.getItem("token") : null);
+  const config = authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {};
+
+  const res = await api.post(`/club/${club_id}/jugadores`, jugadorData, config);
+  return res.data;
+}
+
 // Endpoint para crear comportamientos
 /*const crearComportamiento = async (comportamientoData) => {
   const res = await api.post("/usuario/comportamientos", comportamientoData)
@@ -138,6 +148,7 @@ const HttpService = {
   obtenerClub,
   obtenerComportamientos,
   obtenerJugadores,
+  crearJugador,
   //crearComportamiento,
 }
 
