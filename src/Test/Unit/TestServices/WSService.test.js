@@ -195,7 +195,7 @@ describe('createWSService - mensajes entrantes', () => {
     ws.on('gol', handler);
     ws.connect('ws/partidos/5');
     MockWebSocket.lastInstance.triggerOpen();
-    const msg = { event: 'gol', anotador: 1 };
+    const msg = { tipo: 'gol', anotador: 1 };
     MockWebSocket.lastInstance.triggerMessage(msg);
 
     expect(handler).toHaveBeenCalledWith(msg);
@@ -242,11 +242,11 @@ describe('createWSService - mensajes entrantes', () => {
     ws.connect('ws/partidos/5');
     MockWebSocket.lastInstance.triggerOpen();
 
-    MockWebSocket.lastInstance.triggerMessage({ event: 'tick', pelota: [50, 50] });
-    MockWebSocket.lastInstance.triggerMessage({ event: 'gol', anotador: 2 });
+    MockWebSocket.lastInstance.triggerMessage({ tipo: 'tick', pelota: [50, 50] });
+    MockWebSocket.lastInstance.triggerMessage({ tipo: 'gol', anotador: 2 });
 
-    expect(onTick).toHaveBeenCalledWith({ event: 'tick', pelota: [50, 50] });
-    expect(onGol).toHaveBeenCalledWith({ event: 'gol', anotador: 2 });
+    expect(onTick).toHaveBeenCalledWith({ tipo: 'tick', pelota: [50, 50] });
+    expect(onGol).toHaveBeenCalledWith({ tipo: 'gol', anotador: 2 });
   });
 });
 

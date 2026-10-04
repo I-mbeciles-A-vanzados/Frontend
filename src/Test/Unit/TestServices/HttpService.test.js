@@ -153,3 +153,74 @@ describe('HttpService.obtenerJugadores', () => {
     expect(result).toEqual(jugadoresEsperados);
   });
 });
+
+describe('HttpService.crearJugador', () => {
+  it('llama a POST /club/:id/jugadores y retorna el jugador creado usando token del parámetro', async () => {
+    const jugadorData = { nombre_jugador: 'Nuevo Jugador', dorsal: 10 };
+    const jugadorCreado = { id: 1, ...jugadorData };
+    const token = 'fake-token-789';
+    const clubId = 5;
+    
+    mockPost.mockResolvedValue({ data: jugadorCreado });
+
+    const result = await HttpService.crearJugador(clubId, jugadorData, token);
+
+    expect(mockPost).toHaveBeenCalledWith(
+      `/club/${clubId}/jugadores`,
+      jugadorData,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(jugadorCreado);
+  });
+
+  it('usa el token de localStorage si no se proporciona como parámetro', async () => {
+    const jugadorData = { nombre_jugador: 'Otro Jugador', dorsal: 7 };
+    const jugadorCreado = { id: 2, ...jugadorData };
+    const clubId = 5;
+    
+    // Configuramos el token en localStorage
+    localStorage.setItem('token', 'token-del-storage');
+    
+    mockPost.mockResolvedValue({ data: jugadorCreado });
+
+    const result = await HttpService.crearJugador(clubId, jugadorData);
+
+    expect(mockPost).toHaveBeenCalledWith(
+      `/club/${clubId}/jugadores`,
+      jugadorData,
+      { headers: { Authorization: `Bearer token-del-storage` } }
+    );
+    expect(result).toEqual(jugadorCreado);
+    
+    // Limpieza
+    localStorage.removeItem('token');
+  });
+});
+
+describe('HttpService.obtenerListaClubes', () => {
+  it('llama a GET /clubes y retorna la lista de clubes existentes', async () => {
+    const clubesEsperados = [
+      { id: 1, nombre: 'Club A', logo: 'logoA.png' },
+      { id: 2, nombre: 'Club B', logo: 'logoB.png' },
+    ];
+    const token = 'fake-token-listaclubes';
+    mockGet.mockResolvedValue({ data: clubesEsperados });
+
+    const result = await HttpService.obtenerListaClubes(token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/clubes',
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(clubesEsperados);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    const token = 'fake-token-listaclubes';
+    mockGet.mockRejectedValue(new Error('Error al obtener la lista de clubes'));
+
+    await expect(HttpService.obtenerListaClubes(token)).rejects.toThrow(
+      'Error al obtener la lista de clubes'
+    );
+  });
+});
