@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios from "axios";
 
 const api = axios.create({
   /*
@@ -11,6 +11,51 @@ const api = axios.create({
     "Content-Type": "application/json"
   }
 })
+
+/*
+    ========== AUTENTICACIÓN ==========
+*/
+
+const registrarUsuario = async (nombreUsuario, contrasena, email) => {
+  console.log("POST /usuario/registrar");
+  console.log("Datos enviados:", { nombre_usuario: nombreUsuario, contrasena, email });
+
+  const resUsuario = await api.post("/usuario/registrar", {
+    nombre: nombreUsuario,
+    contrasena: contrasena,
+    email: email,
+  });
+  return resUsuario.data;
+};
+
+const login = async (email, contrasena) => {
+  console.log("POST /usuario/iniciar-sesion");
+  const resLogin = await api.post("/usuario/iniciar-sesion", {
+    email: email,
+    contrasena: contrasena,
+  });
+  console.log("Respuesta de login:", resLogin);
+  return resLogin.data; // Devuelve el token
+}
+
+const registrarClub = async (nombreClub, avatar, token) => {
+  console.log("POST /club");
+  console.log("Datos enviados:", { nombre_club: nombreClub, avatar });
+
+  const resClub = await api.post(
+    "/club/",
+    {
+      nombre_club: nombreClub,
+      avatar: avatar,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return resClub.data;
+};
 
 /*
     ========== LIGAS ==========
@@ -29,22 +74,82 @@ const crearLiga = async (ligaData) => {
 */
 
 // Endpoint para obtener el club del usuario
-const obtenerClub = async () => {
-  const res = await api.get("/mis_clubes")
-  return res.data
-
-  // Ejemplo
-  //return {
-  //nombre: "FC Antigravity",
-  //logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
-  //}
+const obtenerClub = async (token) => {
+  const res = await api.get(
+    "/mis_clubes",
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
 }
+
+/*
+    ========== COMPORTAMIENTOS ==========
+*/
 
 // Endpoint para obtener los comportamientos del usuario
-const obtenerComportamientos = async () => {
-  const res = await api.get("/usuario/comportamientos")
-  return res.data
+const obtenerComportamientos = async (token) => {
+  const res = await api.get(
+    "/usuario/comportamientos",
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
 }
+
+/*
+    ========== JUGADORES ==========
+*/
+
+const obtenerJugadores = async (club_id, token) => {
+  const res = await api.get(
+    `/club/${club_id}/jugadores`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+}
+
+const crearJugador = async (club_id, jugadorData, token) => {
+  // Obtenemos el token del localStorage, si no se pasa como parametro => se busca en el localStorage
+  // typeof localStorage !== "undefined" para que los test unitarios funcionen.
+  const authToken = token || (typeof localStorage !== "undefined" ? localStorage.getItem("token") : null);
+  const config = authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {};
+
+  const res = await api.post(`/club/${club_id}/jugadores`, jugadorData, config);
+  return res.data;
+}
+
+/*
+    ========== LISTA CLUBES EXISTENTES ==========
+*/
+
+const obtenerListaClubes = async (token) => {
+  const res = await api.get(
+    `/clubes`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+}
+
+// Endpoint para crear comportamientos
+/*const crearComportamiento = async (comportamientoData) => {
+  const res = await api.post("/usuario/comportamientos", comportamientoData)
+  return res.data
+}*/
 
 /* 
     * Creamos un objeto para agrupar todas las funciones del servicio, para luego llamarlas mas facilmente.
@@ -52,9 +157,16 @@ const obtenerComportamientos = async () => {
 */
 
 const HttpService = {
+  registrarUsuario,
+  registrarClub,
+  login,
   //crearLiga,
   obtenerClub,
   obtenerComportamientos,
+  obtenerJugadores,
+  crearJugador,
+  //crearComportamiento,
+  obtenerListaClubes
 }
 
 export default HttpService
