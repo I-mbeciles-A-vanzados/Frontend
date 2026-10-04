@@ -11,12 +11,12 @@ describe('InputField', () => {
         nombre="nombre"
         valor="Juan"
         manejarCambiosInput={() => {}}
-        ejemplo="Ingresa tu nombre"
         />
     );
 
-    expect(screen.getByLabelText('USUARIO')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Ingresa tu nombre')).toHaveValue('Juan');
+    const input = screen.getByLabelText('USUARIO');
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveValue('Juan');
   });
 
   it('ejecuta manejarCambiosInput al escribir en el input', () => {

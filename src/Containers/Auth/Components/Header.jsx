@@ -1,20 +1,25 @@
+import React from 'react';
 import "../../../Styles/Authentication/AuthStyles.css";
 import "../../../Styles/Authentication/TextStyles.css";
 
-const Header = () => {
+const Header = ({ modoAuth, setModoAuth }) => {
   return (
     <div className="tarjeta-encabezado">
-      <div className="encabezado-izquierda">
-        <h2 className="titulo-principal">REGISTRARSE</h2>
-      </div>
-      <div className="encabezado-derecha">
-        <button
-          type="button"
-          className="boton-login"
-        >
-          LOGIN
-        </button>
-      </div>
+      <button
+        type="button"
+        className={`boton-pestana ${modoAuth === 'registro' ? 'activo': ''}`}
+        onClick={() => setModoAuth('registro')}
+      >
+        REGISTRARSE
+      </button>
+
+      <button
+        type="button"
+        className={`boton-pestana ${modoAuth === 'login' ? 'activo': ''}`}
+        onClick={() => setModoAuth('login')}
+      >
+        LOGIN
+      </button>
     </div>
   );
 };

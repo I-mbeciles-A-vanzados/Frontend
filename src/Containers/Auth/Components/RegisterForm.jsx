@@ -40,6 +40,12 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
     manejarEnviarForm(formInfo);
   };
 
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formInfo.email || '');
+  const nombreValido = (formInfo.nombre || '').trim() !== '';
+  const contrasenaValida = (formInfo.contrasena || '').trim().length >= 6;
+  const nombreClubValido = (formInfo.nombreClub || '').trim() !== '';
+  const esFormularioValido = emailValido && nombreValido && contrasenaValida && nombreClubValido;
+
   return (
     <form onSubmit={manejarEnvio} className="formulario">
       <InputField
@@ -57,7 +63,6 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
         nombre="email"
         valor={formInfo.email}
         manejarCambiosInput={manejarCambiosInput}
-        ejemplo="ejemplo@correo.com"
         requerido
       />
 
@@ -102,7 +107,11 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
         </div>
       </div>
 
-      <button type="submit" className="boton-submit" disabled={enviando}>
+      <button 
+        type="submit" 
+        className="boton-submit" 
+        disabled={enviando || !esFormularioValido}
+      >
         {enviando ? 'Cargando...' : 'Crear cuenta'}
       </button>
     </form>
