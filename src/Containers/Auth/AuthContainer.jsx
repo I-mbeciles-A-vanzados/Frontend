@@ -93,6 +93,7 @@ const AuthContainer = () => {
       manejarEnviarForm={manejarEnviarForm}
       enviando={enviando}
       mensajeError={mensajeError}
+      setMensajeError={setMensajeError}
     />
   );
 };
