@@ -51,6 +51,16 @@ export const UserContextProv = ({ children }) => {
         }
     });
 
+    const [listaInvitacionesRecibidas, setListaInvitacionesRecibidas] = useState(() => {
+        try {
+            const raw = sessionStorage.getItem("listaInvitacionesRecibidas");
+            return raw ? JSON.parse(raw) : [];
+        } catch (error) {
+            console.warn("Error al leer listaInvitacionesRecibidas de sessionStorage:", error);
+            return [];
+        }
+    });
+
     useEffect(() => {
         if (token) {
             localStorage.setItem("token", token);
@@ -95,6 +105,12 @@ export const UserContextProv = ({ children }) => {
         }
     }, [listaClubesInvitados]);
 
+    useEffect(() => {
+        if (Array.isArray(listaClubesInvitados)) {
+            sessionStorage.setItem("listaInvitacionesRecibidas", JSON.stringify(listaInvitacionesRecibidas));
+        }
+    }, [listaInvitacionesRecibidas]);
+
     return (
         <UserContext.Provider
             value={{
@@ -103,7 +119,8 @@ export const UserContextProv = ({ children }) => {
                 behaviors, setBehaviors,
                 players, setPlayers,
                 listaClubes, setListaClubes,
-                listaClubesInvitados, setListaClubesInvitados
+                listaClubesInvitados, setListaClubesInvitados,
+                listaInvitacionesRecibidas, setListaInvitacionesRecibidas
             }}
         >
             {children}

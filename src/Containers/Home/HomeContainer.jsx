@@ -6,24 +6,29 @@ import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
 import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
+import ModalAceptarAmistoso from "./Components/ModalAceptarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
 import InvitacionesList from "./Components/InvitationList";
+import { useNavigate } from "react-router-dom";
 
 import "../../Styles/Home/Home.css";
 
 export default function HomeContainer() {
     // UserContext
-    const { clubInfo,
-        setClubInfo,
-        behaviors,
-        setBehaviors,
-        players,
-        setPlayers,
-        listaClubes,
-        setListaClubes,
-        listaClubesInvitados,
-        setListaClubesInvitados
-    } = useUserContext();
+    const { token,
+            clubInfo,
+            setClubInfo,
+            behaviors,
+            setBehaviors,
+            players,
+            setPlayers,
+            listaClubes,
+            setListaClubes ,
+            listaClubesInvitados,
+            setListaClubesInvitados,
+            listaInvitacionesRecibidas,
+            setListaInvitacionesRecibidas
+        } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -34,11 +39,10 @@ export default function HomeContainer() {
     const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
     const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
     const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false)
+    const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false)
     const [clubAInvitar, setClubAInvitar] = useState(null)
-
-    /*
-        ========== Llamadas a Endpoint ==========
-    */
+    const [invitacionAAceptar, setInvitacionAAceptar] = useState(null)
+    const navigate = useNavigate();
 
     // Llamado al endpoint de obtenerComportamientos
     const fetchComportamientos = async () => {
@@ -122,6 +126,38 @@ export default function HomeContainer() {
         }
     }
 
+    const handleRechazarInvitacion = async (partidoId) => {
+        try {
+            await HttpService.rechazarInvitacion(partidoId, token);
+            // Criterio de aceptación: eliminar amistoso rechazado de la lista
+            setListaInvitacionesRecibidas((lista) =>
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            );
+        } catch (error) {
+            console.error("Error al rechazar la invitación:", error);
+        }
+    };
+
+    const handleAceptarInvitacionClick = (inv) => {
+        setInvitacionAAceptar(inv);
+        setIsModalAceptarOpen(true);
+    };
+
+    const handleAceptarInvitacionSubmit = async (partidoId, titulares, suplentes) => {
+        try {
+            const token = localStorage.getItem("token");
+            await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
+            
+            setListaInvitacionesRecibidas((lista) =>
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            );
+            
+            navigate(`/partido/${partidoId}`);
+        } catch (error) {
+            console.error("Error al aceptar la invitación:", error);
+        }
+    };
+
     /*
         useEffect para cargar los datos iniciales
     */
@@ -164,9 +200,9 @@ export default function HomeContainer() {
         cargarDatosIniciales()
     }, [])
 
-    return (
-        <div className="HomeContainer">
-            <div className="home-left-column">
+return (
+         <div className="HomeContainer">
+            <div className="columnaIzquierdaHome">
                 <InfoClub
                     club={clubInfo}
                     comportamientos={behaviors}
@@ -182,11 +218,15 @@ export default function HomeContainer() {
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
                 />
 
-                {/* Lista de invitaciones que fueron enviadas */}
+                {/* Interfaz de lista de invitaciones recibidas */}
                 <InvitacionesList
-                    invitaciones={listaClubesInvitados}
+                    invitacionesRecibidas={listaInvitacionesRecibidas}
+                    invitacionesEnviadas={listaClubesInvitados}
+                    onRechazar={handleRechazarInvitacion}
+                    onAceptar={handleAceptarInvitacionClick}
                 />
             </div>
+
 
             <ModalComportamiento
                 isOpen={isModalComportamientoOpen}
@@ -209,6 +249,15 @@ export default function HomeContainer() {
                 onCreateAmistoso={handlerCrearAmistoso}
             />
 
+            <ModalAceptarAmistoso
+                isOpen={isModalAceptarOpen}
+                onClose={() => setIsModalAceptarOpen(false)}
+                invitacion={invitacionAAceptar}
+                jugadores={players || []}
+                comportamientos={behaviors || []}
+                onAceptarAmistoso={handleAceptarInvitacionSubmit}
+            />
+
             <div className="home-center-column">
                 <ListaClubes
                     clubes={listaClubes}
@@ -224,5 +273,5 @@ export default function HomeContainer() {
 
             {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
         </div>
-    )
+    );
 }

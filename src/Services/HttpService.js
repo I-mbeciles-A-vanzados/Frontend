@@ -187,6 +187,46 @@ const obtenerListaClubes = async (token) => {
     Por ejemplo, importamos HttpService y despues lo usamos HttpService.crearLiga(data).
 */
 
+/*
+    ========== INVITACIONES ==========
+*/
+/* // MOCK
+const rechazarInvitacion = async (partidoId, token) => {
+  console.log(`[MOCK] Rechazando partido ID: ${partidoId} con token:`, token);
+
+  // MOCK TEMPORAL: Simula respuesta exitosa sin llamar al servidor backend
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({ mensaje: "Invitación rechazada con éxito (MOCK)" });
+    }, 200);
+  })
+}*/
+const rechazarInvitacion = async (partidoId, token) => {
+  const res = await api.delete(`/amistoso/${partidoId}/rechazar`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+  return res.data;
+};
+
+const aceptarInvitacion = async (partidoId, titulares, suplentes, token) => {
+  const res = await api.post(
+    `/amistoso/${partidoId}/unirse`,
+    {
+      titulares,
+      suplentes
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+};
+
+
 const HttpService = {
   registrarUsuario,
   registrarClub,
@@ -198,6 +238,8 @@ const HttpService = {
   crearPartidoAmistoso,
   crearJugador,
   //crearComportamiento,
+  rechazarInvitacion,
+  aceptarInvitacion,
   obtenerListaClubes
 }
 

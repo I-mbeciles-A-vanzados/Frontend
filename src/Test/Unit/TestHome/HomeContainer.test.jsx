@@ -16,6 +16,10 @@ vi.mock('../../../Services/HttpService.js', () => ({
     },
 }));
 
+vi.mock('react-router-dom', () => ({
+    useNavigate: () => vi.fn(),
+}));
+
 // Reseteamos el mock para que cada test no afecte al siguiente.
 beforeEach(() => {
     HttpService.obtenerClub.mockReset();

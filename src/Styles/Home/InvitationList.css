@@ -60,3 +60,35 @@
     color: #ffd700;
     margin-left: 10px;
 }
+.acciones-invitacion {
+    display: flex;
+    gap: 8px;
+}
+
+.boton-aceptar {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.boton-aceptar:hover {
+    background-color: #218838;
+}
+
+.boton-rechazar {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.boton-rechazar:hover {
+    background-color: #c82333;
+}

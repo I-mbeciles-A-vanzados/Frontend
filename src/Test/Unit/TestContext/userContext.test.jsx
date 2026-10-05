@@ -91,6 +91,24 @@ describe('UserContextProv', () => {
             expect(result.current.listaClubes).toEqual(mockListaClubes);
         });
 
+        it('inicializa listaClubesInvitados parseando JSON desde sessionStorage', () => {
+            const mockLista = [{ id: 1, nombre: 'Club 1' }];
+            sessionStorage.setItem('listaClubesInvitados', JSON.stringify(mockLista));
+
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+
+            expect(result.current.listaClubesInvitados).toEqual(mockLista);
+        });
+
+        it('inicializa listaInvitacionesRecibidas parseando JSON desde sessionStorage', () => {
+            const mockLista = [{ partido_id: 1, estado: 'pendiente' }];
+            sessionStorage.setItem('listaInvitacionesRecibidas', JSON.stringify(mockLista));
+
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+
+            expect(result.current.listaInvitacionesRecibidas).toEqual(mockLista);
+        });
+
         it('maneja errores de lectura en sessionStorage retornando [] de forma segura', () => {
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -194,6 +212,28 @@ describe('UserContextProv', () => {
                 JSON.stringify([nuevoClub])
             );
             expect(result.current.listaClubes).toEqual([nuevoClub]);
+        });
+
+        it('guarda listaClubesInvitados serializado en sessionStorage al actualizar el estado', () => {
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+            const mockLista = [{ id: 1 }];
+
+            act(() => {
+                result.current.setListaClubesInvitados(mockLista);
+            });
+
+            expect(sessionStorage.getItem('listaClubesInvitados')).toBe(JSON.stringify(mockLista));
+        });
+
+        it('guarda listaInvitacionesRecibidas serializado en sessionStorage al actualizar el estado', () => {
+            const { result } = renderHook(() => useUserContext(), { wrapper });
+            const mockLista = [{ partido_id: 1 }];
+
+            act(() => {
+                result.current.setListaInvitacionesRecibidas(mockLista);
+            });
+
+            expect(sessionStorage.getItem('listaInvitacionesRecibidas')).toBe(JSON.stringify(mockLista));
         });
     });
 });
