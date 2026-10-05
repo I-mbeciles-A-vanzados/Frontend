@@ -76,11 +76,16 @@ export default function ModalInvitarAmistoso({
         if (!isFormValid) return;
 
         const titularesData = titularesIds.map(id => ({
-            id: id,
-            comportamiento_id: Number(comportamientosSeleccionados[id])
+            id_jugador: id,
+            id_comportamiento: Number(comportamientosSeleccionados[id])
         }));
 
-        onCreateAmistoso(clubInvitado.id, titularesData, suplentesIds);
+        const suplentesData = suplentesIds.map(id => ({
+            id_jugador: id
+        }));
+
+        const invId = clubInvitado.club_id;
+        onCreateAmistoso(invId, titularesData, suplentesData);
         onClose();
     };
 

@@ -123,7 +123,6 @@ export default function HomeContainer() {
         try {
             const token = localStorage.getItem("token");
             await HttpService.crearPartidoAmistoso(clubInfo.id, idInvitado, titulares, suplentes, token);
-
         } catch (error) {
             console.error("Error al crear amistoso:", error);
         }
@@ -153,7 +152,7 @@ export default function HomeContainer() {
                         console.error("Error al obtener los Jugadores del usuario", e);
                         setPlayers([]);
                     }
-                    
+
                     // Cargamos los comportamientos de la API
                     await fetchComportamientos();
                 }
