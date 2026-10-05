@@ -1,36 +1,84 @@
 import React from 'react';
 import '../../../Styles/Home/InvitationList.css';
 
-export default function InvitacionesList({ invitaciones, onRechazar }) {
-  if (!invitaciones || invitaciones.length === 0) {
-    return (
-      <div className="contenedor-invitaciones">
-        <h3>Invitaciones a Amistosos</h3>
-        <p className="sin-invitaciones">No tienes invitaciones pendientes.</p>
-      </div>
-    );
-  }
+export default function InvitacionesList({ 
+  invitaciones = [], 
+  invitacionesEnviadas = [], 
+  onRechazar 
+}) {
+  // Mantenemos retrocompatibilidad si pasas `invitaciones` como las recibidas
+  const recibidas = invitaciones;
 
   return (
-    <div className="contenedor-invitaciones">
-      <h3>Invitaciones a Amistosos</h3>
-      <div className="lista-invitaciones-scroll">
-        {invitaciones.map((inv) => (
-          <div key={inv.partido_id || inv.id} className="tarjeta-invitacion">
-            <div className="info-invitacion">
-              <span className="nombre-rival">
-                {inv.club_desafiante_nombre || inv.desafiante || 'Rival'}
-              </span>
-            </div>
-            <button
-              type="button"
-              className="boton-rechazar"
-              onClick={() => onRechazar(inv.partido_id || inv.id)}
-            >
-              Rechazar
-            </button>
+    <div className="invitaciones">
+      {/* SECCIÓN 1: INVITACIONES RECIBIDAS */}
+      <div className="contenedor-invitaciones">
+        <h3>Invitaciones a Amistosos Recibidas</h3>
+        {!recibidas || recibidas.length === 0 ? (
+          <p className="sin-invitaciones">No tienes invitaciones pendientes.</p>
+        ) : (
+          <div className="lista-invitaciones-scroll">
+            {recibidas.map((inv) => {
+              const partidoId = inv.partido_id || inv.id;
+              return (
+                <div key={partidoId} className="tarjeta-invitacion">
+                  <div className="info-invitacion">
+                    {inv.avatar && (
+                      <img
+                        src={inv.avatar}
+                        alt={inv.club_desafiante_nombre || 'Logo'}
+                        className="logo-invitacion"
+                      />
+                    )}
+                    <span className="nombre-rival">
+                      {inv.club_desafiante_nombre || inv.desafiante || 'Rival'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="boton-rechazar"
+                    onClick={() => onRechazar && onRechazar(partidoId)}
+                  >
+                    Rechazar
+                  </button>
+                </div>
+              );
+            })}
           </div>
-        ))}
+        )}
+      </div>
+
+      {/* SECCIÓN 2: INVITACIONES ENVIADAS */}
+      <div className="contenedor-invitaciones">
+        <h3>Invitaciones a Amistosos Enviadas</h3>
+        {!invitacionesEnviadas || invitacionesEnviadas.length === 0 ? (
+          <p className="sin-invitaciones">No has enviado invitaciones.</p>
+        ) : (
+          <div className="lista-invitaciones-scroll">
+            {invitacionesEnviadas.map((inv, index) => {
+              const partidoId = inv.partido_id || inv.id || index;
+              return (
+                <div key={partidoId} className="tarjeta-invitacion">
+                  <div className="info-invitacion">
+                    {inv.avatar && (
+                      <img
+                        src={inv.avatar}
+                        alt={inv.nombre || 'Logo'}
+                        className="logo-invitacion"
+                      />
+                    )}
+                    <span className="nombre-rival">
+                      {inv.nombre || inv.club_desafiado_nombre || 'Club'}
+                    </span>
+                  </div>
+                  <span className="estado-invitacion">
+                    Invitación en espera
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -52,6 +52,7 @@ describe('HomeContainer', () => {
         await waitFor(() => {
             expect(screen.getByText('Belgrano')).toBeInTheDocument();
             expect(screen.getByAltText('Belgrano')).toHaveAttribute('src', 'belgrano.png');
+            expect(screen.getByText('Invitaciones a Amistosos Enviadas')).toBeInTheDocument();
         });
     });
 
