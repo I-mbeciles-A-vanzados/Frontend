@@ -58,3 +58,35 @@
   color: #888;
   font-size: 0.9rem;
 }
+
+.acciones-invitacion {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.boton-aceptar {
+  background-color: #00ff41;
+  color: #001f07;
+  border: 1px solid #00ff41;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.boton-aceptar:hover:not(:disabled) {
+  background-color: #00cc34;
+}
+
+.boton-aceptar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensaje-error-invitacion {
+  color: #ff4d4d;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}

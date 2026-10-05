@@ -171,13 +171,36 @@ const rechazarInvitacion = async (partidoId, token) => {
   })
 }*/
 const rechazarInvitacion = async (partidoId, token) => {
-  const res = await api.delete(`/amistoso/${partidoId}/rechazar`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  });
+  const res = await api.delete(`/amistoso/${partidoId}/rechazar`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
   return res.data;
 };
+
+const aceptarInvitacionAmistoso = async (partidoId, token) => {
+  const res = await api.put(`/amistoso/${partidoId}/unirse`,
+    {},
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw {
+        status: res.status,
+        mensaje: errorData.mensaje || errorData.detail || 'Error al aceptar el partido amistoso.'
+      };
+    }
+
+    return await res.json(); // Retorna los datos del partido unido / URL
+  };
 
 
 const HttpService = {
@@ -191,7 +214,8 @@ const HttpService = {
   crearJugador,
   //crearComportamiento,
   rechazarInvitacion,
-  obtenerListaClubes
+  obtenerListaClubes,
+  aceptarInvitacionAmistoso
 }
 
 export default HttpService

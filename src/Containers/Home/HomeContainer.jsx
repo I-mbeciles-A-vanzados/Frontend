@@ -11,16 +11,6 @@ import ListaClubes from "./Components/ListaClubes";
 
 import "../../Styles/Home/Home.css";
 
-/*
-// MOCK DE LA INTERFAZ DE INVITACIONES
-const MOCK_INVITACIONES = [
-  { partido_id: 101, club_desafiante_nombre: "Club Deportivo Los Rayos", estado: "en_espera" },
-  { partido_id: 102, club_desafiante_nombre: "Atlético San Martín", estado: "en_espera" },
-  { partido_id: 103, club_desafiante_nombre: "Real Cordillera", estado: "en_espera" },
-  { partido_id: 104, club_desafiante_nombre: "Deportivo Belgrano FC", estado: "en_espera" },
-  { partido_id: 105, club_desafiante_nombre: "Juventud Unida", estado: "en_espera" },
-];
-*/
 export default function HomeContainer() {
 
     /*
@@ -49,43 +39,6 @@ export default function HomeContainer() {
     
     // Invitaciones recibidas
     const [invitaciones, setInvitaciones] = useState([]);
-
-    //MOCK 
-    // const [invitaciones, setInvitaciones] = useState(MOCK_INVITACIONES);
-
-    const fetchComportamientos = async () => {
-        try {
-            const token = localStorage.getItem("token");
-            const dataComportamiento = await HttpService.obtenerComportamientos(token)
-            setBehaviors(dataComportamiento)
-        } catch (e) {
-            console.log("Error al intentar obtener los Comportamientos del usuario", e)
-        }
-    }
-
-/*    // MOCK
-    const handleRechazarInvitacion = async (partidoId) => {
-        try {
-            await HttpService.rechazarInvitacion(partidoId, token);
-            
-            setInvitaciones((lista) =>
-                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
-            );
-        } catch (error) {
-            console.error("Error al rechazar la invitación:", error);
-        }
-    };
-
-    // MOCK
-    const simularLlegadaInvitacionWS = () => {
-        const nuevaInvitacionMock = {
-            partido_id: Date.now(),
-            club_desafiante_nombre: `Desafiante #${Math.floor(Math.random() * 100)}`,
-            estado: 'en_espera'
-        };
-
-        setInvitaciones((lista) => [...lista, nuevaInvitacionMock]);
-    }; */
      
     // Ejemplo para probar el dropdown
     /*
@@ -223,43 +176,6 @@ export default function HomeContainer() {
             console.error("Error al rechazar la invitación:", error);
         }
     };
-    
-   /* PARA MOCK return (
-        <div className="HomeContainer">
-            <InfoClub
-                club={clubInfo}
-                comportamientos={behaviors}
-                jugadores={players}
-                dropdownComportamientos={dropdownComportamientos}
-                handlerDropdownComportamientos={handlerDropdownComportamientos}
-                dropdownJugadores={dropdownJugadores}
-                handlerDropdownJugadores={handlerDropdownJugadores}
-                onComportamientoClick={handlerComportamientoClick}
-            />*/
-
-            /* Botón temporal de prueba para simular un mensaje WS en vivo */
-          /*  <button 
-                type="button" 
-                onClick={simularLlegadaInvitacionWS} 
-                style={{ margin: '10px 0', padding: '8px 12px', cursor: 'pointer' }}
-            >
-                Simular Invitación por WS
-            </button> */
-
-            /* Interfaz de Invitaciones */
-            /*<InvitacionesList
-                invitaciones={invitaciones}
-                onRechazar={handleRechazarInvitacion}
-            />
-
-            <ModalComportamiento
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                comportamiento={selectedComportamiento}
-            />
-        </div>
-    );
-} */
 
     return (
         <div className="HomeContainer">
