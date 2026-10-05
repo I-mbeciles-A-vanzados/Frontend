@@ -13,6 +13,11 @@ const mockJugadores = [
     { jugador_id: 6, nombre_jugador: 'Andrés Rojas', dorsal: 9 },
 ];
 
+const mockComportamientos = [
+    { id: 101, nombre: 'Ataque' },
+    { id: 102, nombre: 'Defensa' }
+];
+
 describe('ModalInvitarAmistoso', () => {
 
     it('no renderiza nada si isOpen es falso', () => {
@@ -56,12 +61,13 @@ describe('ModalInvitarAmistoso', () => {
         });
     });
 
-    it('cambia automáticamente al paso SUPLENTES al seleccionar 3 titulares', () => {
+    it('cambia automáticamente al paso SUPLENTES al seleccionar 3 titulares y asignarles comportamiento', () => {
         render(
             <ModalInvitarAmistoso
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
+                comportamientos={mockComportamientos}
                 onClose={vi.fn()}
                 onCreateAmistoso={vi.fn()}
             />
@@ -71,6 +77,15 @@ describe('ModalInvitarAmistoso', () => {
         fireEvent.click(screen.getByText('Juan Pérez').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Carlos López').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Martín Gómez').closest('.jugador-item'));
+
+        // No debe haber pasado al paso 2 todavía
+        expect(screen.queryByText(/Paso 2: Selecciona 3 jugadores SUPLENTES/i)).not.toBeInTheDocument();
+
+        // Asignamos comportamientos a los 3 titulares
+        const selects = screen.getAllByRole('combobox');
+        fireEvent.change(selects[0], { target: { value: '101' } });
+        fireEvent.change(selects[1], { target: { value: '102' } });
+        fireEvent.change(selects[2], { target: { value: '101' } });
 
         // Debe pasar automáticamente al paso 2
         expect(screen.getByText(/Paso 2: Selecciona 3 jugadores SUPLENTES/i)).toBeInTheDocument();
@@ -82,6 +97,7 @@ describe('ModalInvitarAmistoso', () => {
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
+                comportamientos={mockComportamientos}
                 onClose={vi.fn()}
                 onCreateAmistoso={vi.fn()}
             />
@@ -91,6 +107,12 @@ describe('ModalInvitarAmistoso', () => {
         fireEvent.click(screen.getByText('Juan Pérez').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Carlos López').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Martín Gómez').closest('.jugador-item'));
+
+        // Asignamos comportamientos para pasar a suplentes
+        const selects = screen.getAllByRole('combobox');
+        fireEvent.change(selects[0], { target: { value: '101' } });
+        fireEvent.change(selects[1], { target: { value: '102' } });
+        fireEvent.change(selects[2], { target: { value: '101' } });
 
         // Ahora estamos en SUPLENTES. Intentamos clickear un titular (debe estar deshabilitado).
         const jugadorTitular = screen.getByText('Juan Pérez').closest('.jugador-item');
@@ -103,6 +125,7 @@ describe('ModalInvitarAmistoso', () => {
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
+                comportamientos={mockComportamientos}
                 onClose={vi.fn()}
                 onCreateAmistoso={vi.fn()}
             />
@@ -113,7 +136,16 @@ describe('ModalInvitarAmistoso', () => {
         fireEvent.click(screen.getByText('Carlos López').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Martín Gómez').closest('.jugador-item'));
 
-        // Todavía el botón Crear debe estar deshabilitado
+        // Todavía el botón Crear debe estar deshabilitado porque falta seleccionar comportamientos
+        expect(screen.getByText('Crear')).toBeDisabled();
+
+        // Asignamos comportamientos a los 3 titulares
+        const selects = screen.getAllByRole('combobox');
+        fireEvent.change(selects[0], { target: { value: '101' } });
+        fireEvent.change(selects[1], { target: { value: '102' } });
+        fireEvent.change(selects[2], { target: { value: '101' } });
+
+        // Todavía deshabilitado porque faltan los suplentes
         expect(screen.getByText('Crear')).toBeDisabled();
 
         // Seleccionamos 3 suplentes
@@ -132,6 +164,7 @@ describe('ModalInvitarAmistoso', () => {
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
+                comportamientos={mockComportamientos}
                 onClose={vi.fn()}
                 onCreateAmistoso={handleCreate}
             />
@@ -141,6 +174,12 @@ describe('ModalInvitarAmistoso', () => {
         fireEvent.click(screen.getByText('Juan Pérez').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Carlos López').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Martín Gómez').closest('.jugador-item'));
+
+        // Asignamos comportamientos a los titulares
+        const selects = screen.getAllByRole('combobox');
+        fireEvent.change(selects[0], { target: { value: '101' } });
+        fireEvent.change(selects[1], { target: { value: '102' } });
+        fireEvent.change(selects[2], { target: { value: '101' } });
 
         // Suplentes: jugadores 4, 5, 6
         fireEvent.click(screen.getByText('Diego Torres').closest('.jugador-item'));
@@ -152,7 +191,11 @@ describe('ModalInvitarAmistoso', () => {
         expect(handleCreate).toHaveBeenCalledTimes(1);
         expect(handleCreate).toHaveBeenCalledWith(
             mockClubInvitado.id,
-            [1, 2, 3],
+            [
+                { id: 1, comportamiento_id: 101 },
+                { id: 2, comportamiento_id: 102 },
+                { id: 3, comportamiento_id: 101 }
+            ],
             [4, 5, 6]
         );
     });
