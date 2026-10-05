@@ -329,9 +329,7 @@ export default function HomeContainer() {
                 onCreateAmistoso={handlerCrearAmistoso}
             />
 
-            <div className="home-center-column">
-                <ListaClubes
-            <div className="coumnaCentroHome">
+            <div className="coulmnaCentroHome">
                 <ListaClubes 
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id}
