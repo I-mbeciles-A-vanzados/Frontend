@@ -24,15 +24,15 @@ export default function InvitacionesList({
               return (
                 <div key={partidoId} className="tarjeta-invitacion">
                   <div className="info-invitacion">
-                    {inv.avatar && (
+                    {(inv.avatar || inv.club_creador_avatar) && (
                       <img
-                        src={inv.avatar}
-                        alt={inv.club_desafiante_nombre || 'Logo'}
+                        src={inv.avatar || inv.club_creador_avatar}
+                        alt={inv.club_desafiante_nombre || inv.club_creador_nombre || 'Logo'}
                         className="logo-invitacion"
                       />
                     )}
                     <span className="nombre-rival">
-                      {inv.club_desafiante_nombre || inv.desafiante || 'Rival'}
+                      {inv.club_desafiante_nombre || inv.desafiante || inv.club_creador_nombre || 'Rival'}
                     </span>
                   </div>
                   <div className="acciones-invitacion">
