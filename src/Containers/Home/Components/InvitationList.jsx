@@ -4,7 +4,8 @@ import '../../../Styles/Home/InvitationList.css';
 export default function InvitacionesList({ 
   invitacionesRecibidas = [], 
   invitacionesEnviadas = [], 
-  onRechazar 
+  onRechazar,
+  onAceptar
 }) {
   // Mantenemos retrocompatibilidad si pasas `invitaciones` como las recibidas
   const recibidas = invitacionesRecibidas;
@@ -34,13 +35,22 @@ export default function InvitacionesList({
                       {inv.club_desafiante_nombre || inv.desafiante || 'Rival'}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    className="boton-rechazar"
-                    onClick={() => onRechazar && onRechazar(partidoId)}
-                  >
-                    Rechazar
-                  </button>
+                  <div className="acciones-invitacion">
+                    <button
+                      type="button"
+                      className="boton-aceptar"
+                      onClick={() => onAceptar && onAceptar(inv)}
+                    >
+                      Aceptar
+                    </button>
+                    <button
+                      type="button"
+                      className="boton-rechazar"
+                      onClick={() => onRechazar && onRechazar(partidoId)}
+                    >
+                      Rechazar
+                    </button>
+                  </div>
                 </div>
               );
             })}
