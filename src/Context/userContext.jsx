@@ -3,17 +3,17 @@ import { UserContext } from "./createContext";
 
 export const UserContextProv = ({ children }) => {
     const [token, setToken] = useState(() => {
-    try {
-        const raw = localStorage.getItem("token");
-        if (!raw || raw === "undefined" || raw === "null") {
+        try {
+            const raw = localStorage.getItem("token");
+            if (!raw || raw === "undefined" || raw === "null") {
+                return null;
+            }
+            return raw;
+        } catch (error) {
+            console.warn("Error leyendo el token de localStorage:", error);
+            localStorage.removeItem("token");
             return null;
         }
-        return raw; 
-    } catch (error) {
-        console.warn("Error leyendo el token de localStorage:", error);
-        localStorage.removeItem("token");
-        return null;
-    }
     });
 
     const [clubInfo, setClubInfo] = useState(() => {
@@ -41,36 +41,46 @@ export const UserContextProv = ({ children }) => {
         }
     });
 
+    const [listaClubesInvitados, setListaClubesInvitados] = useState(() => {
+        try {
+            const raw = sessionStorage.getItem("listaClubesInvitados");
+            return raw ? JSON.parse(raw) : [];
+        } catch (error) {
+            console.warn("Error al leer listaClubesInvitados de sessionStorage:", error);
+            return [];
+        }
+    });
+
     useEffect(() => {
-    if (token) {
-        localStorage.setItem("token", token);
-    } else {
-        localStorage.removeItem("token");
-    }
+        if (token) {
+            localStorage.setItem("token", token);
+        } else {
+            localStorage.removeItem("token");
+        }
     }, [token]);
 
     useEffect(() => {
-    if (clubInfo) {
-        localStorage.setItem("clubInfo", JSON.stringify(clubInfo));
-    } else {
-        localStorage.removeItem("clubInfo");
-    }
+        if (clubInfo) {
+            localStorage.setItem("clubInfo", JSON.stringify(clubInfo));
+        } else {
+            localStorage.removeItem("clubInfo");
+        }
     }, [clubInfo]);
 
     useEffect(() => {
-    if (behaviors && Object.keys(behaviors).length > 0) {
-        localStorage.setItem("behaviors", JSON.stringify(behaviors));
-    } else {
-        localStorage.removeItem("behaviors");
-    }
+        if (behaviors && Object.keys(behaviors).length > 0) {
+            localStorage.setItem("behaviors", JSON.stringify(behaviors));
+        } else {
+            localStorage.removeItem("behaviors");
+        }
     }, [behaviors]);
 
     useEffect(() => {
-    if (players && Object.keys(players).length > 0) {
-        localStorage.setItem("players", JSON.stringify(players));
-    } else {
-        localStorage.removeItem("players");
-    }
+        if (players && Object.keys(players).length > 0) {
+            localStorage.setItem("players", JSON.stringify(players));
+        } else {
+            localStorage.removeItem("players");
+        }
     }, [players]);
 
     useEffect(() => {
@@ -79,6 +89,12 @@ export const UserContextProv = ({ children }) => {
         }
     }, [listaClubes]);
 
+    useEffect(() => {
+        if (Array.isArray(listaClubesInvitados)) {
+            sessionStorage.setItem("listaClubesInvitados", JSON.stringify(listaClubesInvitados));
+        }
+    }, [listaClubesInvitados]);
+
     return (
         <UserContext.Provider
             value={{
@@ -86,7 +102,8 @@ export const UserContextProv = ({ children }) => {
                 clubInfo, setClubInfo,
                 behaviors, setBehaviors,
                 players, setPlayers,
-                listaClubes, setListaClubes
+                listaClubes, setListaClubes,
+                listaClubesInvitados, setListaClubesInvitados
             }}
         >
             {children}
