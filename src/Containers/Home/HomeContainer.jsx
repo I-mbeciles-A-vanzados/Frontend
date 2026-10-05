@@ -7,6 +7,7 @@ import ModalComportamiento from "./Components/ModalComportamiento";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
 import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
+import InvitacionesList from "./Components/InvitationList";
 
 import "../../Styles/Home/Home.css";
 
@@ -23,7 +24,9 @@ export default function HomeContainer() {
         players,
         setPlayers,
         listaClubes,
-        setListaClubes
+        setListaClubes,
+        listaClubesInvitados,
+        setListaClubesInvitados
     } = useUserContext();
 
     // DropDown
@@ -124,6 +127,12 @@ export default function HomeContainer() {
             const token = localStorage.getItem("token");
             await HttpService.crearPartidoAmistoso(clubInfo.id, idInvitado, titulares, suplentes, token);
 
+            setListaClubesInvitados(prev => {
+                const exists = prev.find(c => c.club_id === clubAInvitar.club_id);
+                if (exists) return prev;
+                return [...prev, clubAInvitar];
+            });
+
         } catch (error) {
             console.error("Error al crear amistoso:", error);
         }
@@ -153,7 +162,7 @@ export default function HomeContainer() {
                         console.error("Error al obtener los Jugadores del usuario", e);
                         setPlayers([]);
                     }
-                    
+
                     // Cargamos los comportamientos de la API
                     await fetchComportamientos();
                 }
@@ -168,20 +177,26 @@ export default function HomeContainer() {
 
     return (
         <div className="HomeContainer">
-            <InfoClub
-                club={clubInfo}
-                comportamientos={behaviors}
-                jugadores={players}
-                // Dropdowns
-                dropdownComportamientos={dropdownComportamientos}
-                handlerDropdownComportamientos={handlerDropdownComportamientos}
-                dropdownJugadores={dropdownJugadores}
-                handlerDropdownJugadores={handlerDropdownJugadores}
-                // Cuando se clickea un comportamiento => se abre el ModalComportamiento
-                onComportamientoClick={handlerComportamientoClick}
-                // Cuando se clickea "+" => se habre el ModalCrearJugador
-                onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
-            />
+            <div className="home-left-column">
+                <InfoClub
+                    club={clubInfo}
+                    comportamientos={behaviors}
+                    jugadores={players}
+                    // Dropdowns
+                    dropdownComportamientos={dropdownComportamientos}
+                    handlerDropdownComportamientos={handlerDropdownComportamientos}
+                    dropdownJugadores={dropdownJugadores}
+                    handlerDropdownJugadores={handlerDropdownJugadores}
+                    // Cuando se clickea un comportamiento => se abre el ModalComportamiento
+                    onComportamientoClick={handlerComportamientoClick}
+                    // Cuando se clickea "+" => se habre el ModalCrearJugador
+                    onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
+                />
+
+                <InvitacionesList
+                    invitaciones={listaClubesInvitados}
+                />
+            </div>
 
             <ModalComportamiento
                 isOpen={isModalComportamientoOpen}
