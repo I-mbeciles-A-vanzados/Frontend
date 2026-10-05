@@ -56,10 +56,10 @@ const createWSService = () => {
       try {
         const data = JSON.parse(event.data);
         console.log('[WS Mensaje Recibido]:', data);
-        // El backend envía { "tipo": "nombre", ...resto }
+        // El backend envía { "evento": "nombre", ...resto }
         // Se emite con el nombre del evento y se pasa el objeto completo al listener.
-        if (data && data.tipo) {
-          emit(data.tipo, data);
+        if (data && data.evento) {
+          emit(data.evento, data);
         } else {
           emit('message', data);
         }
