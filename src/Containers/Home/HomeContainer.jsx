@@ -113,12 +113,13 @@ export default function HomeContainer() {
     const handlerCrearAmistoso = async (idInvitado, titulares, suplentes) => {
         try {
             const token = localStorage.getItem("token");
-            await HttpService.crearPartidoAmistoso(clubInfo.id, idInvitado, titulares, suplentes, token);
+            const response = await HttpService.crearPartidoAmistoso(clubInfo.id, idInvitado, titulares, suplentes, token);
 
             setListaClubesInvitados(prev => {
                 const exists = prev.find(c => c.club_id === clubAInvitar.club_id);
                 if (exists) return prev;
-                return [...prev, clubAInvitar];
+                // Guardamos el clubAInvitar sumándole el partido_id
+                return [...prev, { ...clubAInvitar, partido_id: response.amistoso_id }];
             });
 
         } catch (error) {
