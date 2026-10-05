@@ -12,10 +12,6 @@ import InvitacionesList from "./Components/InvitationList";
 import "../../Styles/Home/Home.css";
 
 export default function HomeContainer() {
-
-    /*
-        useState le avisa a React que hay datos nuevos y que tiene que volver a renderizar.
-    */
     // UserContext
     const { clubInfo,
         setClubInfo,
@@ -187,6 +183,7 @@ export default function HomeContainer() {
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
                 />
 
+                {/* Lista de invitaciones que fueron enviadas */}
                 <InvitacionesList
                     invitaciones={listaClubesInvitados}
                 />

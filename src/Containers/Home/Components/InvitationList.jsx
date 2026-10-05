@@ -16,23 +16,33 @@ export default function InvitacionesList({ invitaciones, onRechazar }) {
 
             <h3>Invitaciones a Amistosos Enviadas</h3>
 
+            {/* Lista de invitaciones enviadas */}
             <div className="lista-invitaciones-scroll">
+                {/* Recorremos la lista de invitaciones */}
                 {invitaciones.map((inv, index) => (
-                    <div key={inv.club_id || inv.partido_id || inv.id || index} className="tarjeta-invitacion">
+                    <div
+                        key={inv.partido_id}
+                        className="tarjeta-invitacion"
+                    >
                         <div className="info-invitacion">
-                            {(inv.avatar || inv.logo) && (
+                            {/* Logo del club invitado */}
+                            {inv.avatar && (
                                 <img
-                                    src={inv.avatar || inv.logo}
-                                    alt={inv.nombre || inv.club_desafiante_nombre || 'Logo'}
+                                    src={inv.avatar}
+                                    alt={inv.nombre || 'Logo'}
                                     className="logo-invitacion"
                                 />
                             )}
+                            {/* Nombre del club invitado */}
                             <span className="nombre-rival">
-                                {inv.nombre || inv.club_desafiante_nombre || inv.desafiante || 'Rival'}
+                                {inv.nombre}
                             </span>
                         </div>
 
-                        <span className="estado-invitacion">Invitación en espera</span>
+                        {/* Estado de la invitación */}
+                        <span className="estado-invitacion">
+                            Invitación en espera
+                        </span>
                     </div>
                 ))}
             </div>
