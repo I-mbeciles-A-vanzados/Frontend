@@ -35,7 +35,7 @@ describe('ListaClubes Component', () => {
     it('aplica la clase "selected" al club seleccionado según clubSeleccionadoId', () => {
         render(<ListaClubes clubes={mockClubes} clubSeleccionadoId={2} />);
 
-        const botones = screen.getAllByRole('button');
+        const botones = screen.getAllByRole('button', { name: /Club Atlético/i });
 
         // El primer club no debe estar seleccionado
         expect(botones[0]).not.toHaveClass('selected');
@@ -63,5 +63,47 @@ describe('ListaClubes Component', () => {
 
         // Verificar que al hacer click no rompa la ejecución
         expect(() => fireEvent.click(botonPrimerClub)).not.toThrow();
+    });
+
+    // ===================== Tests del botón Invitar =====================
+
+    it('renderiza el botón "Invitar" para los clubes que no están seleccionados', () => {
+        render(
+            <ListaClubes
+                clubes={mockClubes}
+                clubSeleccionadoId={1}
+                cantidadJugadores={6}
+            />
+        );
+
+        // El club seleccionado (id:1) no tiene botón Invitar, pero el otro sí
+        const botonesInvitar = screen.getAllByText('Invitar');
+        expect(botonesInvitar).toHaveLength(1);
+    });
+
+    it('el botón "Invitar" está deshabilitado si cantidadJugadores < 6', () => {
+        render(
+            <ListaClubes
+                clubes={mockClubes}
+                clubSeleccionadoId={1}
+                cantidadJugadores={3}
+            />
+        );
+
+        const botonInvitar = screen.getByText('Invitar');
+        expect(botonInvitar).toBeDisabled();
+    });
+
+    it('el botón "Invitar" está habilitado si cantidadJugadores >= 6', () => {
+        render(
+            <ListaClubes
+                clubes={mockClubes}
+                clubSeleccionadoId={1}
+                cantidadJugadores={6}
+            />
+        );
+
+        const botonInvitar = screen.getByText('Invitar');
+        expect(botonInvitar).not.toBeDisabled();
     });
 });

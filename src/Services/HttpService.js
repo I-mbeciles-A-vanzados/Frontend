@@ -16,6 +16,7 @@ const api = axios.create({
     ========== AUTENTICACIÓN ==========
 */
 
+// Endpoint para registrar al usuario
 const registrarUsuario = async (nombreUsuario, contrasena, email) => {
   console.log("POST /usuario/registrar");
   console.log("Datos enviados:", { nombre_usuario: nombreUsuario, contrasena, email });
@@ -28,6 +29,7 @@ const registrarUsuario = async (nombreUsuario, contrasena, email) => {
   return resUsuario.data;
 };
 
+// Endpoint para obtener el token
 const login = async (email, contrasena) => {
   console.log("POST /usuario/iniciar-sesion");
   const resLogin = await api.post("/usuario/iniciar-sesion", {
@@ -38,6 +40,7 @@ const login = async (email, contrasena) => {
   return resLogin.data; // Devuelve el token
 }
 
+// Endpoint para registrar club
 const registrarClub = async (nombreClub, avatar, token) => {
   console.log("POST /club");
   console.log("Datos enviados:", { nombre_club: nombreClub, avatar });
@@ -107,6 +110,7 @@ const obtenerComportamientos = async (token) => {
     ========== JUGADORES ==========
 */
 
+// Endpoint para obtener todos los jugadores de tu club
 const obtenerJugadores = async (club_id, token) => {
   const res = await api.get(
     `/club/${club_id}/jugadores`,
@@ -116,6 +120,32 @@ const obtenerJugadores = async (club_id, token) => {
       }
     }
   );
+  return res.data;
+}
+
+/*
+    ========== PARTIDO AMISTOSO ==========
+*/
+
+// Endpoint para crear un partido amistoso
+const crearPartidoAmistoso = async (id_creador, id_invitado, titulares, suplentes, token) => {
+  const res = await api.post(
+    "/amistoso/invitar",
+    {
+      id_creador,
+      id_invitado,
+      seleccion: {
+        titulares,
+        suplentes,
+      }
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
   return res.data;
 }
 
@@ -142,6 +172,7 @@ const obtenerListaClubes = async (token) => {
       }
     }
   );
+
   return res.data;
 }
 
@@ -188,6 +219,7 @@ const HttpService = {
   obtenerClub,
   obtenerComportamientos,
   obtenerJugadores,
+  crearPartidoAmistoso,
   crearJugador,
   //crearComportamiento,
   rechazarInvitacion,

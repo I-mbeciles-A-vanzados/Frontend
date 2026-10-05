@@ -1,0 +1,205 @@
+.div-modalInvitar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.div-formInvitar {
+    background-color: #093314;
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    border-radius: 16px;
+    padding: 32px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.div-formInvitar .modal-titulo {
+    font-family: 'Inter', 'Outfit', sans-serif;
+    color: #FFFFFF;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0;
+    text-align: center;
+}
+
+.div-formInvitar .modal-subtitulo {
+    font-family: 'Inter', sans-serif;
+    color: #a0d4b4;
+    font-size: 0.95rem;
+    text-align: center;
+    margin: 0 0 10px 0;
+}
+
+.jugadores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.jugador-item {
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.jugador-item:hover:not(.is-disabled) {
+    background-color: rgba(0, 255, 102, 0.1);
+    border-color: rgba(0, 255, 102, 0.4);
+}
+
+.jugador-item.is-titular {
+    background-color: rgba(0, 255, 102, 0.15);
+    border-color: #00FF66;
+}
+
+.jugador-item.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.jugador-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.jugador-dorsal {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #00FF66;
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.jugador-nombre {
+    color: #FFFFFF;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.jugador-status {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: right;
+    color: #a0d4b4;
+}
+
+.fase-selector {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 6px;
+    border-radius: 12px;
+}
+
+.btn-fase {
+    flex: 1;
+    background-color: transparent;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    color: #a0d4b4;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-fase:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-fase.active {
+    background-color: #00FF66;
+    color: #093314;
+}
+
+.btn-fase:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.jugador-item.is-suplente {
+    background-color: rgba(0, 150, 255, 0.15);
+    border-color: #0096FF;
+}
+
+.jugador-item.is-titular .jugador-status {
+    color: #00FF66;
+}
+
+.jugador-item.is-suplente .jugador-status {
+    color: #0096FF;
+}
+
+.div-formInvitar .modal-acciones {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+}
+
+.div-formInvitar .btn-crear {
+    background-color: #00FF66;
+    color: #093314;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.div-formInvitar .btn-crear:hover:not(:disabled) {
+    background-color: #00cc52;
+    transform: scale(1.05);
+}
+
+.div-formInvitar .btn-crear:disabled {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3);
+    cursor: not-allowed;
+}
+
+.div-formInvitar .btn-cancelar {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.div-formInvitar .btn-cancelar:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: #FFFFFF;
+}
