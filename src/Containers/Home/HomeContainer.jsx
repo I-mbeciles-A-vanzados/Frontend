@@ -37,6 +37,7 @@ export default function HomeContainer() {
     const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false)
     const [clubAInvitar, setClubAInvitar] = useState(null)
 
+
     const fetchComportamientos = async () => {
         try {
             const token = localStorage.getItem("token");
@@ -152,7 +153,9 @@ export default function HomeContainer() {
                         console.error("Error al obtener los Jugadores del usuario", e);
                         setPlayers([]);
                     }
-                    setBehaviors(null);
+                    
+                    // Cargamos los comportamientos de la API
+                    await fetchComportamientos();
                 }
                 const dataListaClubes = await HttpService.obtenerListaClubes(token);
                 setListaClubes(dataListaClubes.clubs);
@@ -197,6 +200,7 @@ export default function HomeContainer() {
                 onClose={() => setIsModalInvitarOpen(false)}
                 clubInvitado={clubAInvitar}
                 jugadores={players || []}
+                comportamientos={behaviors || []}
                 onCreateAmistoso={handlerCrearAmistoso}
             />
 

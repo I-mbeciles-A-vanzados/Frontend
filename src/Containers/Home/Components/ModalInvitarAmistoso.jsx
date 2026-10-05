@@ -6,10 +6,12 @@ export default function ModalInvitarAmistoso({
     onClose,
     clubInvitado,
     jugadores,
+    comportamientos = [],
     onCreateAmistoso
 }) {
     const [titularesIds, setTitularesIds] = useState([]);
     const [suplentesIds, setSuplentesIds] = useState([]);
+    const [comportamientosSeleccionados, setComportamientosSeleccionados] = useState({});
     // Este estado nos sirve para saber si el usuario esta eligiendo titulares o suplentes
     const [step, setStep] = useState("TITULARES");
 
@@ -17,9 +19,18 @@ export default function ModalInvitarAmistoso({
         if (isOpen) {
             setTitularesIds([]);
             setSuplentesIds([]);
+            setComportamientosSeleccionados({});
             setStep("TITULARES");
         }
     }, [isOpen]);
+
+    const canSelectSuplentes = titularesIds.length === 3 && titularesIds.every(id => comportamientosSeleccionados[id]);
+
+    useEffect(() => {
+        if (step === "TITULARES" && canSelectSuplentes) {
+            setStep("SUPLENTES");
+        }
+    }, [comportamientosSeleccionados, titularesIds, step, canSelectSuplentes]);
 
     if (!isOpen || !clubInvitado || !jugadores) return null;
 
@@ -36,13 +47,12 @@ export default function ModalInvitarAmistoso({
             // si un jugador ya fue elegido como titular, entonces se deselecciona
             if (isTitular) {
                 setTitularesIds(titularesIds.filter(id => id !== jugadorId));
+                const newComportamientos = { ...comportamientosSeleccionados };
+                delete newComportamientos[jugadorId];
+                setComportamientosSeleccionados(newComportamientos);
             } else if (titularesIds.length < 3) {
                 const newTitulares = [...titularesIds, jugadorId];
                 setTitularesIds(newTitulares);
-                // Una vez que se tienen 3 titulares, se pasa a la seleccionar los suplentes
-                if (newTitulares.length === 3) {
-                    setStep("SUPLENTES");
-                }
             }
             // Si se esta eligiendo los suplentes
         } else {
@@ -56,14 +66,21 @@ export default function ModalInvitarAmistoso({
         }
     };
 
-    const isFormValid = titularesIds.length === 3 && suplentesIds.length === 3;
+    const isFormValid = titularesIds.length === 3 &&
+        suplentesIds.length === 3 &&
+        titularesIds.every(id => comportamientosSeleccionados[id]);
 
     // Handler para enviar el formulario
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!isFormValid) return;
 
-        onCreateAmistoso(clubInvitado.id, titularesIds, suplentesIds);
+        const titularesData = titularesIds.map(id => ({
+            id: id,
+            comportamiento_id: Number(comportamientosSeleccionados[id])
+        }));
+
+        onCreateAmistoso(clubInvitado.id, titularesData, suplentesIds);
         onClose();
     };
 
@@ -91,7 +108,7 @@ export default function ModalInvitarAmistoso({
                         type="button"
                         className={`btn-fase ${step === "SUPLENTES" ? "active" : ""}`}
                         onClick={() => setStep("SUPLENTES")}
-                        disabled={titularesIds.length < 3}
+                        disabled={!canSelectSuplentes}
                     >
                         Suplentes ({suplentesIds.length}/3)
                     </button>
@@ -140,6 +157,22 @@ export default function ModalInvitarAmistoso({
                                     <div className="jugador-status">
                                         {statusText}
                                     </div>
+
+                                    {/* Muestra los comportamientos de los jugadores */}
+                                    {isTitular && (
+                                        <div className="jugador-comportamiento" onClick={(e) => e.stopPropagation()}>
+                                            <select
+                                                value={comportamientosSeleccionados[jId] || ""}
+                                                onChange={(e) => setComportamientosSeleccionados({ ...comportamientosSeleccionados, [jId]: e.target.value })}
+                                                className="select-comportamiento"
+                                            >
+                                                <option value="" disabled>Comportamiento</option>
+                                                {comportamientos.map(c => (
+                                                    <option key={c.id} value={c.id}>{c.nombre}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    )}
                                 </div>
                             );
                         })}
