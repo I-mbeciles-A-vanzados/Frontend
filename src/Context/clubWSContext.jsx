@@ -7,7 +7,7 @@ import { useUserContext } from './createContext';
 // Maneja handlers que se realizan siempre independientemente de en que URL se encuentre el usuario
 // Para manejar acciones en URLS especificas, se debe importar. (Ejemplo para mensajes toast).
 export const ClubWSProv = ({ children }) => {
-  const { clubInfo, setListaClubes } = useUserContext(); 
+  const { clubInfo, setListaClubes, setListaClubesInvitados } = useUserContext();
   const clubId = clubInfo?.id;
 
   const [clubWSocketService] = useState(() => createWSService());
@@ -31,11 +31,30 @@ export const ClubWSProv = ({ children }) => {
         setListaClubes((prev) => [clubFormateado, ...(prev || [])]);
       }
     };
-    
+
+    const handleRechazado = (payload) => {
+      const payloadId = payload.amistoso_id;
+
+      // Filtramos la lista de clubes invitados para remover el que fue rechazado
+      if (setListaClubesInvitados) {
+        setListaClubesInvitados(prev => {
+          if (!payloadId) {
+            console.warn("Evento 'rechazado' recibido pero no se pudo determinar el amistoso_id", payload);
+            return prev;
+          }
+          return (prev).filter(inv => {
+            const invId = inv.amistoso_id;
+            return String(invId) !== String(payloadId);
+          });
+        });
+      }
+    };
+
     // Suscripcion a eventos
     clubWSocketService.on('connected', handleConnected);
     clubWSocketService.on('disconnected', handleDisconnected);
     clubWSocketService.on('nuevo_club', handleListaClubes);
+    clubWSocketService.on('amistoso_rechazado', handleRechazado);
 
     // Conexion al canal
     clubWSocketService.connect(`ws/${clubId}`);
@@ -45,13 +64,16 @@ export const ClubWSProv = ({ children }) => {
       clubWSocketService.off('connected', handleConnected);
       clubWSocketService.off('disconnected', handleDisconnected);
       clubWSocketService.off('nuevo_club', handleListaClubes);
+      clubWSocketService.off('amistoso_rechazado', handleRechazado);
       clubWSocketService.disconnect();
     };
-  }, [clubId, clubWSocketService]);
+  }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados]);
 
   return (
-    <ClubSocketContext.Provider value={{ isConnected,
-                                         socket: clubWSocketService }}>
+    <ClubSocketContext.Provider value={{
+      isConnected,
+      socket: clubWSocketService
+    }}>
       {children}
     </ClubSocketContext.Provider>
   );
