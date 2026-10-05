@@ -2,16 +2,16 @@ import React from 'react';
 import '../../../Styles/Home/InvitationList.css';
 
 export default function InvitacionesList({ 
-  invitaciones = [], 
+  invitacionesRecibidas = [], 
   invitacionesEnviadas = [], 
   onRechazar 
 }) {
   // Mantenemos retrocompatibilidad si pasas `invitaciones` como las recibidas
-  const recibidas = invitaciones;
+  const recibidas = invitacionesRecibidas;
 
   return (
     <div className="invitaciones">
-      {/* SECCIÓN 1: INVITACIONES RECIBIDAS */}
+      {/* INVITACIONES RECIBIDAS */}
       <div className="contenedor-invitaciones">
         <h3>Invitaciones a Amistosos Recibidas</h3>
         {!recibidas || recibidas.length === 0 ? (
@@ -48,7 +48,7 @@ export default function InvitacionesList({
         )}
       </div>
 
-      {/* SECCIÓN 2: INVITACIONES ENVIADAS */}
+      {/* INVITACIONES ENVIADAS */}
       <div className="contenedor-invitaciones">
         <h3>Invitaciones a Amistosos Enviadas</h3>
         {!invitacionesEnviadas || invitacionesEnviadas.length === 0 ? (

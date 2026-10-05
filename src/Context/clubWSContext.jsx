@@ -1,24 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import { ClubSocketContext } from "./createContext";
 import { createWSService } from '../Services/WSService';
 import { useUserContext } from './createContext';
 
-// Maneja handlers que se realizan siempre independientemente de en que URL se encuentre el usuario
-// Para manejar acciones en URLS especificas, se debe importar. (Ejemplo para mensajes toast).
 export const ClubWSProv = ({ children }) => {
-  const { clubInfo, setListaClubes, setListaClubesInvitados } = useUserContext();
+  const { 
+    clubInfo, 
+    setListaClubes, 
+    setListaClubesInvitados, 
+    listaClubes, 
+    setListaInvitacionesRecibidas 
+  } = useUserContext();
+
   const clubId = clubInfo?.id;
 
   const [clubWSocketService] = useState(() => createWSService());
   const [isConnected, setIsConnected] = useState(false);
 
+  // 1. Usamos useRef para mantener listaClubes actualizada sin forzar la reconexión del WebSocket
+  const listaClubesRef = useRef(listaClubes);
+
+  useEffect(() => {
+    listaClubesRef.current = listaClubes;
+  }, [listaClubes]);
+
   useEffect(() => {
     if (!clubId) return;
 
-    // Listeners del estado de conexión de tu servicio
     const handleConnected = () => setIsConnected(true);
     const handleDisconnected = () => setIsConnected(false);
+
     const handleListaClubes = (payload) => {
       const nuevoClubRaw = payload?.datos;
       if (nuevoClubRaw) {
@@ -35,7 +47,6 @@ export const ClubWSProv = ({ children }) => {
     const handleRechazado = (payload) => {
       const payloadId = payload.amistoso_id;
 
-      // Filtramos la lista de clubes invitados para remover el que fue rechazado
       if (setListaClubesInvitados) {
         setListaClubesInvitados(prev => {
           if (!payloadId) {
@@ -50,24 +61,72 @@ export const ClubWSProv = ({ children }) => {
       }
     };
 
-    // Suscripcion a eventos
+    const handleInvitacionesRecibidas = (payload) => {
+
+  const partido = payload?.amistoso;
+
+  if (partido) {
+    const idPartido = partido.amistoso_id;
+    const idClubCreador = partido.club_creador_id;
+
+    const clubesActuales = listaClubesRef.current || [];
+    const clubEncontrado = clubesActuales.find(
+      (c) => String(c.club_id || c.id) === String(idClubCreador)
+    );
+
+    const objetoInvitacion = {
+      partido_id: idPartido,
+      club_creador_id: idClubCreador,
+      club_creador_nombre:
+        clubEncontrado?.nombre,
+      club_creador_avatar:
+        clubEncontrado?.avatar,
+      estado: partido.estado,
+    };
+
+    setListaInvitacionesRecibidas((prev) => {
+      const prevLista = Array.isArray(prev) ? prev : [];
+
+      const yaExiste = prevLista.some(
+        (inv) => String(inv.partido_id || inv.id) === String(idPartido)
+      );
+
+      if (yaExiste) {
+        console.warn("La invitación ya existía en la lista recibida");
+        return prevLista;
+      }
+
+      console.log("Añadiendo invitación a la lista de recibidas:", objetoInvitacion);
+      return [objetoInvitacion, ...prevLista];
+    });
+  } else {
+    console.warn("No se encontró la propiedad 'amistoso' en el payload:", payload);
+  }
+};
+
+    // Suscripción a eventos
     clubWSocketService.on('connected', handleConnected);
     clubWSocketService.on('disconnected', handleDisconnected);
     clubWSocketService.on('nuevo_club', handleListaClubes);
     clubWSocketService.on('amistoso_rechazado', handleRechazado);
+    
+    // Escuchar el evento del backend (Suscripción exacta)
+    clubWSocketService.on('amistoso.invitacion_creada', handleInvitacionesRecibidas);
 
-    // Conexion al canal
+    // Conexión al canal
     clubWSocketService.connect(`ws/${clubId}`);
 
-    // Limpieza al cerrar sesión o desmontar la app
+    // Limpieza al desmontar o cambiar de club
     return () => {
       clubWSocketService.off('connected', handleConnected);
       clubWSocketService.off('disconnected', handleDisconnected);
       clubWSocketService.off('nuevo_club', handleListaClubes);
       clubWSocketService.off('amistoso_rechazado', handleRechazado);
+      clubWSocketService.off('amistoso.invitacion_creada', handleInvitacionesRecibidas);
       clubWSocketService.disconnect();
     };
-  }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados]);
+    // 3. Matriz de dependencias fija (evita reconexiones continuas y limpia el error de hooks)
+  }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas]);
 
   return (
     <ClubSocketContext.Provider value={{

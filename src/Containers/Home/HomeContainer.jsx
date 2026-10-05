@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { createWSService } from "../../Services/WSService"
 import { useUserContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
-import InvitacionesList from "./Components/InvitationList";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
 import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
@@ -25,7 +23,9 @@ export default function HomeContainer() {
             listaClubes,
             setListaClubes ,
             listaClubesInvitados,
-            setListaClubesInvitados
+            setListaClubesInvitados,
+            listaInvitacionesRecibidas,
+            setListaInvitacionesRecibidas
         } = useUserContext();
 
     // DropDown
@@ -38,10 +38,6 @@ export default function HomeContainer() {
     const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
     const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false)
     const [clubAInvitar, setClubAInvitar] = useState(null)
-
-    
-    // Invitaciones recibidas
-    const [invitaciones, setInvitaciones] = useState([]);
 
     // Llamado al endpoint de obtenerComportamientos
     const fetchComportamientos = async () => {
@@ -125,6 +121,18 @@ export default function HomeContainer() {
         }
     }
 
+    const handleRechazarInvitacion = async (partidoId) => {
+        try {
+            await HttpService.rechazarInvitacion(partidoId, token);
+            // Criterio de aceptación: eliminar amistoso rechazado de la lista
+            setListaInvitacionesRecibidas((lista) =>
+                lista.filter((inv) => (inv.partido_id) !== partidoId)
+            );
+        } catch (error) {
+            console.error("Error al rechazar la invitación:", error);
+        }
+    };
+
     /*
         useEffect para cargar los datos iniciales
     */
@@ -187,7 +195,8 @@ return (
 
                 {/* Interfaz de lista de invitaciones recibidas */}
                 <InvitacionesList
-                    invitaciones={invitaciones}
+                    invitacionesRecibidas={listaInvitacionesRecibidas}
+                    invitacionesEnviadas={listaClubesInvitados}
                     onRechazar={handleRechazarInvitacion}
                 />
             </div>
@@ -204,12 +213,13 @@ return (
                 onClose={() => setIsModalCrearJugadorOpen(false)}
                 onCrearJugador={handlerCrearJugador}
             />
-<ModalInvitarAmistoso
+
+            <ModalInvitarAmistoso
                 isOpen={isModalInvitarOpen}
                 onClose={() => setIsModalInvitarOpen(false)}
                 clubInvitado={clubAInvitar}
-                jugadores={players  []}
-                comportamientos={behaviors  []}
+                jugadores={players || []}
+                comportamientos={behaviors || []}
                 onCreateAmistoso={handlerCrearAmistoso}
             />
 
