@@ -210,6 +210,22 @@ const rechazarInvitacion = async (partidoId, token) => {
   return res.data;
 };
 
+const aceptarInvitacion = async (partidoId, titulares, suplentes, token) => {
+  const res = await api.post(
+    `/amistoso/${partidoId}/unirse`,
+    {
+      titulares,
+      suplentes
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+};
+
 
 const HttpService = {
   registrarUsuario,
@@ -223,6 +239,7 @@ const HttpService = {
   crearJugador,
   //crearComportamiento,
   rechazarInvitacion,
+  aceptarInvitacion,
   obtenerListaClubes
 }
 
