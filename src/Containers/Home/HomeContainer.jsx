@@ -6,8 +6,10 @@ import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
 import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
+import ModalAceptarAmistoso from "./Components/ModalAceptarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
 import InvitacionesList from "./Components/InvitationList";
+import { useNavigate } from "react-router-dom";
 
 import "../../Styles/Home/Home.css";
 
@@ -37,7 +39,10 @@ export default function HomeContainer() {
     const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
     const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
     const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false)
+    const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false)
     const [clubAInvitar, setClubAInvitar] = useState(null)
+    const [invitacionAAceptar, setInvitacionAAceptar] = useState(null)
+    const navigate = useNavigate();
 
     // Llamado al endpoint de obtenerComportamientos
     const fetchComportamientos = async () => {
@@ -126,10 +131,30 @@ export default function HomeContainer() {
             await HttpService.rechazarInvitacion(partidoId, token);
             // Criterio de aceptación: eliminar amistoso rechazado de la lista
             setListaInvitacionesRecibidas((lista) =>
-                lista.filter((inv) => (inv.partido_id) !== partidoId)
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
             );
         } catch (error) {
             console.error("Error al rechazar la invitación:", error);
+        }
+    };
+
+    const handleAceptarInvitacionClick = (inv) => {
+        setInvitacionAAceptar(inv);
+        setIsModalAceptarOpen(true);
+    };
+
+    const handleAceptarInvitacionSubmit = async (partidoId, titulares, suplentes) => {
+        try {
+            const token = localStorage.getItem("token");
+            await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
+            
+            setListaInvitacionesRecibidas((lista) =>
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            );
+            
+            navigate("/partido");
+        } catch (error) {
+            console.error("Error al aceptar la invitación:", error);
         }
     };
 
@@ -198,6 +223,7 @@ return (
                     invitacionesRecibidas={listaInvitacionesRecibidas}
                     invitacionesEnviadas={listaClubesInvitados}
                     onRechazar={handleRechazarInvitacion}
+                    onAceptar={handleAceptarInvitacionClick}
                 />
             </div>
 
@@ -221,6 +247,15 @@ return (
                 jugadores={players || []}
                 comportamientos={behaviors || []}
                 onCreateAmistoso={handlerCrearAmistoso}
+            />
+
+            <ModalAceptarAmistoso
+                isOpen={isModalAceptarOpen}
+                onClose={() => setIsModalAceptarOpen(false)}
+                invitacion={invitacionAAceptar}
+                jugadores={players || []}
+                comportamientos={behaviors || []}
+                onAceptarAmistoso={handleAceptarInvitacionSubmit}
             />
 
             <div className="home-center-column">
