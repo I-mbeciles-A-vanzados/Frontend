@@ -167,9 +167,10 @@ export default function ModalInvitarAmistoso({
                                                 className="select-comportamiento"
                                             >
                                                 <option value="" disabled>Comportamiento</option>
-                                                {comportamientos.map(c => (
-                                                    <option key={c.id} value={c.id}>{c.nombre}</option>
-                                                ))}
+                                                {comportamientos.map(c => {
+                                                    const cId = c.comportamiento_id ?? c.id;
+                                                    return <option key={cId} value={cId}>{c.nombre}</option>;
+                                                })}
                                             </select>
                                         </div>
                                     )}
