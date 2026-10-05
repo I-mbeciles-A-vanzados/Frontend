@@ -54,3 +54,9 @@
     color: #888;
     font-size: 0.9rem;
 }
+
+.estado-invitacion {
+    font-size: 0.85em;
+    color: #ffd700;
+    margin-left: 10px;
+}
