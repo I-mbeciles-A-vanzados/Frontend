@@ -228,5 +228,5 @@ return (
 
             {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
         </div>
-    )
+    );
 }
