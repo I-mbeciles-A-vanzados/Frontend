@@ -6,7 +6,14 @@ import "../../../Styles/Home/ListaClubes.css"
     - clubSeleccionadoId: ID del club actualmente activo/seleccionado (opcional)
     - onSelectClub: Función callback que devuelve el club o id seleccionado
 */
-export default function ListaClubes({ clubes, clubSeleccionadoId, onSelectClub }) {
+export default function ListaClubes({
+  clubes,
+  clubSeleccionadoId,
+  onSelectClub,
+  cantidadJugadores,
+  onInviteClick
+}) {
+
   if (!clubes || clubes.length === 0) {
     return <p className="grotesk-font txt-white text-sm">No hay clubes disponibles.</p>;
   }
@@ -14,7 +21,7 @@ export default function ListaClubes({ clubes, clubSeleccionadoId, onSelectClub }
   return (
     <div className="sett-club-list-container">
       <h2 className="grotesk-font text-sm txt-pgreen title-list">INVITAR AMISTOSO</h2>
-      
+
       <div className="sett-club-list">
         {clubes.map((club) => {
           const isSelected = clubSeleccionadoId === club.club_id;
@@ -37,6 +44,21 @@ export default function ListaClubes({ clubes, clubSeleccionadoId, onSelectClub }
               </div>
 
               {isSelected && <div className="sett-selected-indicator" />}
+
+              {!isSelected && (
+                <div className="sett-club-invite">
+                  <button
+                    className="btn-invite"
+                    disabled={cantidadJugadores < 6}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onInviteClick) onInviteClick(club);
+                    }}
+                  >
+                    Invitar
+                  </button>
+                </div>
+              )}
             </button>
           );
         })}
