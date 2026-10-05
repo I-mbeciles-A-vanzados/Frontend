@@ -42,7 +42,7 @@ export const ClubWSProv = ({ children }) => {
             console.warn("Evento 'rechazado' recibido pero no se pudo determinar el amistoso_id", payload);
             return prev;
           }
-          return (prev || []).filter(inv => {
+          return (prev).filter(inv => {
             const invId = inv.amistoso_id;
             return String(invId) !== String(payloadId);
           });
