@@ -1,0 +1,60 @@
+.contenedor-invitaciones {
+  margin-top: 24px;
+  text-align: center;
+  background: #10321b99;
+  border: 1px solid #ffffff1a;
+  padding: 16px;
+  color: #00b11d;
+  max-width: 313px;
+  width: 100%;
+}
+
+.lista-invitaciones-scroll {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  scrollbar-color: #042500 #578054; 
+}
+
+.tarjeta-invitacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #013b09;
+  border: 1px solid #ffffff1a;
+  color: #a2ffaa;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+.info-invitacion {
+  display: flex;
+  flex-direction: column;
+}
+
+.nombre-rival {
+  font-weight: bold;
+}
+
+.boton-rechazar {
+  background-color: #740c00;
+  color: #ffb9b9;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.boton-rechazar:hover {
+  background-color: #c0392b;
+}
+
+.sin-invitaciones {
+  text-align: center;
+  color: #888;
+  font-size: 0.9rem;
+}

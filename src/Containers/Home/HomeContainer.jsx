@@ -1,30 +1,43 @@
 import { useEffect, useState } from "react";
+import { createWSService } from "../../Services/WSService"
 import { useUserContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
+import InvitacionesList from "./Components/InvitationList";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
 import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
 
 import "../../Styles/Home/Home.css";
 
+/*
+// MOCK DE LA INTERFAZ DE INVITACIONES
+const MOCK_INVITACIONES = [
+  { partido_id: 101, club_desafiante_nombre: "Club Deportivo Los Rayos", estado: "en_espera" },
+  { partido_id: 102, club_desafiante_nombre: "Atlético San Martín", estado: "en_espera" },
+  { partido_id: 103, club_desafiante_nombre: "Real Cordillera", estado: "en_espera" },
+  { partido_id: 104, club_desafiante_nombre: "Deportivo Belgrano FC", estado: "en_espera" },
+  { partido_id: 105, club_desafiante_nombre: "Juventud Unida", estado: "en_espera" },
+];
+*/
 export default function HomeContainer() {
 
     /*
         useState le avisa a React que hay datos nuevos y que tiene que volver a renderizar.
     */
     // UserContext
-    const { clubInfo,
-        setClubInfo,
-        behaviors,
-        setBehaviors,
-        players,
-        setPlayers,
-        listaClubes,
-        setListaClubes
-    } = useUserContext();
+    const { token,
+            clubInfo,
+            setClubInfo,
+            behaviors,
+            setBehaviors,
+            players,
+            setPlayers,
+            listaClubes,
+            setListaClubes 
+        } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -37,6 +50,12 @@ export default function HomeContainer() {
     const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false)
     const [clubAInvitar, setClubAInvitar] = useState(null)
 
+    
+    // Invitaciones recibidas
+    const [invitaciones, setInvitaciones] = useState([]);
+
+    //MOCK 
+    // const [invitaciones, setInvitaciones] = useState(MOCK_INVITACIONES);
 
     const fetchComportamientos = async () => {
         try {
@@ -48,6 +67,30 @@ export default function HomeContainer() {
         }
     }
 
+/*    // MOCK
+    const handleRechazarInvitacion = async (partidoId) => {
+        try {
+            await HttpService.rechazarInvitacion(partidoId, token);
+            
+            setInvitaciones((lista) =>
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            );
+        } catch (error) {
+            console.error("Error al rechazar la invitación:", error);
+        }
+    };
+
+    // MOCK
+    const simularLlegadaInvitacionWS = () => {
+        const nuevaInvitacionMock = {
+            partido_id: Date.now(),
+            club_desafiante_nombre: `Desafiante #${Math.floor(Math.random() * 100)}`,
+            estado: 'en_espera'
+        };
+
+        setInvitaciones((lista) => [...lista, nuevaInvitacionMock]);
+    }; */
+     
     // Ejemplo para probar el dropdown
     /*
     const fetchComportamientos = async () => {
@@ -77,7 +120,6 @@ export default function HomeContainer() {
     }
 
     // Llamado al endpoint de obtenerJugadores
-
     const fetchJugadores = async () => {
         try {
             const token = localStorage.getItem("token");
@@ -165,22 +207,106 @@ export default function HomeContainer() {
         cargarDatosIniciales()
     }, [])
 
-    return (
+    useEffect(() => {
+        if (!clubInfo || !clubInfo.id) return;
+
+        const wsService = createWSService();
+        wsService.connect(`ws/${clubInfo.id}`);
+
+        const handleNuevaInvitacion = (data) => {
+            // Se filtra únicamente las invitaciones en estado 'en_espera'
+            const estadoInvitacion = data.estado || 'en_espera';
+            if (estadoInvitacion === 'en_espera') {
+                setInvitaciones((lista) => {
+                    const idNuevo = data.partido_id || data.id;
+                    const yaExiste = lista.some((inv) => (inv.partido_id || inv.id) === idNuevo);
+                    if (yaExiste) return lista;
+                    return [...lista, data];
+                });
+            }
+        };
+
+        wsService.on('invitacion', handleNuevaInvitacion);
+
+        return () => {
+            wsService.off('invitacion', handleNuevaInvitacion);
+            wsService.disconnect();
+        };
+    }, [clubInfo?.id]);
+
+    const handleRechazarInvitacion = async (partidoId) => {
+        try {
+            await HttpService.rechazarInvitacion(partidoId, token);
+            // Criterio de aceptación: eliminar amistoso rechazado de la lista
+            setInvitaciones((lista) =>
+                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+            );
+        } catch (error) {
+            console.error("Error al rechazar la invitación:", error);
+        }
+    };
+    
+   /* PARA MOCK return (
         <div className="HomeContainer">
             <InfoClub
                 club={clubInfo}
                 comportamientos={behaviors}
                 jugadores={players}
-                // Dropdowns
                 dropdownComportamientos={dropdownComportamientos}
                 handlerDropdownComportamientos={handlerDropdownComportamientos}
                 dropdownJugadores={dropdownJugadores}
                 handlerDropdownJugadores={handlerDropdownJugadores}
-                // Cuando se clickea un comportamiento => se abre el ModalComportamiento
                 onComportamientoClick={handlerComportamientoClick}
-                // Cuando se clickea "+" => se habre el ModalCrearJugador
-                onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
+            />*/
+
+            /* Botón temporal de prueba para simular un mensaje WS en vivo */
+          /*  <button 
+                type="button" 
+                onClick={simularLlegadaInvitacionWS} 
+                style={{ margin: '10px 0', padding: '8px 12px', cursor: 'pointer' }}
+            >
+                Simular Invitación por WS
+            </button> */
+
+            /* Interfaz de Invitaciones */
+            /*<InvitacionesList
+                invitaciones={invitaciones}
+                onRechazar={handleRechazarInvitacion}
             />
+
+            <ModalComportamiento
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                comportamiento={selectedComportamiento}
+            />
+        </div>
+    );
+} */
+
+    return (
+        <div className="HomeContainer">
+            <div className="columnaIzquierdaHome">
+                <InfoClub
+                    club={clubInfo}
+                    comportamientos={behaviors}
+                    jugadores={players}
+                    // Dropdowns
+                    dropdownComportamientos={dropdownComportamientos}
+                    handlerDropdownComportamientos={handlerDropdownComportamientos}
+                    dropdownJugadores={dropdownJugadores}
+                    handlerDropdownJugadores={handlerDropdownJugadores}
+                    // Cuando se clickea un comportamiento => se abre el ModalComportamiento
+                    onComportamientoClick={handlerComportamientoClick}
+                    // Cuando se clickea "+" => se habre el ModalCrearJugador
+                    onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
+                />
+
+                {/* Interfaz de lista de invitaciones recibidas */}
+                <InvitacionesList
+                    invitaciones={invitaciones}
+                    onRechazar={handleRechazarInvitacion}
+                />
+            </div>
 
             <ModalComportamiento
                 isOpen={isModalComportamientoOpen}
@@ -205,6 +331,8 @@ export default function HomeContainer() {
 
             <div className="home-center-column">
                 <ListaClubes
+            <div className="coumnaCentroHome">
+                <ListaClubes 
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id}
                     onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
@@ -218,5 +346,5 @@ export default function HomeContainer() {
 
             {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
         </div>
-    )
+    );
 }
