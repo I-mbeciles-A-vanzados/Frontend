@@ -43,10 +43,10 @@ export const UserContextProv = ({ children }) => {
 
     const [listaClubesInvitados, setListaClubesInvitados] = useState(() => {
         try {
-            const raw = localStorage.getItem("listaClubesInvitados");
+            const raw = sessionStorage.getItem("listaClubesInvitados");
             return raw ? JSON.parse(raw) : [];
         } catch (error) {
-            console.warn("Error al leer listaClubesInvitados de localStorage:", error);
+            console.warn("Error al leer listaClubesInvitados de sessionStorage:", error);
             return [];
         }
     });
@@ -91,7 +91,7 @@ export const UserContextProv = ({ children }) => {
 
     useEffect(() => {
         if (Array.isArray(listaClubesInvitados)) {
-            localStorage.setItem("listaClubesInvitados", JSON.stringify(listaClubesInvitados));
+            sessionStorage.setItem("listaClubesInvitados", JSON.stringify(listaClubesInvitados));
         }
     }, [listaClubesInvitados]);
 
