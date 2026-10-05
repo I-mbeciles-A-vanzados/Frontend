@@ -31,6 +31,8 @@ export default function InvitacionesList({ invitaciones, onRechazar }) {
                                 {inv.nombre || inv.club_desafiante_nombre || inv.desafiante || 'Rival'}
                             </span>
                         </div>
+
+                        <span className="estado-invitacion">Invitación en espera</span>
                     </div>
                 ))}
             </div>
