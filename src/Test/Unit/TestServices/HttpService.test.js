@@ -231,6 +231,7 @@ describe('HttpService.obtenerListaClubes', () => {
 describe('HttpService.crearPartidoAmistoso', () => {
   it('envía el id del club invitado, titulares y suplentes correctamente', async () => {
     const token = 'fake-token-amistoso';
+    const idCreador = 15;
     const idInvitado = 42;
     const titulares = [1, 2, 3];
     const suplentes = [4, 5, 6];
@@ -238,11 +239,11 @@ describe('HttpService.crearPartidoAmistoso', () => {
 
     mockPost.mockResolvedValue({ data: respuestaMock });
 
-    const result = await HttpService.crearPartidoAmistoso(idInvitado, titulares, suplentes, token);
+    const result = await HttpService.crearPartidoAmistoso(idCreador, idInvitado, titulares, suplentes, token);
 
     expect(mockPost).toHaveBeenCalledWith(
       '/amistoso/invitar',
-      { id_invitado: idInvitado, titulares, suplentes },
+      { id_creador: idCreador, id_invitado: idInvitado, titulares, suplentes },
       { headers: { Authorization: `Bearer ${token}` } }
     );
     expect(result).toEqual(respuestaMock);
