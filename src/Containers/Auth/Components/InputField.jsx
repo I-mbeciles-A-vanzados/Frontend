@@ -1,6 +1,6 @@
 import "../../../Styles/Authentication/AuthStyles.css";
 
-const InputField = ({ etiqueta, tipo, nombre, valor, manejarCambiosInput, ejemplo, requerido = false }) => {
+const InputField = ({ etiqueta, tipo, nombre, valor, manejarCambiosInput, requerido = false }) => {
   return (
     <div className="inputs">
       <label htmlFor={nombre} className="etiqueta-input">{etiqueta}</label>
@@ -11,7 +11,6 @@ const InputField = ({ etiqueta, tipo, nombre, valor, manejarCambiosInput, ejempl
         className="campo-input"
         value={valor}
         onChange={manejarCambiosInput}
-        placeholder={ejemplo}
         required={requerido}
       />
     </div>

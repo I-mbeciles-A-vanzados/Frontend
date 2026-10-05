@@ -99,44 +99,67 @@
     position: relative;
 }
 
-/* .div-crearComportamiento {
+/* Encabezado del dropdown con el botón principal y acción opcional (+) */
+.dropdown-header {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* El botón principal dentro del header ocupa todo el ancho */
+.dropdown-container > button,
+.dropdown-header > button:first-child {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Botón "+" para crear dentro del propio botón de jugadores */
+.InfoClub button.btn-mas,
+.InfoClub button.btn-crear,
+.InfoClub .btn-mas,
+.InfoClub .btn-crear {
     position: absolute;
     right: 10px;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 1;
-} */
-
-/* El botón dentro del wrapper hereda el ancho del wrapper */
-.dropdown-container button {
-    width: 100%;
-    box-sizing: border-box;
-    /* padding-right: 54px; */
-}
-
-/*
-.div-crearComportamiento .btn-crear-comportamiento {
     width: 28px;
     height: 28px;
     min-width: 28px;
-    min-height: 28px;
     padding: 0;
-    border: 2px solid #2d6e3a;
-    border-radius: 6px;
-    background-color: #e7e9c9;
-    color: #2d6e3a;
-    font-size: 1rem;
-    font-weight: 800;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 255, 102, 0.4);
+    background-color: #0b3b19;
+    color: #00FF66;
+    font-size: 1.2rem;
+    font-weight: 700;
     line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    z-index: 2;
     text-transform: none;
 }
-*/
-/* .div-crearComportamiento .btn-crear-comportamiento:hover {
-    background-color: #f4f5dc;
-} */
+
+.InfoClub button.btn-mas:hover,
+.InfoClub button.btn-crear:hover,
+.InfoClub .btn-mas:hover,
+.InfoClub .btn-crear:hover {
+    background-color: #00FF66;
+    color: #041C0B;
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.5);
+    border-color: #00FF66;
+    transform: translateY(-50%) scale(1.08);
+}
+
+.InfoClub button.btn-mas:active,
+.InfoClub button.btn-crear:active,
+.InfoClub .btn-mas:active,
+.InfoClub .btn-crear:active {
+    transform: translateY(-50%) scale(0.94);
+}
 
 /* Lista del dropdown */
 .dropdown-list {

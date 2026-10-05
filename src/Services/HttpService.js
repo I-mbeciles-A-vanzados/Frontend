@@ -74,17 +74,16 @@ const crearLiga = async (ligaData) => {
 */
 
 // Endpoint para obtener el club del usuario
-const obtenerClub = async () => {
-  const res = await api.get("/mis_clubes")
-  return res.data
-
-  // Ejemplo
-  /*
-  return {
-    nombre: "FC Antigravity",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg",
-  }
-  */
+const obtenerClub = async (token) => {
+  const res = await api.get(
+    "/mis_clubes",
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
 }
 
 /*
@@ -92,18 +91,58 @@ const obtenerClub = async () => {
 */
 
 // Endpoint para obtener los comportamientos del usuario
-const obtenerComportamientos = async () => {
-  const res = await api.get("/usuario/comportamientos")
-  return res.data
+const obtenerComportamientos = async (token) => {
+  const res = await api.get(
+    "/usuario/comportamientos",
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
 }
 
 /*
     ========== JUGADORES ==========
 */
 
-const obtenerJugadores = async (club_id) => {
-  const res = await api.get(`/club/${club_id}/jugadores`)
-  return res.data
+const obtenerJugadores = async (club_id, token) => {
+  const res = await api.get(
+    `/club/${club_id}/jugadores`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+}
+
+const crearJugador = async (club_id, jugadorData, token) => {
+  // Obtenemos el token del localStorage, si no se pasa como parametro => se busca en el localStorage
+  // typeof localStorage !== "undefined" para que los test unitarios funcionen.
+  const authToken = token || (typeof localStorage !== "undefined" ? localStorage.getItem("token") : null);
+  const config = authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {};
+
+  const res = await api.post(`/club/${club_id}/jugadores`, jugadorData, config);
+  return res.data;
+}
+
+/*
+    ========== LISTA CLUBES EXISTENTES ==========
+*/
+
+const obtenerListaClubes = async (token) => {
+  const res = await api.get(
+    `/clubes`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
 }
 
 // Endpoint para crear comportamientos
@@ -149,8 +188,13 @@ const HttpService = {
   obtenerClub,
   obtenerComportamientos,
   obtenerJugadores,
+  crearJugador,
   //crearComportamiento,
+<<<<<<< HEAD
   rechazarInvitacion,
+=======
+  obtenerListaClubes
+>>>>>>> 2d865b7c1caed316ff3bec1cbc4ec9c3e53abc19
 }
 
 export default HttpService

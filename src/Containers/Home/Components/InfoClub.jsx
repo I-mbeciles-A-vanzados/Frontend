@@ -15,6 +15,7 @@ export default function InfoClub({
     dropdownJugadores,
     handlerDropdownJugadores,
     onComportamientoClick,
+    onCrearJugadorClick,
 }) {
 
     return (
@@ -41,6 +42,7 @@ export default function InfoClub({
                 isOpen={dropdownJugadores}
                 onClickBoton={handlerDropdownJugadores}
                 className="btn-jugadores"
+                onCrearClick={onCrearJugadorClick}
             />
 
             {/* Dropdown de comportamientos */}

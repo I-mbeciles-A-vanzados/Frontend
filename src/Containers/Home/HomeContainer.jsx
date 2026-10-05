@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import HttpService from "../../Services/HttpService";
 import { createWSService } from "../../Services/WSService"
 import { useUserContext } from '../../Context/createContext';
+import HttpService from "../../Services/HttpService";
 
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
 import InvitacionesList from "./Components/InvitationList";
+import ModalCrearJugador from "./Components/ModalCrearJugador";
+import ListaClubes from "./Components/ListaClubes";
 
 import "../../Styles/Home/Home.css";
 
@@ -31,7 +34,9 @@ export default function HomeContainer() {
             behaviors,
             setBehaviors,
             players,
-            setPlayers } = useUserContext();
+            setPlayers,
+            listaClubes,
+            setListaClubes } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -44,13 +49,15 @@ export default function HomeContainer() {
     // Invitaciones recibidas
     const [invitaciones, setInvitaciones] = useState([]);
 
-    
     //MOCK 
     // const [invitaciones, setInvitaciones] = useState(MOCK_INVITACIONES);
+    const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
+    const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
 
     const fetchComportamientos = async () => {
         try {
-            const dataComportamiento = await HttpService.obtenerComportamientos()
+            const token = localStorage.getItem("token");
+            const dataComportamiento = await HttpService.obtenerComportamientos(token)
             setBehaviors(dataComportamiento)
         } catch (e) {
             console.log("Error al intentar obtener los Comportamientos del usuario", e)
@@ -100,14 +107,6 @@ export default function HomeContainer() {
     }
     */
 
-    //Ejemplo Lista Vacia
-    /*
-    const fetchComportamientos = async () => {
-        const mockData = []
-        setComportamientos(mockData)
-    }
-    */
-
     // Manejador del dropdown comportamientos
     const handlerDropdownComportamientos = async () => {
         if (!behaviors || behaviors.length === 0) {
@@ -120,30 +119,30 @@ export default function HomeContainer() {
     // Llamado al endpoint de obtenerJugadores
     const fetchJugadores = async () => {
         try {
-            const dataJugadores = await HttpService.obtenerJugadores()
-            setPlayers(dataJugadores)
+            const token = localStorage.getItem("token");
+            const dataJugadores = await HttpService.obtenerJugadores(clubInfo.id, token)
+            console.log("dataJugadores from API:", dataJugadores);
+            setPlayers(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []))
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
         }
     }
 
+    // Handler para cuando se crea un jugador
+    const handlerCrearJugador = async (datosJugador) => {
+        try {
+            const nuevoJugador = await HttpService.crearJugador(clubInfo.id, datosJugador)
+            // Seteamos la lista de jugadores completa con el nuevo jugador
+            setPlayers((prevPlayers) => [...(prevPlayers || []), nuevoJugador])
 
-    // Ejemplo Mock para probar el dropdown de Jugadores
-    /*
-    const fetchJugadores = async () => {
-        const mockDataJugadores = [
-            { id: 1, nombre: "Lionel Messi" },
-            { id: 2, nombre: "Cuti Romero" },
-            { id: 3, nombre: "Pablo Vegetti" },
-            { id: 4, nombre: "Ibrahim Hesar" },
-            { id: 5, nombre: "Thiago Cardozo" },
-            { id: 6, nombre: "Chino Zelarayan" },
-        ]
-        setJugadores(mockDataJugadores)
+            return nuevoJugador
+        } catch (e) {
+            console.log("Error al intentar crear un nuevo jugador", e)
+            throw e
+        }
     }
-    */
 
-    // Manejador del dropdown jugadores
+    // Hanlder del dropdown jugadores
     const handlerDropdownJugadores = async () => {
         if (!players || players.length === 0) {
             await fetchJugadores()
@@ -155,7 +154,7 @@ export default function HomeContainer() {
     // Handler Modal
     const handlerComportamientoClick = (comportamiento) => {
         setSelectedComportamiento(comportamiento)
-        setIsModalOpen(true)
+        setIsModalComportamientoOpen(true)
     }
 
     /*
@@ -163,15 +162,28 @@ export default function HomeContainer() {
     */
     useEffect(() => {
         // Llamado al endpoint de obtenerClub
-        const fetchClub = async () => {
+        const cargarDatosIniciales = async () => {
             try {
-                const data = await HttpService.obtenerClub()
-                setClubInfo(data)
+                const token = localStorage.getItem("token");
+                const data = await HttpService.obtenerClub(token)
+                if (data && data.clubs && data.clubs.length > 0) {
+                    const miClub = data.clubs[0];
+                    setClubInfo({
+                        id: miClub.club_id,
+                        nombre: miClub.nombre,
+                        logo: miClub.avatar
+                    })
+                    // Si cambió el club o simplemente recargamos, limpiamos la cache para forzar a que se traigan los jugadores y comportamientos reales
+                    setPlayers(null);
+                    setBehaviors(null);
+                }
+                const dataListaClubes = await HttpService.obtenerListaClubes(token);
+                setListaClubes(dataListaClubes.clubs);
             } catch (e) {
-                console.error("Error al intentar obtener la información del club", e)
+                console.error("Error al cargar datos iniciales", e)
             }
         }
-        fetchClub()
+        cargarDatosIniciales()
     }, [])
 
     useEffect(() => {
@@ -256,11 +268,15 @@ export default function HomeContainer() {
                 club={clubInfo}
                 comportamientos={behaviors}
                 jugadores={players}
+                // Dropdowns
                 dropdownComportamientos={dropdownComportamientos}
                 handlerDropdownComportamientos={handlerDropdownComportamientos}
                 dropdownJugadores={dropdownJugadores}
                 handlerDropdownJugadores={handlerDropdownJugadores}
+                // Cuando se clickea un comportamiento => se abre el ModalComportamiento
                 onComportamientoClick={handlerComportamientoClick}
+                // Cuando se clickea "+" => se habre el ModalCrearJugador
+                onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
             />
 
             {/* Interfaz de lista de invitaciones recibidas */}
@@ -270,10 +286,26 @@ export default function HomeContainer() {
             />
 
             <ModalComportamiento
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                isOpen={isModalComportamientoOpen}
+                onClose={() => setIsModalComportamientoOpen(false)}
                 comportamiento={selectedComportamiento}
             />
+
+            <ModalCrearJugador
+                isOpen={isModalCrearJugadorOpen}
+                onClose={() => setIsModalCrearJugadorOpen(false)}
+                onCrearJugador={handlerCrearJugador}
+            />
+
+            <div className="home-center-column">
+                <ListaClubes 
+                    clubes={listaClubes}
+                    clubSeleccionadoId={clubInfo?.id} 
+                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)} 
+                />
+            </div>
+
+            {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
         </div>
     );
 }
