@@ -122,7 +122,7 @@ export default function HomeContainer() {
     const handlerCrearAmistoso = async (idInvitado, titulares, suplentes) => {
         try {
             const token = localStorage.getItem("token");
-            await HttpService.crearPartidoAmistoso(idInvitado, titulares, suplentes, token);
+            await HttpService.crearPartidoAmistoso(clubInfo.id, idInvitado, titulares, suplentes, token);
 
         } catch (error) {
             console.error("Error al crear amistoso:", error);

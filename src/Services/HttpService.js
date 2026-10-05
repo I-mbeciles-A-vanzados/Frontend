@@ -128,10 +128,11 @@ const obtenerJugadores = async (club_id, token) => {
 */
 
 // Endpoint para crear un partido amistoso
-const crearPartidoAmistoso = async (id_invitado, titulares, suplentes, token) => {
+const crearPartidoAmistoso = async (id_creador, id_invitado, titulares, suplentes, token) => {
   const res = await api.post(
     "/amistoso/invitar",
     {
+      id_creador,
       id_invitado,
       titulares,
       suplentes,
