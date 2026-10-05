@@ -152,7 +152,7 @@ export default function HomeContainer() {
                 lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
             );
             
-            navigate("/partido");
+            navigate(`/partido/${partidoId}`);
         } catch (error) {
             console.error("Error al aceptar la invitación:", error);
         }
