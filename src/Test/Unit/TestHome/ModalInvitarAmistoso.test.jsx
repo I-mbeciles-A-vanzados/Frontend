@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ModalInvitarAmistoso from '../../../Containers/Home/Components/ModalInvitarAmistoso.jsx';
 
-const mockClubInvitado = { id: 99, nombre: 'Club Rival' };
+const mockClubInvitado = { id: 99, club_id: 99, nombre: 'Club Rival' };
 
 const mockJugadores = [
     { jugador_id: 1, nombre_jugador: 'Juan Pérez', dorsal: 10 },
@@ -190,13 +190,17 @@ describe('ModalInvitarAmistoso', () => {
 
         expect(handleCreate).toHaveBeenCalledTimes(1);
         expect(handleCreate).toHaveBeenCalledWith(
-            mockClubInvitado.id,
+            mockClubInvitado.club_id,
             [
-                { id: 1, comportamiento_id: 101 },
-                { id: 2, comportamiento_id: 102 },
-                { id: 3, comportamiento_id: 101 }
+                { id_jugador: 1, id_comportamiento: 101 },
+                { id_jugador: 2, id_comportamiento: 102 },
+                { id_jugador: 3, id_comportamiento: 101 }
             ],
-            [4, 5, 6]
+            [
+                { id_jugador: 4 },
+                { id_jugador: 5 },
+                { id_jugador: 6 }
+            ]
         );
     });
 

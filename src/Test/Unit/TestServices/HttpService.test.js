@@ -243,7 +243,7 @@ describe('HttpService.crearPartidoAmistoso', () => {
 
     expect(mockPost).toHaveBeenCalledWith(
       '/amistoso/invitar',
-      { id_creador: idCreador, id_invitado: idInvitado, titulares, suplentes },
+      { id_creador: idCreador, id_invitado: idInvitado, seleccion: { titulares, suplentes } },
       { headers: { Authorization: `Bearer ${token}` } }
     );
     expect(result).toEqual(respuestaMock);
