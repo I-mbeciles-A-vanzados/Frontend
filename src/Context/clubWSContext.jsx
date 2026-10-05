@@ -54,7 +54,7 @@ export const ClubWSProv = ({ children }) => {
     clubWSocketService.on('connected', handleConnected);
     clubWSocketService.on('disconnected', handleDisconnected);
     clubWSocketService.on('nuevo_club', handleListaClubes);
-    clubWSocketService.on('rechazado', handleRechazado);
+    clubWSocketService.on('amistoso_rechazado', handleRechazado);
 
     // Conexion al canal
     clubWSocketService.connect(`ws/${clubId}`);
@@ -64,7 +64,7 @@ export const ClubWSProv = ({ children }) => {
       clubWSocketService.off('connected', handleConnected);
       clubWSocketService.off('disconnected', handleDisconnected);
       clubWSocketService.off('nuevo_club', handleListaClubes);
-      clubWSocketService.off('rechazado', handleRechazado);
+      clubWSocketService.off('amistoso_rechazado', handleRechazado);
       clubWSocketService.disconnect();
     };
   }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados]);
