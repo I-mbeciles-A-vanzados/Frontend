@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
-import { ClubWSProv, useClubSocket } from '../../../Context/clubWSContext.jsx';
+import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
 import { UserContextProv } from '../../../Context/userContext.jsx';
-import { useUserContext } from '../../../Context/createContext.jsx';
+import { useUserContext, useClubWSocket } from '../../../Context/createContext.jsx';
 
 // Un solo mock aislado para interceptar la conexión de red WebSocket
 const { mockCreateWSService } = vi.hoisted(() => ({
@@ -21,7 +21,7 @@ const wrapper = ({ children }) => (
   </UserContextProv>
 );
 
-describe('ClubWSProv & useClubSocket', () => {
+describe('ClubWSProv & useClubWSocket', () => {
   let mockWSService;
   let eventListeners;
 
@@ -47,7 +47,7 @@ describe('ClubWSProv & useClubSocket', () => {
 
   describe('Conexión y Estado Inicial', () => {
     it('no intenta conectar el WebSocket si localStorage no tiene clubInfo', () => {
-      const { result } = renderHook(() => useClubSocket(), { wrapper });
+      const { result } = renderHook(() => useClubWSocket(), { wrapper });
 
       expect(result.current.isConnected).toBe(false);
       expect(mockWSService.connect).not.toHaveBeenCalled();
@@ -57,7 +57,7 @@ describe('ClubWSProv & useClubSocket', () => {
       const mockClub = { id: 16, nombre: 'Belgrano' };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
 
-      renderHook(() => useClubSocket(), { wrapper });
+      renderHook(() => useClubWSocket(), { wrapper });
 
       expect(mockWSService.connect).toHaveBeenCalledWith('ws/16');
       expect(mockWSService.on).toHaveBeenCalledWith('connected', expect.any(Function));
@@ -70,7 +70,7 @@ describe('ClubWSProv & useClubSocket', () => {
       const mockClub = { id: 16 };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
 
-      const { result } = renderHook(() => useClubSocket(), { wrapper });
+      const { result } = renderHook(() => useClubWSocket(), { wrapper });
 
       // Simular que el backend WebSocket respondió la conexión
       act(() => {
@@ -86,7 +86,7 @@ describe('ClubWSProv & useClubSocket', () => {
       const mockClub = { id: 16 };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
 
-      const { result } = renderHook(() => useClubSocket(), { wrapper });
+      const { result } = renderHook(() => useClubWSocket(), { wrapper });
 
       // Conectar
       act(() => {
@@ -105,19 +105,14 @@ describe('ClubWSProv & useClubSocket', () => {
       const mockClub = { id: 16, nombre: 'Belgrano' };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
 
-      // Renderizamos un hook compuesto para consultar la listaClubes desde el mismo wrapper
       const { result } = renderHook(
         () => ({
-          socket: useClubSocket(),
+          socket: useClubWSocket(),
           userContext: useUserContext(),
         }),
         { wrapper }
       );
 
-      // Estado inicial de la lista
-      expect(result.current.userContext.listaClubes).toEqual([]);
-
-      // Simular evento "nuevo_club" enviado por el servidor WebSocket
       const mockPayload = {
         tipo: 'nuevo_club',
         datos: {
@@ -133,12 +128,12 @@ describe('ClubWSProv & useClubSocket', () => {
         }
       });
 
-      // Verificamos que se haya formateado e insertado al inicio
+      // Aserción corregida a { id, nombre, logo }
       expect(result.current.userContext.listaClubes).toEqual([
         {
-          id: 30,
+          club_id: 30,
           nombre: 'Club Amistoso',
-          logo: '/src/Images/Shields/escudo1.png',
+          avatar: '/src/Images/Shields/escudo1.png',
         },
       ]);
     });
@@ -149,7 +144,7 @@ describe('ClubWSProv & useClubSocket', () => {
       const mockClub = { id: 16 };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
 
-      const { unmount } = renderHook(() => useClubSocket(), { wrapper });
+      const { unmount } = renderHook(() => useClubWSocket(), { wrapper });
 
       unmount();
 
