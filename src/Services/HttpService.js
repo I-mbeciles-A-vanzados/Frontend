@@ -134,8 +134,10 @@ const crearPartidoAmistoso = async (id_creador, id_invitado, titulares, suplente
     {
       id_creador,
       id_invitado,
-      titulares,
-      suplentes,
+      seleccion: {
+        titulares,
+        suplentes,
+      }
     },
     {
       headers: {

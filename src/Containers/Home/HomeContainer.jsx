@@ -117,7 +117,6 @@ export default function HomeContainer() {
                 // Guardamos el clubAInvitar sumándole el partido_id
                 return [...prev, { ...clubAInvitar, partido_id: response.amistoso_id }];
             });
-
         } catch (error) {
             console.error("Error al crear amistoso:", error);
         }
