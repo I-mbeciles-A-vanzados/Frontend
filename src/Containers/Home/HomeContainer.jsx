@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import HttpService from "../../Services/HttpService";
 import { createWSService } from "../../Services/WSService"
 import { useUserContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
@@ -36,7 +35,8 @@ export default function HomeContainer() {
             players,
             setPlayers,
             listaClubes,
-            setListaClubes } = useUserContext();
+            setListaClubes 
+        } = useUserContext();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -44,15 +44,14 @@ export default function HomeContainer() {
 
     // Pop up
     const [selectedComportamiento, setSelectedComportamiento] = useState(null)
-    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
+    const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
     
     // Invitaciones recibidas
     const [invitaciones, setInvitaciones] = useState([]);
 
     //MOCK 
     // const [invitaciones, setInvitaciones] = useState(MOCK_INVITACIONES);
-    const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
-    const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
 
     const fetchComportamientos = async () => {
         try {
@@ -264,26 +263,28 @@ export default function HomeContainer() {
 
     return (
         <div className="HomeContainer">
-            <InfoClub
-                club={clubInfo}
-                comportamientos={behaviors}
-                jugadores={players}
-                // Dropdowns
-                dropdownComportamientos={dropdownComportamientos}
-                handlerDropdownComportamientos={handlerDropdownComportamientos}
-                dropdownJugadores={dropdownJugadores}
-                handlerDropdownJugadores={handlerDropdownJugadores}
-                // Cuando se clickea un comportamiento => se abre el ModalComportamiento
-                onComportamientoClick={handlerComportamientoClick}
-                // Cuando se clickea "+" => se habre el ModalCrearJugador
-                onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
-            />
+            <div className="columnaIzquierdaHome">
+                <InfoClub
+                    club={clubInfo}
+                    comportamientos={behaviors}
+                    jugadores={players}
+                    // Dropdowns
+                    dropdownComportamientos={dropdownComportamientos}
+                    handlerDropdownComportamientos={handlerDropdownComportamientos}
+                    dropdownJugadores={dropdownJugadores}
+                    handlerDropdownJugadores={handlerDropdownJugadores}
+                    // Cuando se clickea un comportamiento => se abre el ModalComportamiento
+                    onComportamientoClick={handlerComportamientoClick}
+                    // Cuando se clickea "+" => se habre el ModalCrearJugador
+                    onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
+                />
 
-            {/* Interfaz de lista de invitaciones recibidas */}
-            <InvitacionesList
-                invitaciones={invitaciones}
-                onRechazar={handleRechazarInvitacion}
-            />
+                {/* Interfaz de lista de invitaciones recibidas */}
+                <InvitacionesList
+                    invitaciones={invitaciones}
+                    onRechazar={handleRechazarInvitacion}
+                />
+            </div>
 
             <ModalComportamiento
                 isOpen={isModalComportamientoOpen}
@@ -297,7 +298,7 @@ export default function HomeContainer() {
                 onCrearJugador={handlerCrearJugador}
             />
 
-            <div className="home-center-column">
+            <div className="coumnaCentroHome">
                 <ListaClubes 
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id} 

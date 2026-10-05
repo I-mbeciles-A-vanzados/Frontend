@@ -190,11 +190,8 @@ const HttpService = {
   obtenerJugadores,
   crearJugador,
   //crearComportamiento,
-<<<<<<< HEAD
   rechazarInvitacion,
-=======
   obtenerListaClubes
->>>>>>> 2d865b7c1caed316ff3bec1cbc4ec9c3e53abc19
 }
 
 export default HttpService
