@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { ClubSocketContext } from "./createContext";
 import { createWSService } from '../Services/WSService';
 import { useUserContext } from './createContext';
+import { useFutGameWSocket } from './createContext';
 import { useNavigate } from "react-router-dom";
 
 export const ClubWSProv = ({ children }) => {
@@ -13,6 +14,8 @@ export const ClubWSProv = ({ children }) => {
     listaClubes, 
     setListaInvitacionesRecibidas 
   } = useUserContext();
+
+  const { conectarPartido } = useFutGameWSocket();
 
   const clubId = clubInfo?.id;
 
@@ -116,7 +119,7 @@ export const ClubWSProv = ({ children }) => {
     // Escuchar el evento del backend (Suscripción exacta)
     clubWSocketService.on('amistoso.invitacion_creada', handleInvitacionesRecibidas);
 
-    const handleAceptado = (payload) => {
+    const handleAceptado = async (payload) => {
       const payloadId = payload?.amistoso?.amistoso_id || payload?.amistoso_id;
       if (setListaClubesInvitados) {
         setListaClubesInvitados(prev => {
@@ -124,7 +127,14 @@ export const ClubWSProv = ({ children }) => {
           return prev.filter(inv => String(inv.amistoso_id || inv.partido_id || inv.id) !== String(payloadId));
         });
       }
-      navigate("/partido");
+      if (!payloadId) return;
+
+      try {
+        await conectarPartido(payloadId);
+        navigate(`/partido/${payloadId}`);
+      } catch (error) {
+        console.error("Error al conectar con el partido:", error);
+      }
     };
     clubWSocketService.on('amistoso.aceptado', handleAceptado);
 
@@ -143,7 +153,7 @@ export const ClubWSProv = ({ children }) => {
       clubWSocketService.disconnect();
     };
     // 3. Matriz de dependencias fija (evita reconexiones continuas y limpia el error de hooks)
-  }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, navigate]);
+  }, [clubId, clubWSocketService, conectarPartido, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, navigate]);
 
   return (
     <ClubSocketContext.Provider value={{

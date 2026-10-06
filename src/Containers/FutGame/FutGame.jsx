@@ -6,6 +6,7 @@ import FutGameLayout from "./Components/FutGameLayout";
 export default function Partido() {
     const { clubInfo, behaviors } = useUserContext();
     const { clubDer, clubIzq } = useFutGameWSocket();
+
     return (
         <FutGameLayout
             clubDer = {clubDer}

@@ -1,59 +1,23 @@
-import { useEffect, useState, useContext, createContext } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FutGameContext } from "./createContext";
 import { createWSService } from '../Services/WSService';
 
-// Mocks locales con estructura completa de clubs, jugadores y comportamientos
-const mockClubIzquierda = {
-  id: 10,
-  nombre: "Club Atlético Belgrano",
-  escudo: "/src/Images/Shields/escudo1.png",
-  jugadoresTitulares: [
-    { id: 101, nombre: "L. Passet", dorsal: 1, comportamientoId: 1 },
-    { id: 102, nombre: "G. Pereyra", dorsal: 4, comportamientoId: 2 },
-    { id: 103, nombre: "C. Lema", dorsal: 2, comportamientoId: 1 },
-    { id: 104, nombre: "L. Lollo", dorsal: 6, comportamientoId: 1 },
-    { id: 105, nombre: "F. Guiñazú", dorsal: 5, comportamientoId: 3 }
-  ],
-  jugadoresSuplentes: [
-    { id: 106, nombre: "M. Rigamonti", dorsal: 12, comportamientoId: 1 },
-    { id: 107, nombre: "J. Brunetta", dorsal: 10, comportamientoId: 2 }
-  ],
-  comportamientos: [
-    { id: 1, nombre: "Presión Alta" },
-    { id: 2, nombre: "Contraataque Rápido" },
-    { id: 3, nombre: "Posesión Defensiva" }
-  ]
-};
-
-const mockClubDerecha = {
-  id: 20,
-  nombre: "Club Talleres",
-  escudo: "/src/Images/Shields/escudo2.png",
-  jugadoresTitulares: [
-    { id: 201, nombre: "G. Herrera", dorsal: 22, comportamientoId: 1 },
-    { id: 202, nombre: "N. Tenaglia", dorsal: 14, comportamientoId: 2 },
-    { id: 203, nombre: "J. Komar", dorsal: 6, comportamientoId: 1 },
-    { id: 204, nombre: "P. Hincapié", dorsal: 3, comportamientoId: 3 },
-    { id: 205, nombre: "A. Cubas", dorsal: 8, comportamientoId: 2 }
-  ],
-  jugadoresSuplentes: [
-    { id: 206, nombre: "M. Caranta", dorsal: 1, comportamientoId: 1 },
-    { id: 207, nombre: "D. Valoyes", dorsal: 7, comportamientoId: 2 }
-  ],
-  comportamientos: [
-    { id: 1, nombre: "Presión Alta" },
-    { id: 2, nombre: "Transición Ofensiva" },
-    { id: 3, nombre: "Bloque Bajo" }
-  ]
-};
+const normalizarClub = (club) => ({
+  ...club,
+  id: club.id ?? club.club_id,
+  nombre: club.nombre ?? club.nombre_club,
+  jugadoresTitulares: club.jugadoresTitulares ?? club.jugadores_titulares ?? club.titulares ?? [],
+  jugadoresSuplentes: club.jugadoresSuplentes ?? club.jugadores_suplentes ?? club.suplentes ?? [],
+});
 
 export const FutGameProvider = ({ children }) => {
   const [futGameWSocketService] = useState(() => createWSService());
   const [isConnected, setIsConnected] = useState(false);
   const [partidoId, setPartidoId] = useState(null);
-  const [clubDer, setClubDer] = useState(mockClubDerecha);
-  const [clubIzq, setClubIzq] = useState(mockClubIzquierda);
+  const partidoIdRef = useRef(null);
+  const [clubDer, setClubDer] = useState();
+  const [clubIzq, setClubIzq] = useState();
 
   useEffect(() => {
     // Si no hay partidoId activo, no conectamos a nada
@@ -62,14 +26,14 @@ export const FutGameProvider = ({ children }) => {
     const handleConnected = () => setIsConnected(true);
     const handleDisconnected = () => setIsConnected(false);
     const handleInicioPartido = (data) => {
-      const newClubDer = data?.club_derecha;
-      const newClubIzq = data?.club_izquierda;
-      if (newClubDer) {
-        setClubDer(newClubDer);
-      }
-      if (newClubIzq) {
-        setClubIzq(newClubIzq);
-      }
+      const match = data?.datos ?? data?.data ?? data?.partido ?? data;
+      const rightClub = match?.club_derecha ?? match?.clubDerecha ?? match?.clubes?.derecha;
+      const leftClub = match?.club_izquierda ?? match?.clubIzquierda ?? match?.clubes?.izquierda;
+
+      if (!rightClub || !leftClub) return;
+
+      setClubDer(normalizarClub(rightClub));
+      setClubIzq(normalizarClub(leftClub));
     };
 
     futGameWSocketService.on('connected', handleConnected);
@@ -88,13 +52,51 @@ export const FutGameProvider = ({ children }) => {
   }, [partidoId, futGameWSocketService]);
 
   // Función para iniciar la conexión con el nuevo partidoId
-  const conectarPartido = (PartidoId) => {
-    setPartidoId(PartidoId);
-  };
+  const conectarPartido = useCallback((idPartido) => {
+    if (!idPartido) return Promise.reject(new Error('Falta el id del partido'));
+    if (String(partidoIdRef.current) === String(idPartido) && futGameWSocketService.isConnected) {
+      return Promise.resolve();
+    }
 
-  const desconectarPartido = () => {
+    return new Promise((resolve, reject) => {
+      const cleanup = () => {
+        futGameWSocketService.off('connected', handleConnected);
+        futGameWSocketService.off('disconnected', handleDisconnected);
+        futGameWSocketService.off('error', handleError);
+      };
+      const handleConnected = () => {
+        cleanup();
+        resolve();
+      };
+      const handleDisconnected = () => {
+        cleanup();
+        reject(new Error('Se desconectó el WebSocket del partido antes de conectar'));
+      };
+      const handleError = (error) => {
+        cleanup();
+        reject(error instanceof Error ? error : new Error('No se pudo conectar al partido'));
+      };
+
+      futGameWSocketService.on('connected', handleConnected);
+      futGameWSocketService.on('disconnected', handleDisconnected);
+      futGameWSocketService.on('error', handleError);
+      setIsConnected(false);
+
+      if (String(partidoIdRef.current) !== String(idPartido)) {
+        partidoIdRef.current = idPartido;
+        setClubDer(undefined);
+        setClubIzq(undefined);
+        setPartidoId(idPartido);
+      }
+    });
+  }, [futGameWSocketService]);
+
+  const desconectarPartido = useCallback(() => {
+    partidoIdRef.current = null;
     setPartidoId(null);
-  };
+    setClubDer(undefined);
+    setClubIzq(undefined);
+  }, []);
 
   return (
     <FutGameContext.Provider value={{ 

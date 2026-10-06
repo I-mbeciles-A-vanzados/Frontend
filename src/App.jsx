@@ -12,16 +12,16 @@ function App() {
   return (
     <BrowserRouter>
       <UserContextProv>
-        <ClubWSProv>
-          <FutGameProvider>
+        <FutGameProvider>
+          <ClubWSProv>
             <Routes>
               <Route path="/" element={<Navigate to="/authentication" replace />} />
               <Route path="/authentication" element={<Authentication />} />
               <Route path='/home' element={<Home/>}/>
-              <Route path="/futgame" element={<FutGame />}/>
+              <Route path="/partido/:partidoId" element={<FutGame />}/>
             </Routes>
-          </FutGameProvider>
-        </ClubWSProv>
+          </ClubWSProv>
+        </FutGameProvider>
       </UserContextProv>
     </BrowserRouter>
   )

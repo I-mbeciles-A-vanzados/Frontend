@@ -3,6 +3,13 @@ import '../../../Styles/FutGame.css';
 import ClubInfo from "./ClubInfo";
 
 export default function FutGameLayout({clubDer, clubIzq, comportamientos, currentClubId}) {
+  if (!clubDer || !clubIzq) {
+    return (
+      <div className="sett-container body-font" style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
+        <h2>Cargando datos del partido...</h2>
+      </div>
+    );
+  }
   return (
     <div className="sett-container body-font">
       {/* HEADER */}
@@ -17,7 +24,7 @@ export default function FutGameLayout({clubDer, clubIzq, comportamientos, curren
             FutBOT
           </span>
         </a>
-      </header>s
+      </header>
 
       {/* MATCH BANNER */}
       <div className="sett-match">
@@ -36,7 +43,7 @@ export default function FutGameLayout({clubDer, clubIzq, comportamientos, curren
           {/* SCORE */}
           <div className="sett-score-box">
             <span className="anton-font text-xxl txt-white"></span>
-            <span class="anton-font text-md txt-green">VS</span>
+            <span className="anton-font text-md txt-green">VS</span>
             <span className="anton-font text-xxl txt-white"></span>
           </div>
 

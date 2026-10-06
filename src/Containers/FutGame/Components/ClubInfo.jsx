@@ -1,14 +1,7 @@
 {/* CLUB INFO */}
 import '../../../Styles/FutGame.css';
 
-export default function ClubInfo({nombreClub, clubId, currentClubId, jugadoresTitulares, jugadoresSuplentes, comportamientos, isClubDerecha}) {
-const mockComportamientos = [
-  { id: 1, nombre: "Presión Alta y Robe Rápido" },
-  { id: 2, nombre: "Contraataque por Bandas" },
-  { id: 3, nombre: "Posesión Defensiva (Tikitaka)" },
-  { id: 4, nombre: "Bloque Bajo y Salida Larga" },
-  { id: 5, nombre: "Sobrecarga Central" }
-];
+export default function ClubInfo({nombreClub, clubId, currentClubId, jugadoresTitulares = [], jugadoresSuplentes = [], comportamientos = [], isClubDerecha}) {
   return (
     <div className={`sett-club-info ${isClubDerecha ? 'sett-right-club' : 'sett-left-club'}`}>
       <div className="sett-clubinfo-header">
@@ -35,7 +28,7 @@ const mockComportamientos = [
             defaultValue={jugador.comportamientoId || ""}
           >
             <option value="" disabled>Seleccionar comportamiento</option>
-            {mockComportamientos.map((comp) => (
+            {comportamientos.map((comp) => (
               <option key={comp.id} value={comp.id}>
                 {comp.nombre || comp.name}
               </option>

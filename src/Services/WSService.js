@@ -108,11 +108,11 @@ const createWSService = () => {
   // Desconecta del WebSocket de forma intencional (no reconecta).
   // Codigo 1000 = cierre limpio segun el estandar WebSocket.
   const disconnect = () => {
-    ws.onopen = null;
-    ws.onmessage = null;
-    ws.onclose = null;
-    ws.onerror = null;
     if (ws) {
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.onclose = null;
+      ws.onerror = null;
       intentionalClose = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       try {
