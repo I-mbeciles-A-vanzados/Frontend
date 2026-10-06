@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { FutGameContext } from "./createContext";
+import { FutGameContext, useUserContext } from "./createContext";
 import { createWSService } from '../Services/WSService';
 
 const normalizarClub = (club) => ({
   ...club,
   id: club.id ?? club.club_id,
   nombre: club.nombre ?? club.nombre_club,
+  avatar: club.avatar,
   jugadoresTitulares: club.jugadoresTitulares ?? club.jugadores_titulares ?? club.titulares ?? [],
   jugadoresSuplentes: club.jugadoresSuplentes ?? club.jugadores_suplentes ?? club.suplentes ?? [],
 });
 
 export const FutGameProvider = ({ children }) => {
+  const { listaClubes } = useUserContext();
+  const listaClubesRef = useRef(listaClubes);
+  
+  useEffect(() => {
+    listaClubesRef.current = listaClubes;
+  }, [listaClubes]);
   const [futGameWSocketService] = useState(() => createWSService());
   const [isConnected, setIsConnected] = useState(false);
   const [partidoId, setPartidoId] = useState(null);
@@ -32,8 +39,14 @@ export const FutGameProvider = ({ children }) => {
 
       if (!rightClub || !leftClub) return;
 
-      setClubDer(normalizarClub(rightClub));
-      setClubIzq(normalizarClub(leftClub));
+      const rightId = rightClub.club_id || rightClub.id;
+      const leftId = leftClub.club_id || leftClub.id;
+
+      const rightExtra = listaClubesRef.current?.find(c => String(c.club_id || c.id) === String(rightId)) || {};
+      const leftExtra = listaClubesRef.current?.find(c => String(c.club_id || c.id) === String(leftId)) || {};
+
+      setClubDer(normalizarClub({ ...rightClub, nombre: rightExtra.nombre || rightClub.nombre, avatar: rightExtra.avatar || rightClub.avatar }));
+      setClubIzq(normalizarClub({ ...leftClub, nombre: leftExtra.nombre || leftClub.nombre, avatar: leftExtra.avatar || leftClub.avatar }));
     };
 
     futGameWSocketService.on('connected', handleConnected);

@@ -34,9 +34,13 @@ export default function FutGameLayout({clubDer, clubIzq, comportamientos, curren
           <div className="sett-team-box sett-team-left">
             <h1 className="outfit-font txt-red text-lg2">{clubIzq.nombre}</h1>
             <div className="sett-team-logo">
-              <span className="symbols" style={{ fontSize: '42px' }}>
-                shield
-              </span>
+              {clubIzq.avatar ? (
+                <img src={clubIzq.avatar} alt="logo" style={{ width: '100%', height: '100%', borderRadius: '12px', objectFit: 'cover' }} />
+              ) : (
+                <span className="symbols" style={{ fontSize: '42px' }}>
+                  shield
+                </span>
+              )}
             </div>
           </div>
 
@@ -50,9 +54,13 @@ export default function FutGameLayout({clubDer, clubIzq, comportamientos, curren
           {/* LEFT CLUB */}
           <div className="sett-team-box sett-team-right">
             <div className="sett-team-logo">
-              <span className="symbols" style={{ fontSize: '42px' }}>
-                military_tech
-              </span>
+              {clubDer.avatar ? (
+                <img src={clubDer.avatar} alt="logo" style={{ width: '100%', height: '100%', borderRadius: '12px', objectFit: 'cover' }} />
+              ) : (
+                <span className="symbols" style={{ fontSize: '42px' }}>
+                  military_tech
+                </span>
+              )}
             </div>
               <h2 className="outfit-font txt-yellow text-lg2">{clubDer.nombre}</h2>
             </div>
