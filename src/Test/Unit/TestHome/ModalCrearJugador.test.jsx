@@ -64,4 +64,37 @@ describe('ModalCrearJugador', () => {
             strength: 60
         });
     });
+
+    it('actualiza los otros atributos (agility, control, speed, strength) y previene submit si suma != 300', () => {
+        const handleCrearJugador = vi.fn();
+        render(<ModalCrearJugador isOpen={true} onCrearJugador={handleCrearJugador} onClose={() => {}} />);
+
+        const inputsNumero = screen.getAllByRole('spinbutton');
+        // Dorsal es 0, Atributos son 1 a 5
+        fireEvent.change(inputsNumero[2], { target: { value: '50' } }); // Agility
+        fireEvent.change(inputsNumero[3], { target: { value: '70' } }); // Control
+        fireEvent.change(inputsNumero[4], { target: { value: '40' } }); // Speed
+        fireEvent.change(inputsNumero[5], { target: { value: '50' } }); // Strength
+
+        // Suma actual: 60(P) + 50(A) + 70(C) + 40(S) + 50(St) = 270 (Inválido)
+        const btnCrear = screen.getByText('Crear');
+        expect(btnCrear).toBeDisabled();
+
+        // Forzar submit en el form
+        fireEvent.submit(screen.getByRole('button', { name: 'Crear' }).closest('form'));
+        expect(handleCrearJugador).not.toHaveBeenCalled();
+    });
+
+    it('llama a onCrearJugador (fallback) si se pasa evento al submit', () => {
+        // En el componente onCrearJugador tiene uso opcional con onCrearJugador?.(datosJugador)
+        render(<ModalCrearJugador isOpen={true} />);
+        
+        const inputsNumero = screen.getAllByRole('spinbutton');
+        fireEvent.change(screen.getByLabelText(/Nombre del Jugador/i), { target: { value: 'Opcional' } });
+        fireEvent.change(inputsNumero[0], { target: { value: '11' } });
+
+        // Suma es 300
+        const form = screen.getByRole('button', { name: 'Crear' }).closest('form');
+        expect(() => fireEvent.submit(form)).not.toThrow();
+    });
 });

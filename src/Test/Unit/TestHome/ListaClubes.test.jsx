@@ -107,4 +107,46 @@ describe('ListaClubes Component', () => {
         const botonInvitar = screen.getByText('Invitar');
         expect(botonInvitar).not.toBeDisabled();
     });
+
+    it('llama a onInviteClick cuando se hace click en Invitar', () => {
+        const handleInviteClick = vi.fn();
+        render(
+            <ListaClubes
+                clubes={mockClubes}
+                clubSeleccionadoId={1}
+                cantidadJugadores={6}
+                onInviteClick={handleInviteClick}
+            />
+        );
+
+        const botonInvitar = screen.getByText('Invitar');
+        fireEvent.click(botonInvitar);
+
+        expect(handleInviteClick).toHaveBeenCalledTimes(1);
+        expect(handleInviteClick).toHaveBeenCalledWith(mockClubes[1]);
+    });
+
+    it('no rompe si onInviteClick no está definido', () => {
+        render(
+            <ListaClubes
+                clubes={mockClubes}
+                clubSeleccionadoId={1}
+                cantidadJugadores={6}
+            />
+        );
+
+        const botonInvitar = screen.getByText('Invitar');
+        expect(() => fireEvent.click(botonInvitar)).not.toThrow();
+    });
+
+    it('no rompe si onSelectClub no está definido', () => {
+        render(
+            <ListaClubes
+                clubes={mockClubes}
+            />
+        );
+
+        const clubButton = screen.getByText('Club Atlético 1');
+        expect(() => fireEvent.click(clubButton)).not.toThrow();
+    });
 });
