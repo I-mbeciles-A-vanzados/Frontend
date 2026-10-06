@@ -213,4 +213,63 @@ describe('Authconainer', () => {
       });
     });
   });
+
+  describe('Cobertura adicional de errores', () => {
+    it('muestra error en consola si el token no se recibe en registro', async () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      HttpService.registrarUsuario.mockResolvedValue({});
+      HttpService.login.mockResolvedValue({}); // sin token
+      HttpService.registrarClub.mockResolvedValue({});
+      
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+          
+      fireEvent.click(screen.getByText('Simular Registro'));
+      
+      await waitFor(() => {
+        expect(consoleSpy).toHaveBeenCalledWith('Error de autenticación');
+      });
+      consoleSpy.mockRestore();
+    });
+
+    it('arroja error si el token no se recibe en login', async () => {
+      HttpService.login.mockResolvedValue({}); // sin token
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+          
+      fireEvent.click(screen.getByText('Simular Login'));
+      
+      await waitFor(() => {
+        expect(consoleSpy).toHaveBeenCalledWith('Error al login:', expect.any(Error));
+      });
+      consoleSpy.mockRestore();
+    });
+
+    it('muestra error de email registrado cuando status es 400 en registro', async () => {
+      const errorRespuesta = {
+        response: { status: 400, data: { detail: 'Ya existe' } },
+      };
+      HttpService.registrarUsuario.mockRejectedValue(errorRespuesta);
+      
+      render(
+            <UserContextProv>
+              <AuthContainer />
+            </UserContextProv>
+          );
+          
+      fireEvent.click(screen.getByText('Simular Registro'));
+      
+      await waitFor(() => {
+        expect(screen.getByTestId('mensaje-error')).toHaveTextContent('Ya existe');
+      });
+    });
+  });
 });

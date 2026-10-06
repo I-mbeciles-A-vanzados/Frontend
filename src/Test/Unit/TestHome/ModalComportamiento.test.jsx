@@ -44,4 +44,43 @@ describe('ModalComportamiento', () => {
 
         expect(onClose).toHaveBeenCalledTimes(1);
     });
+
+    it('cierra al hacer click en el background overlay', () => {
+        const onClose = vi.fn();
+
+        const { container } = render(
+            <ModalComportamiento
+                isOpen={true}
+                onClose={onClose}
+                comportamiento={{ nombre: 'Test', codigo: 'pass' }}
+            />
+        );
+
+        // La div-modal es el wrapper (primer elemento hijo)
+        fireEvent.click(container.firstChild);
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('no propaga el click si se clickea dentro del div-codigo', () => {
+        const onClose = vi.fn();
+
+        const { container } = render(
+            <ModalComportamiento
+                isOpen={true}
+                onClose={onClose}
+                comportamiento={{ nombre: 'Test', codigo: 'pass' }}
+            />
+        );
+
+        const divCodigo = container.querySelector('.div-codigo');
+        fireEvent.click(divCodigo);
+
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('renderiza null con las props por defecto', () => {
+        const { container } = render(<ModalComportamiento />);
+        expect(container.firstChild).toBeNull();
+    });
 });

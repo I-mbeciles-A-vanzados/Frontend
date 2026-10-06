@@ -86,7 +86,6 @@ export default function HomeContainer() {
             return nuevoJugador
         } catch (e) {
             console.log("Error al intentar crear un nuevo jugador", e)
-            throw e
         }
     }
 

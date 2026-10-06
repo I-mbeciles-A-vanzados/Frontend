@@ -27,7 +27,7 @@ const ClubCard = ({ nombreClub, escudoSeleccionado }) => {
 
           <div className="tarjeta-escuderia-nombre">
             <div className="tarjeta-escuderia-nombre-preview">
-              {nombreClub.trim() !== '' ? nombreClub : 'CLUB'}
+              {nombreClub && nombreClub.trim() !== '' ? nombreClub : 'CLUB'}
             </div>
           </div>
         </div>
