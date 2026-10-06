@@ -2,7 +2,7 @@ import '../../../Styles/FutGame.css';
 
 import ClubInfo from "./ClubInfo";
 
-export default function FutGameLayout({clubDer, clubIzq, comportamientos, currentClubId}) {
+export default function FutGameLayout({clubDer, clubIzq, golesPorClub = {}, comportamientos, currentClubId, canvasRef}) {
   if (!clubDer || !clubIzq) {
     return (
       <div className="sett-container body-font" style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
@@ -46,9 +46,9 @@ export default function FutGameLayout({clubDer, clubIzq, comportamientos, curren
 
           {/* SCORE */}
           <div className="sett-score-box">
-            <span className="anton-font text-xxl txt-white"></span>
+            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
             <span className="anton-font text-md txt-green">VS</span>
-            <span className="anton-font text-xxl txt-white"></span>
+            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
           </div>
 
           {/* LEFT CLUB */}
@@ -94,6 +94,22 @@ export default function FutGameLayout({clubDer, clubIzq, comportamientos, curren
             <rect x="2" y="135" width="130" height="280" stroke="#00ff66" strokeWidth="2" strokeOpacity="0.65" />
             <rect x="668" y="135" width="130" height="280" stroke="#00ff66" strokeWidth="2" strokeOpacity="0.65" />
           </svg>
+
+          <canvas
+            ref={canvasRef}
+            width={800}
+            height={550}
+            aria-label="Animación del partido"
+            style={{
+              position: 'absolute',
+              top: 16,
+              left: 16,
+              width: 'calc(100% - 32px)',
+              height: 'calc(100% - 32px)',
+              zIndex: 2,
+              pointerEvents: 'none',
+            }}
+          />
         </div>
         <ClubInfo
           nombreClub = {clubDer.nombre}

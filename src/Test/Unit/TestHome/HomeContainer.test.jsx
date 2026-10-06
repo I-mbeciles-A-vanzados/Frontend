@@ -24,6 +24,14 @@ vi.mock('react-router-dom', () => ({
     useNavigate: () => vi.fn(),
 }));
 
+const renderHome = () => render(
+    <UserContextProv>
+        <FutGameProvider>
+            <HomeContainer />
+        </FutGameProvider>
+    </UserContextProv>
+);
+
 // Reseteamos el mock para que cada test no afecte al siguiente.
 beforeEach(() => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
@@ -46,13 +54,7 @@ describe('HomeContainer', () => {
     it('muestra "Cargando..." antes de que llegue la respuesta de la API', () => {
         // La promesa nunca resuelve durante este test, simulando la espera
         HttpService.obtenerClub.mockReturnValue(new Promise(() => { }));
-        render(
-            <UserContextProv>
-                <FutGameProvider>
-                    <HomeContainer/>
-                </FutGameProvider>
-            </UserContextProv>
-            );
+        renderHome();
 
         expect(screen.getByText('Cargando...')).toBeInTheDocument();
     });
@@ -64,13 +66,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerComportamientos.mockResolvedValue({ comportamientos: [] });
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [{ club_id: 2, nombre: 'Talleres' }] });
 
-        render(
-            <UserContextProv>
-                <FutGameProvider>
-                    <HomeContainer/>
-                </FutGameProvider>
-            </UserContextProv>
-            );
+        renderHome();
 
         await waitFor(() => {
             expect(screen.getByText('Belgrano')).toBeInTheDocument();
@@ -86,13 +82,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Presión alta', codigo: 'print("Presión alta")' }]);
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
 
-        render(
-            <UserContextProv>
-                <FutGameProvider>
-                    <HomeContainer/>
-                </FutGameProvider>
-            </UserContextProv>
-            );
+        renderHome();
         
         // Esperamos a que la petición fetchClub inicial no interfiera (aunque no haya mock de club en este test, es buena práctica)
         await waitFor(() => {});
@@ -130,13 +120,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerComportamientos.mockResolvedValue(comportamientosResponse);
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
 
-        render(
-            <UserContextProv>
-                <FutGameProvider>
-                    <HomeContainer/>
-                </FutGameProvider>
-            </UserContextProv>
-            );
+        renderHome();
 
         await waitFor(() => {
             expect(screen.getByText('Belgrano')).toBeInTheDocument();
@@ -163,11 +147,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerComportamientos.mockResolvedValue([]);
         HttpService.crearJugador.mockResolvedValue({ id: 10, nombre: 'Nuevo Jugador', velocidad: 80, remate: 75 });
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
 
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
         
@@ -201,11 +181,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'C1' }]);
         HttpService.crearPartidoAmistoso.mockResolvedValue({ amistoso_id: 99 });
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
 
         await waitFor(() => {
             expect(screen.getByText('Talleres')).toBeInTheDocument();
@@ -255,11 +231,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerJugadores.mockRejectedValue(new Error('Fetch error'));
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
         
         await waitFor(() => {});
 
@@ -281,11 +253,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'C1' }]);
         HttpService.crearPartidoAmistoso.mockRejectedValue(new Error('Amistoso error'));
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
 
         await waitFor(() => expect(screen.getByText('Talleres')).toBeInTheDocument());
 
@@ -330,11 +298,7 @@ describe('HomeContainer', () => {
         const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
         HttpService.obtenerClub.mockRejectedValue(new Error('Initial error'));
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
         
         await waitFor(() => {
             expect(consoleSpy).toHaveBeenCalledWith("Error al cargar datos iniciales", expect.any(Error));
@@ -348,11 +312,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
         HttpService.crearJugador.mockRejectedValue(new Error('Crear jugador error'));
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
 
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
         
@@ -376,11 +336,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
         HttpService.obtenerJugadores.mockResolvedValueOnce([]); // Primero vacío en mount
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
         
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
         
@@ -399,11 +355,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerJugadores.mockResolvedValue([]);
         HttpService.obtenerComportamientos.mockResolvedValueOnce([]); // Vacío en mount
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
         
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
         
@@ -421,11 +373,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
         HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Comp', codigo: 'y' }]);
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
         
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
         
@@ -449,11 +397,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [{ club_id: 2, nombre: 'River' }] });
         
-        render(
-            <UserContextProv>
-                <HomeContainer/>
-            </UserContextProv>
-        );
+        renderHome();
         
         await waitFor(() => expect(screen.getByText('River')).toBeInTheDocument());
         
