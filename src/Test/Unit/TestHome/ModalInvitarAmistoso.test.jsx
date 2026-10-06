@@ -141,4 +141,37 @@ describe('ModalInvitarAmistoso', () => {
         fireEvent.click(screen.getByText('Cancelar'));
         expect(handleClose).toHaveBeenCalledTimes(1);
     });
+
+    it('no renderiza nada si clubInvitado o jugadores no están presentes', () => {
+        const { container } = render(
+            <ModalInvitarAmistoso
+                isOpen={true}
+                clubInvitado={null}
+                jugadores={mockJugadores}
+                onClose={vi.fn()}
+                onCreateAmistoso={vi.fn()}
+            />
+        );
+        expect(container.firstChild).toBeNull();
+    });
+
+    it('no llama a onCreateAmistoso si se simula submit con formulario inválido', () => {
+        const handleCreate = vi.fn();
+        render(
+            <ModalInvitarAmistoso
+                isOpen={true}
+                clubInvitado={mockClubInvitado}
+                jugadores={mockJugadores}
+                comportamientos={mockComportamientos}
+                onClose={vi.fn()}
+                onCreateAmistoso={handleCreate}
+            />
+        );
+
+        // Simulamos submit en el formulario (bypass al botón disabled)
+        const form = screen.getByRole('button', { name: 'Crear' }).closest('form');
+        fireEvent.submit(form);
+
+        expect(handleCreate).not.toHaveBeenCalled();
+    });
 });

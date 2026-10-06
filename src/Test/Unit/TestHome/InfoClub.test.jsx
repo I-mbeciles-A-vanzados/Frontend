@@ -34,4 +34,23 @@ describe('InfoClub Component', () => {
         expect(screen.getByText('Comportamientos')).toBeInTheDocument();
     });
 
+    it('llama a los handlers de los dropdowns cuando se clickean los botones', () => {
+        const handlerJugadores = vi.fn();
+        const handlerComportamientos = vi.fn();
+
+        render(
+            <InfoClub 
+                club={mockClub}
+                handlerDropdownJugadores={handlerJugadores}
+                handlerDropdownComportamientos={handlerComportamientos}
+            />
+        );
+
+        fireEvent.click(screen.getByText('Jugadores'));
+        expect(handlerJugadores).toHaveBeenCalledTimes(1);
+
+        fireEvent.click(screen.getByText('Comportamientos'));
+        expect(handlerComportamientos).toHaveBeenCalledTimes(1);
+    });
+
 });

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import RegisterForm from '../../../Containers/Auth/Components/RegisterForm.jsx';
+import escudo1 from '../../../Images/Shields/escudo1.png';
 
 describe('RegisterForm', () => {
   const mockFormInfoValido = {
@@ -8,7 +9,7 @@ describe('RegisterForm', () => {
     email: 'carlos@test.com',
     contrasena: '123456',
     nombreClub: 'Mi Club',
-    escudoClub: 'escudo1.png'
+    escudoClub: escudo1
   };
 
   const mockFormInfoInvalido = {
@@ -16,7 +17,7 @@ describe('RegisterForm', () => {
     email: 'email-invalido',
     contrasena: '123', // Menos de 6 caracteres
     nombreClub: '',
-    escudoClub: 'escudo1.png',
+    escudoClub: escudo1,
   };
 
   const setFormInfoMock = vi.fn();
@@ -55,6 +56,20 @@ describe('RegisterForm', () => {
     render(
       <RegisterForm
         formInfo={mockFormInfoInvalido}
+        setFormInfo={setFormInfoMock}
+        manejarEnviarForm={manejarEnviarFormMock}
+        enviando={false}
+      />
+    );
+
+    const botonSubmit = screen.getByRole('button', { name: 'Crear cuenta' });
+    expect(botonSubmit).toBeDisabled();
+  });
+
+  it('deshabilita el botón si la información del formulario no tiene propiedades definidas', () => {
+    render(
+      <RegisterForm
+        formInfo={{}}
         setFormInfo={setFormInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={false}
