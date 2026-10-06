@@ -1,0 +1,45 @@
+/* =============================================
+   HOME — Fondo y layout general de la pantalla
+   ============================================= */
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.HomeContainer {
+    min-height: 100vh;
+    box-sizing: border-box;
+    background-color: #052310;
+    padding: 32px;
+
+    /* Layout Flex / Grid para centrado exacto */
+    display: grid;
+    grid-template-columns: 320px 1fr 320px; /* Izquierda | Centro | Derecha */
+    gap: 24px;
+    align-items: start;       /* Alinea la parte superior de las columnas */
+    justify-items: center;    /* Centra los elementos dentro de cada columna */
+}
+
+.home-left-column {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch; /* Estira la columna a todo el alto del grid */
+}
+
+/* Fuerza al contenedor del medio a ocupar el centro total */
+.HomeContainer > :nth-child(2) {
+    justify-self: center;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+/* En pantallas medianas o chicas, pasa a una sola columna centrada */
+@media (max-width: 1024px) {
+    .HomeContainer {
+        grid-template-columns: 1fr;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+}
