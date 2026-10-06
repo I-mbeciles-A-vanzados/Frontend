@@ -35,13 +35,14 @@ describe('ListaClubes Component', () => {
     it('aplica la clase "selected" al club seleccionado según clubSeleccionadoId', () => {
         render(<ListaClubes clubes={mockClubes} clubSeleccionadoId={2} />);
 
-        const botones = screen.getAllByRole('button', { name: /Club Atlético/i });
+        const card1 = screen.getByText('Club Atlético 1').closest('.sett-club-card');
+        const card2 = screen.getByText('Club Atlético 2').closest('.sett-club-card');
 
         // El primer club no debe estar seleccionado
-        expect(botones[0]).not.toHaveClass('selected');
+        expect(card1).not.toHaveClass('selected');
 
         // El segundo club (id: 2) debe tener la clase "selected"
-        expect(botones[1]).toHaveClass('selected');
+        expect(card2).toHaveClass('selected');
     });
 
     it('llama a la función onSelectClub con el objeto del club cuando se hace click', () => {
@@ -49,7 +50,7 @@ describe('ListaClubes Component', () => {
 
         render(<ListaClubes clubes={mockClubes} onSelectClub={handleSelectClub} />);
 
-        const botonPrimerClub = screen.getByText('Club Atlético 1').closest('button');
+        const botonPrimerClub = screen.getByText('Club Atlético 1').closest('.sett-club-card');
         fireEvent.click(botonPrimerClub);
 
         expect(handleSelectClub).toHaveBeenCalledTimes(1);
@@ -59,7 +60,7 @@ describe('ListaClubes Component', () => {
     it('no lanza un error si se hace click y no se pasa la prop onSelectClub', () => {
         render(<ListaClubes clubes={mockClubes} />);
 
-        const botonPrimerClub = screen.getByText('Club Atlético 1').closest('button');
+        const botonPrimerClub = screen.getByText('Club Atlético 1').closest('.sett-club-card');
 
         // Verificar que al hacer click no rompa la ejecución
         expect(() => fireEvent.click(botonPrimerClub)).not.toThrow();

@@ -27,7 +27,7 @@ export default function ListaClubes({
           const isSelected = clubSeleccionadoId === club.club_id;
 
           return (
-            <button
+            <div
               key={club.club_id}
               type="button"
               className={`sett-club-card ${isSelected ? "selected" : ""}`}
@@ -48,6 +48,7 @@ export default function ListaClubes({
               {!isSelected && (
                 <div className="sett-club-invite">
                   <button
+                    type="button"
                     className="btn-invite"
                     disabled={cantidadJugadores < 6}
                     onClick={(e) => {
@@ -59,7 +60,7 @@ export default function ListaClubes({
                   </button>
                 </div>
               )}
-            </button>
+            </div>
           );
         })}
       </div>

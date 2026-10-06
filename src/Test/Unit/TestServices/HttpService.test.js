@@ -2,9 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HttpService from '../../../Services/HttpService.js';
 
 // Se hizo este bloque para resolver el problema de que se ejecuta primero el vi.mock
-const { mockPost, mockGet } = vi.hoisted(() => ({
+const { mockPost, mockGet, mockDelete } = vi.hoisted(() => ({
   mockPost: vi.fn(),
   mockGet: vi.fn(),
+  mockDelete: vi.fn(),
 }));
 
 /* 
@@ -16,7 +17,7 @@ const { mockPost, mockGet } = vi.hoisted(() => ({
 
 vi.mock('axios', () => ({
   default: {
-    create: vi.fn(() => ({ post: mockPost, get: mockGet })),
+    create: vi.fn(() => ({ post: mockPost, get: mockGet, delete: mockDelete })),
   },
 }));
 
@@ -24,6 +25,7 @@ vi.mock('axios', () => ({
 beforeEach(() => {
   mockPost.mockReset();
   mockGet.mockReset();
+  mockDelete.mockReset();
   localStorage.clear();
 });
 
@@ -256,5 +258,44 @@ describe('HttpService.crearPartidoAmistoso', () => {
     await expect(
       HttpService.crearPartidoAmistoso(99, [1, 2, 3], [4, 5, 6], token)
     ).rejects.toThrow('Error al crear amistoso');
+  });
+});
+
+describe('HttpService.rechazarInvitacion', () => {
+  it('llama a DELETE /amistoso/:partidoId/rechazar y retorna los datos enviando el token', async () => {
+    const token = 'fake-token-rechazar';
+    const partidoId = 15;
+    const respuestaMock = { mensaje: 'Invitación rechazada' };
+
+    mockDelete.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.rechazarInvitacion(partidoId, token);
+
+    expect(mockDelete).toHaveBeenCalledWith(
+      `/amistoso/${partidoId}/rechazar`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+});
+
+describe('HttpService.aceptarInvitacion', () => {
+  it('llama a POST /amistoso/:partidoId/unirse y retorna los datos enviando el token', async () => {
+    const token = 'fake-token-aceptar';
+    const partidoId = 42;
+    const titulares = [1, 2, 3];
+    const suplentes = [4, 5, 6];
+    const respuestaMock = { mensaje: 'Invitación aceptada' };
+
+    mockPost.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
+
+    expect(mockPost).toHaveBeenCalledWith(
+      `/amistoso/${partidoId}/unirse`,
+      { titulares, suplentes },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
   });
 });

@@ -6,12 +6,17 @@ import { UserContextProv } from '../../../Context/userContext.jsx';
 import { useUserContext, useClubWSocket, UserContext } from '../../../Context/createContext.jsx';
 
 // Un solo mock aislado para interceptar la conexión de red WebSocket
-const { mockCreateWSService } = vi.hoisted(() => ({
+const { mockCreateWSService, mockNavigate } = vi.hoisted(() => ({
   mockCreateWSService: vi.fn(),
+  mockNavigate: vi.fn(),
 }));
 
 vi.mock('../../../Services/WSService', () => ({
   createWSService: mockCreateWSService,
+}));
+
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => mockNavigate,
 }));
 
 // Wrapper anidado real: UserContextProv provee el usuario, ClubWSProv provee el socket
@@ -29,6 +34,7 @@ describe('ClubWSProv & useClubWSocket', () => {
     localStorage.clear();
     sessionStorage.clear();
     vi.restoreAllMocks();
+    mockNavigate.mockClear();
     eventListeners = {};
 
     // Mock funcional limpio del servicio WS
@@ -139,9 +145,11 @@ describe('ClubWSProv & useClubWSocket', () => {
       ]);
     });
 
-    it('elimina el amistoso de listaClubesInvitados al recibir evento "amistoso_rechazado"', () => {
-      const mockClub = { id: 16, nombre: 'Belgrano' };
+    it('elimina la invitación de listaClubesInvitados al recibir evento amistoso_rechazado', () => {
+      const mockClub = { id: 16 };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+      const mockInvitaciones = [{ amistoso_id: 100 }, { amistoso_id: 200 }];
+      sessionStorage.setItem('listaClubesInvitados', JSON.stringify(mockInvitaciones));
 
       const { result } = renderHook(
         () => ({
@@ -151,33 +159,71 @@ describe('ClubWSProv & useClubWSocket', () => {
         { wrapper }
       );
 
-      // Seteamos una lista inicial
-      act(() => {
-        result.current.userContext.setListaClubesInvitados([
-            { amistoso_id: 100, nombre: 'C1' },
-            { amistoso_id: 200, nombre: 'C2' }
-        ]);
-      });
+      const mockPayload = { amistoso: { amistoso_id: 100 } };
 
       act(() => {
         if (eventListeners['amistoso_rechazado']) {
-          eventListeners['amistoso_rechazado']({ amistoso_id: 100 });
+          eventListeners['amistoso_rechazado'](mockPayload);
         }
       });
 
-      expect(result.current.userContext.listaClubesInvitados).toEqual([
-        { amistoso_id: 200, nombre: 'C2' }
-      ]);
-      
-      // Test payload id nulo
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      expect(result.current.userContext.listaClubesInvitados).toEqual([{ amistoso_id: 200 }]);
+    });
+
+    it('añade una invitación a listaInvitacionesRecibidas al recibir evento amistoso.invitacion_creada', () => {
+      const mockClub = { id: 16 };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+      sessionStorage.setItem('listaClubes', JSON.stringify([{ club_id: 5, nombre: 'Rival FC', avatar: 'avatar.png' }]));
+
+      const { result } = renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      const mockPayload = { amistoso: { amistoso_id: 300, club_creador_id: 5, estado: 'pendiente' } };
+
       act(() => {
-        if (eventListeners['amistoso_rechazado']) {
-          eventListeners['amistoso_rechazado']({ amistoso_id: null });
+        if (eventListeners['amistoso.invitacion_creada']) {
+          eventListeners['amistoso.invitacion_creada'](mockPayload);
         }
       });
-      expect(consoleWarnSpy).toHaveBeenCalledWith("Evento 'rechazado' recibido pero no se pudo determinar el amistoso_id", { amistoso_id: null });
-      consoleWarnSpy.mockRestore();
+
+      expect(result.current.userContext.listaInvitacionesRecibidas).toEqual([{
+        partido_id: 300,
+        club_creador_id: 5,
+        club_creador_nombre: 'Rival FC',
+        club_creador_avatar: 'avatar.png',
+        estado: 'pendiente'
+      }]);
+    });
+
+    it('elimina la invitación y redirige a /partido al recibir evento amistoso.aceptado', () => {
+      const mockClub = { id: 16 };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+      const mockInvitaciones = [{ amistoso_id: 100 }, { amistoso_id: 200 }];
+      sessionStorage.setItem('listaClubesInvitados', JSON.stringify(mockInvitaciones));
+
+      const { result } = renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      const mockPayload = { amistoso: { amistoso_id: 200 } };
+
+      act(() => {
+        if (eventListeners['amistoso.aceptado']) {
+          eventListeners['amistoso.aceptado'](mockPayload);
+        }
+      });
+
+      expect(result.current.userContext.listaClubesInvitados).toEqual([{ amistoso_id: 100 }]);
+      expect(mockNavigate).toHaveBeenCalledWith('/partido');
     });
   });
 
@@ -206,10 +252,10 @@ describe('ClubWSProv & useClubWSocket', () => {
 
       const WrapperCustom = ({ children }) => {
         const mockContextValue = {
-           listaClubesInvitados: [],
-           setListaClubesInvitados: undefined,
-           listaClubes: [],
-           setListaClubes: vi.fn(),
+          listaClubesInvitados: [],
+          setListaClubesInvitados: undefined,
+          listaClubes: [],
+          setListaClubes: vi.fn(),
         };
         return <UserContext.Provider value={mockContextValue}>{children}</UserContext.Provider>
       };

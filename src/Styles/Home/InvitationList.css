@@ -1,5 +1,27 @@
+.boton-rechazar {
+    background-color: #ac0617;
+    color: rgb(241, 221, 221);
+    border: none;
+    border-radius: 4px;
+    width: 80px;
+    height: 35px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.boton-aceptar {
+    background-color: #048822;
+    color: rgb(242, 252, 236);
+    border: none;
+    border-radius: 4px;
+    width: 80px;
+    height: 35px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
 .contenedor-invitaciones {
-    margin-top: auto;
+    margin-top: 30px;
     text-align: center;
     background: #10321b99;
     border: 1px solid #ffffff1a;
@@ -10,53 +32,51 @@
     border-radius: 8px;
 }
 
-.lista-invitaciones-scroll {
-    max-height: 250px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 10px;
-    scrollbar-color: #042500 #578054;
+.logo-invitacion {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
 }
 
 .tarjeta-invitacion {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #013b09;
-    border: 1px solid #ffffff1a;
-    color: #a2ffaa;
-    padding: 10px 14px;
+    background-color: #1a4d2e;
+    padding: 10px;
     border-radius: 6px;
+    margin-bottom: 10px;
 }
 
 .info-invitacion {
     display: flex;
-    flex-direction: row;
     align-items: center;
     gap: 10px;
 }
 
-.logo-invitacion {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: contain;
-}
-
 .nombre-rival {
+    color: white;
+    font-size: 14px;
     font-weight: bold;
 }
 
-.sin-invitaciones {
-    text-align: center;
-    color: #888;
-    font-size: 0.9rem;
+.acciones-invitacion {
+    display: flex;
+    gap: 8px;
 }
 
 .estado-invitacion {
-    font-size: 0.85em;
-    color: #ffd700;
-    margin-left: 10px;
+    color: #a0a0a0;
+    font-size: 12px;
+}
+
+.sin-invitaciones {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.lista-invitaciones-scroll {
+    max-height: 250px;
+    overflow-y: auto;
+    margin-top: 15px;
 }
