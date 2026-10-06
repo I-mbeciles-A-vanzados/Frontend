@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 
 import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
 import { UserContextProv } from '../../../Context/userContext.jsx';
-import { useUserContext, useClubWSocket } from '../../../Context/createContext.jsx';
+import { useUserContext, useClubWSocket, UserContext } from '../../../Context/createContext.jsx';
 
 // Un solo mock aislado para interceptar la conexión de red WebSocket
 const { mockCreateWSService } = vi.hoisted(() => ({
@@ -27,6 +27,7 @@ describe('ClubWSProv & useClubWSocket', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
     eventListeners = {};
 
@@ -137,6 +138,47 @@ describe('ClubWSProv & useClubWSocket', () => {
         },
       ]);
     });
+
+    it('elimina el amistoso de listaClubesInvitados al recibir evento "amistoso_rechazado"', () => {
+      const mockClub = { id: 16, nombre: 'Belgrano' };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+
+      const { result } = renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      // Seteamos una lista inicial
+      act(() => {
+        result.current.userContext.setListaClubesInvitados([
+            { amistoso_id: 100, nombre: 'C1' },
+            { amistoso_id: 200, nombre: 'C2' }
+        ]);
+      });
+
+      act(() => {
+        if (eventListeners['amistoso_rechazado']) {
+          eventListeners['amistoso_rechazado']({ amistoso_id: 100 });
+        }
+      });
+
+      expect(result.current.userContext.listaClubesInvitados).toEqual([
+        { amistoso_id: 200, nombre: 'C2' }
+      ]);
+      
+      // Test payload id nulo
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      act(() => {
+        if (eventListeners['amistoso_rechazado']) {
+          eventListeners['amistoso_rechazado']({ amistoso_id: null });
+        }
+      });
+      expect(consoleWarnSpy).toHaveBeenCalledWith("Evento 'rechazado' recibido pero no se pudo determinar el amistoso_id", { amistoso_id: null });
+      consoleWarnSpy.mockRestore();
+    });
   });
 
   describe('Ciclo de vida y Desmontaje', () => {
@@ -151,6 +193,82 @@ describe('ClubWSProv & useClubWSocket', () => {
       expect(mockWSService.off).toHaveBeenCalledWith('connected', expect.any(Function));
       expect(mockWSService.off).toHaveBeenCalledWith('disconnected', expect.any(Function));
       expect(mockWSService.disconnect).toHaveBeenCalled();
+    });
+    it('no rompe si setListaClubesInvitados no está definido al recibir "amistoso_rechazado"', () => {
+      const mockClub = { id: 16 };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+
+      const WrapperSinSet = ({ children }) => (
+        <UserContextProv>
+          {children}
+        </UserContextProv>
+      );
+
+      const WrapperCustom = ({ children }) => {
+        const mockContextValue = {
+           listaClubesInvitados: [],
+           setListaClubesInvitados: undefined,
+           listaClubes: [],
+           setListaClubes: vi.fn(),
+        };
+        return <UserContext.Provider value={mockContextValue}>{children}</UserContext.Provider>
+      };
+
+      renderHook(() => useClubWSocket(), { wrapper: WrapperCustom });
+
+      act(() => {
+        if (eventListeners['amistoso_rechazado']) {
+          eventListeners['amistoso_rechazado']({ amistoso_id: 100 });
+        }
+      });
+      // No debe tirar error
+    });
+
+    it('ignora el evento "nuevo_club" si no trae datos', () => {
+      const mockClub = { id: 16, nombre: 'Belgrano' };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+
+      const { result } = renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      act(() => {
+        if (eventListeners['nuevo_club']) {
+          eventListeners['nuevo_club']({}); // datos es undefined
+        }
+      });
+
+      expect(result.current.userContext.listaClubes).toEqual([]);
+    });
+
+    it('maneja el caso de prev falsy al recibir "nuevo_club"', () => {
+      const mockClub = { id: 16, nombre: 'Belgrano' };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+
+      const { result } = renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      // forzamos lista a null
+      act(() => {
+        result.current.userContext.setListaClubes(null);
+      });
+
+      act(() => {
+        if (eventListeners['nuevo_club']) {
+          eventListeners['nuevo_club']({ datos: { id: 99, nombre_club: 'X', avatar: 'Y' } });
+        }
+      });
+
+      expect(result.current.userContext.listaClubes).toEqual([{ club_id: 99, nombre: 'X', avatar: 'Y' }]);
     });
   });
 });

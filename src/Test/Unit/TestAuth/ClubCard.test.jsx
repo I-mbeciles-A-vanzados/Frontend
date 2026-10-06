@@ -17,4 +17,16 @@ describe('ClubCard', () => {
     expect(screen.getByText('Belgrano')).toBeInTheDocument();
     expect(screen.getByAltText('Escudo del club')).toHaveAttribute('src', 'belgrano.png');
   });
+
+  it('muestra el nombre por defecto "CLUB" si nombreClub tiene espacios', () => {
+    render(<ClubCard nombreClub="   " escudoSeleccionado="escudo.png" />);
+    const elementosClub = screen.getAllByText("CLUB");
+    expect(elementosClub.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('muestra el nombre por defecto "CLUB" si nombreClub es undefined', () => {
+    render(<ClubCard escudoSeleccionado="escudo.png" />);
+    const elementosClub = screen.getAllByText("CLUB");
+    expect(elementosClub.length).toBeGreaterThanOrEqual(1);
+  });
 });

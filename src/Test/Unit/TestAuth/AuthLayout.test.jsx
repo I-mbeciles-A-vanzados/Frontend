@@ -131,4 +131,42 @@ describe('AuthLayout', () => {
       'login'
     );
   });
+
+  it('no rompe si setMensajeError no está definido al cambiar de modo', () => {
+    render(
+      <AuthLayout
+        manejarEnviarForm={mockManejarEnviarForm}
+        enviando={false}
+        // sin setMensajeError
+      />
+    );
+
+    // Cambiar a vista login
+    expect(() => {
+      fireEvent.click(screen.getByText('Ir a Login'));
+    }).not.toThrow();
+  });
+
+  it('no hace nada si el modoAuth es igual al actual', () => {
+    const mockSetMensajeError = vi.fn();
+    render(
+      <AuthLayout
+        manejarEnviarForm={mockManejarEnviarForm}
+        enviando={false}
+        setMensajeError={mockSetMensajeError}
+      />
+    );
+
+    // Header recibe setModoAuth. Llamamos a setModoAuth('registro') que ya es el actual
+    // Como el Header del mock usa un botón "Ir a Registro" si recibe ese text...
+    // Pero espera, el mock de Header dice "Ir a Login".
+    // Vamos a forzarlo clickeando en "Ir a Registro" (si es que existe en el mock) o llamándolo directamente?
+    // En el mock de Header hay un boton:
+    // <button onClick={() => setModoAuth('login')}>Ir a Login</button>
+    // y <button onClick={() => setModoAuth('registro')}>Ir a Registro</button>
+    // Si hago clic en 'Ir a Registro', no debería llamar a setMensajeError.
+    fireEvent.click(screen.getByText('Ir a Registro'));
+
+    expect(mockSetMensajeError).not.toHaveBeenCalled();
+  });
 });
