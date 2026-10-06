@@ -27,8 +27,13 @@ npm run dev
 Frontend/
 ├── public/
 ├── src/
-│   ├── Components/
 │   ├── Containers/
+│   │   ├── Login/
+│   │   │   └── Components/
+│   │   ├── Home/
+│   │   │   └── Components/
+│   │   └── FutGame/
+│   │       └── Components/
 │   ├── Pages/
 │   ├── Services/
 │   ├── Styles/

@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
 import HttpService from '../../../Services/HttpService.js';
 import { UserContextProv } from '../../../Context/userContext.jsx';
+import { FutGameProvider } from '../../../Context/futGameContext.jsx';
 
 /*
   * Se mockea HttpService para que los tests no hagan llamados HTTP reales.
@@ -47,7 +48,9 @@ describe('HomeContainer', () => {
         HttpService.obtenerClub.mockReturnValue(new Promise(() => { }));
         render(
             <UserContextProv>
-                <HomeContainer/>
+                <FutGameProvider>
+                    <HomeContainer/>
+                </FutGameProvider>
             </UserContextProv>
             );
 
@@ -63,7 +66,9 @@ describe('HomeContainer', () => {
 
         render(
             <UserContextProv>
-                <HomeContainer/>
+                <FutGameProvider>
+                    <HomeContainer/>
+                </FutGameProvider>
             </UserContextProv>
             );
 
@@ -83,7 +88,9 @@ describe('HomeContainer', () => {
 
         render(
             <UserContextProv>
-                <HomeContainer/>
+                <FutGameProvider>
+                    <HomeContainer/>
+                </FutGameProvider>
             </UserContextProv>
             );
         
@@ -125,7 +132,9 @@ describe('HomeContainer', () => {
 
         render(
             <UserContextProv>
-                <HomeContainer/>
+                <FutGameProvider>
+                    <HomeContainer/>
+                </FutGameProvider>
             </UserContextProv>
             );
 

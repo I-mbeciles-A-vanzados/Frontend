@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, waitFor } from '@testing-library/react';
 
 import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
 import { UserContextProv } from '../../../Context/userContext.jsx';
@@ -19,10 +19,24 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
 }));
 
+vi.mock('../../../Context/createContext.jsx', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useFutGameWSocket: () => ({
+      conectarPartido: vi.fn().mockResolvedValue(true)
+    })
+  };
+});
+
+import { FutGameProvider } from '../../../Context/futGameContext.jsx';
+
 // Wrapper anidado real: UserContextProv provee el usuario, ClubWSProv provee el socket
 const wrapper = ({ children }) => (
   <UserContextProv>
-    <ClubWSProv>{children}</ClubWSProv>
+    <FutGameProvider>
+      <ClubWSProv>{children}</ClubWSProv>
+    </FutGameProvider>
   </UserContextProv>
 );
 
@@ -200,7 +214,7 @@ describe('ClubWSProv & useClubWSocket', () => {
       }]);
     });
 
-    it('elimina la invitación y redirige a /partido al recibir evento amistoso.aceptado', () => {
+    it('elimina la invitación y redirige a /partido al recibir evento amistoso.aceptado', async () => {
       const mockClub = { id: 16 };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
       const mockInvitaciones = [{ amistoso_id: 100 }, { amistoso_id: 200 }];
@@ -222,8 +236,10 @@ describe('ClubWSProv & useClubWSocket', () => {
         }
       });
 
-      expect(result.current.userContext.listaClubesInvitados).toEqual([{ amistoso_id: 100 }]);
-      expect(mockNavigate).toHaveBeenCalledWith('/partido');
+      await waitFor(() => {
+        expect(result.current.userContext.listaClubesInvitados).toEqual([{ amistoso_id: 100 }]);
+        expect(mockNavigate).toHaveBeenCalledWith('/partido/200');
+      });
     });
   });
 

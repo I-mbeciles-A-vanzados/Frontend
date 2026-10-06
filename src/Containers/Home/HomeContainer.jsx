@@ -10,6 +10,7 @@ import ModalAceptarAmistoso from "./Components/ModalAceptarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
 import InvitacionesList from "./Components/InvitationList";
 import { useNavigate } from "react-router-dom";
+import { useFutGameWSocket } from '../../Context/createContext';
 
 import "../../Styles/Home/Home.css";
 
@@ -29,6 +30,8 @@ export default function HomeContainer() {
             listaInvitacionesRecibidas,
             setListaInvitacionesRecibidas
         } = useUserContext();
+
+    const { conectarPartido, desconectarPartido } = useFutGameWSocket();
 
     // DropDown
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
@@ -145,6 +148,7 @@ export default function HomeContainer() {
     const handleAceptarInvitacionSubmit = async (partidoId, titulares, suplentes) => {
         try {
             const token = localStorage.getItem("token");
+            await conectarPartido(partidoId);
             await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
             
             setListaInvitacionesRecibidas((lista) =>
@@ -153,6 +157,7 @@ export default function HomeContainer() {
             
             navigate(`/partido/${partidoId}`);
         } catch (error) {
+            desconectarPartido();
             console.error("Error al aceptar la invitación:", error);
         }
     };

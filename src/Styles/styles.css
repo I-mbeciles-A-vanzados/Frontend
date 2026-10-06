@@ -1,0 +1,83 @@
+/* ==========================================================================
+   IMPORTACIÓN DE FUENTES E ICONOS
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+
+/* ==========================================================================
+   PALETA DE COLORES
+   ========================================================================== */
+:root {
+  /* Colores */
+  --bg-color: #052310;
+  --green: #066d2f;
+  --pant-green: #7ab584;
+  --fluor-green: #00FF66;
+  --dark-green: #004921;
+  --red: #ad1f2b;
+  --red2: #771920;
+  --yellow: #afd41c;
+  --yellow2: #788f20;
+  --white: #ecf7eb;
+}
+/* ==========================================================================
+  TEXTOS
+  ========================================================================== */
+.body-font { font-family: 'Space Grotesk', sans-serif; }
+
+.anton-font {
+  font-family: 'Anton', sans-serif;
+}
+.grotesk-font {
+  letter-spacing: 0.1em;
+  font-weight: bold;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.outfit-font {
+  font-weight: bold;
+  font-family: 'Outfit', sans-serif;
+}
+
+.text-sm { font-size: 0.875rem; }
+.text-md { font-size: 1.50rem; }
+.text-lg { font-size: 2rem; }
+.text-lg2 { font-size: 2.5rem; }
+.text-xl { font-size: 3rem; }
+.text-xxl { font-size: 3.4rem; }
+
+.txt-green { color: var(--green); }
+.txt-red { color: var(--red); }
+.txt-yellow { color: var(--yellow); }
+.txt-white { color: var(--white); }
+.txt-pgreen { color: var(--pant-green); }
+
+/* ==========================================================================
+   ESTILOS BASE Y RESET
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-color);
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Selección de texto */
+::selection {
+  background-color: var(--color-primary);
+  color: var(--fluor-green);
+}
+
+main > :first-child {
+  margin-top: 0 !important;
+}
+
+main > :last-child {
+  margin-bottom: 0 !important;
+}

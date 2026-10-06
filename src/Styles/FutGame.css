@@ -1,0 +1,278 @@
+/* ==========================================================================
+   1. FUENTES DE GOOGLE FONTS Y MATERIAL SYMBOLS
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+@import url('./styles.css');
+
+/*-----------
+   SIMBOLOS
+  -----------*/
+
+.symbols {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+/*---------------------
+  STRUCTURES SETTINGS
+  ---------------------*/
+  
+  /* Principal conteiner */
+ .sett-container {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  overflow: hidden;
+  background-color: var(--bg-color);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.sett-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  z-index: 50;
+  background-color: var(--bg-color);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--dark-green);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+}
+
+/* Logo Header*/
+.sett-logo-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(-6deg);
+  color: #000;
+}
+
+.sett-logo-text {
+  color: var(--white);
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-style: italic;
+  font-family: 'Anton', sans-serif;
+  margin-left: 10px;
+}
+
+/* Match Banner */
+.sett-match {
+  width: 100%;
+  flex-shrink: 0;
+  padding: 12px 16px;
+  background: #09150d;
+  border-bottom: 1px solid var(--dark-green);
+  margin-top: 45px; 
+}
+
+.sett-match-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sett-team-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sett-team-left { justify-content: flex-end; }
+.sett-team-right { justify-content: flex-start; }
+
+
+.sett-team-logo {
+  width: 70px;
+  height: 70px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Score */
+.sett-score-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #000;
+  border: 2px solid var(--fluor-green);
+  padding: 3px 24px;
+  border-radius: 12px;
+  margin: 0 24px;
+}
+
+/*-----------
+  MAIN GRID
+  -----------*/
+
+/* Grid de clubesinfo y cancha*/
+.sett-main-grid {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 1024px) {
+  .sett-main-grid {
+    grid-template-columns: 250px 1fr 250px;
+    align-items: stretch;
+  }
+}
+
+/* Club info */
+.sett-club-info {
+  height: 100%;
+  border-radius: 12px;
+  padding: 12px;
+  position: relative;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.sett-left-club {
+  background: linear-gradient(to bottom, #18261b, #101b12, #0a140d);
+  border: 1px solid var(--red2);
+}
+
+.sett-right-club {
+  background: linear-gradient(to bottom, #132617, #0d1c11, #08130a);
+  border: 1px solid var(--yellow2);
+}
+
+.sett-clubinfo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/*-----------------------
+  PLAYERS AND COMPS LIST
+  ----------------------- */
+.sett-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.sett-player-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.sett-player-num {
+  width: 20px;
+  text-align: center;
+}
+
+.sett-player-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  padding: 6px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Comps select */
+.sett-comp-select {
+  width: 100%;
+  padding: 4px 8px;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: 1px solid (var(--pgreen) 30%, transparent);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/*-------
+  CANCHA
+  -------*/
+.sett-pitch-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%; /* Ocupa todo el alto disponible de su columna */
+  min-height: 0;
+  background-color: #081a0e;
+  border-radius: 16px;
+  border: 2px solid rgba(0, 255, 102, 0.4);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Cancha light */
+.sett-pitch-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #0d3b1b 0%, #092212 60%, #041208 100%);
+}
+
+/* Cancha position */
+.sett-pitch-svg {
+  position: absolute;
+  inset: 16px;
+  width: calc(100% - 32px);
+  height: calc(100% - 32px);
+  pointer-events: none;
+}
+
+/* Footer */
+.sett-footer {
+  width: 100%;
+  background-color: #040b06;
+  border-top: 1px solid var(--dark-green);
+  padding: 32px 0;
+  margin-top: 48px;
+}
+
+.green-lines {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 255, 102, 0.04) 0px,
+    rgba(0, 255, 102, 0.04) 48px,
+    rgba(0, 0, 0, 0.12) 48px,
+    rgba(0, 0, 0, 0.12) 96px
+  );
+}
