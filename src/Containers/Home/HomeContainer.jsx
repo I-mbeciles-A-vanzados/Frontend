@@ -1,7 +1,13 @@
+// Imports React
 import { useEffect, useState } from "react";
-import { useUserContext } from '../../Context/createContext';
-import HttpService from "../../Services/HttpService";
+import { useNavigate } from "react-router-dom";
 
+// Imports Services/Contexts
+import HttpService from "../../Services/HttpService";
+import { useUserContext } from '../../Context/createContext';
+import { useFutGameWSocket } from '../../Context/createContext';
+
+// Imports Components
 import InfoClub from "./Components/InfoClub";
 import ModalComportamiento from "./Components/ModalComportamiento";
 import ModalCrearJugador from "./Components/ModalCrearJugador";
@@ -9,13 +15,13 @@ import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
 import ModalAceptarAmistoso from "./Components/ModalAceptarAmistoso";
 import ListaClubes from "./Components/ListaClubes";
 import InvitacionesList from "./Components/InvitationList";
-import { useNavigate } from "react-router-dom";
-import { useFutGameWSocket } from '../../Context/createContext';
 
+// Imports Styles
 import "../../Styles/Home/Home.css";
 
 export default function HomeContainer() {
-    // UserContext
+
+    // Datos globales del usuario y del club activo.
     const { token,
             clubInfo,
             setClubInfo,
@@ -24,30 +30,35 @@ export default function HomeContainer() {
             players,
             setPlayers,
             listaClubes,
-            setListaClubes ,
+            setListaClubes,
             listaClubesInvitados,
             setListaClubesInvitados,
             listaInvitacionesRecibidas,
             setListaInvitacionesRecibidas
-        } = useUserContext();
+    } = useUserContext();
 
+    // Conexión WebSocket del partido
     const { conectarPartido, desconectarPartido } = useFutGameWSocket();
 
-    // DropDown
-    const [dropdownComportamientos, setDropdownComportamientos] = useState(false)
-    const [dropdownJugadores, setDropdownJugadores] = useState(false)
+    // Estados para abrir o cerrar los dropdowns
+    const [dropdownComportamientos, setDropdownComportamientos] = useState(false);
+    const [dropdownJugadores, setDropdownJugadores] = useState(false);
 
-    // Pop up
-    const [selectedComportamiento, setSelectedComportamiento] = useState(null)
-    const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false)
-    const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false)
-    const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false)
-    const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false)
-    const [clubAInvitar, setClubAInvitar] = useState(null)
-    const [invitacionAAceptar, setInvitacionAAceptar] = useState(null)
+    // Estados de los modales y de los elementos seleccionados
+    const [selectedComportamiento, setSelectedComportamiento] = useState(null);
+    const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false);
+    const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false);
+    const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false);
+    const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false);
+    const [clubAInvitar, setClubAInvitar] = useState(null);
+    const [invitacionAAceptar, setInvitacionAAceptar] = useState(null);
     const navigate = useNavigate();
 
-    // Llamado al endpoint de obtenerComportamientos
+    /*
+        ========== Fetch de datos ==========
+    */
+
+    // Traemos los comportamientos del club desde la API
     const fetchComportamientos = async () => {
         try {
             const token = localStorage.getItem("token");
@@ -58,7 +69,7 @@ export default function HomeContainer() {
         }
     }
 
-    // Llamado al endpoint de obtenerJugadores
+    // Traemos los jugadores del club desde la API
     const fetchJugadores = async () => {
         try {
             const token = localStorage.getItem("token");
@@ -74,20 +85,20 @@ export default function HomeContainer() {
         ========== Handlers ==========
     */
 
-    // Manejador del dropdown comportamientos
+    // Abre o cierra la lista de comportamientos
     const handlerDropdownComportamientos = async () => {
         if (!behaviors || behaviors.length === 0) {
             await fetchComportamientos()
         }
         setDropdownComportamientos(!dropdownComportamientos)
-        setDropdownJugadores(false) // Cerramos el otro dropdown
+        // Cerramos la lsita de jugadores para no mostrar ambos a la vez
+        setDropdownJugadores(false)
     }
 
-    // Handler para cuando se crea un jugador
+    // Creamos un jugador y lo agregamos a la lista de Jugadores
     const handlerCrearJugador = async (datosJugador) => {
         try {
             const nuevoJugador = await HttpService.crearJugador(clubInfo.id, datosJugador)
-            // Seteamos la lista de jugadores completa con el nuevo jugador
             setPlayers((prevPlayers) => [...(prevPlayers || []), nuevoJugador])
 
             return nuevoJugador
@@ -96,22 +107,23 @@ export default function HomeContainer() {
         }
     }
 
-    // Hanlder del dropdown jugadores
+    // Abre o cierra el listado de jugadores
     const handlerDropdownJugadores = async () => {
         if (!players || players.length === 0) {
             await fetchJugadores()
         }
         setDropdownJugadores(!dropdownJugadores)
-        setDropdownComportamientos(false) // Cerramos el otro dropdown
+        // Cerramos la lista de comportamientos
+        setDropdownComportamientos(false)
     }
 
-    // Handler pop up comportamiento
+    // Abre el modal con el comportamiento seleccionado
     const handlerComportamientoClick = (comportamiento) => {
         setSelectedComportamiento(comportamiento)
         setIsModalComportamientoOpen(true)
     }
 
-    // Handler para crear amistoso
+    // Envia la invitación de amistoso y la guarda en la lista de enviados
     const handlerCrearAmistoso = async (idInvitado, titulares, suplentes) => {
         try {
             const token = localStorage.getItem("token");
@@ -128,10 +140,10 @@ export default function HomeContainer() {
         }
     }
 
+    // Rechaza una invitación recibida y la quita de la lista
     const handleRechazarInvitacion = async (partidoId) => {
         try {
             await HttpService.rechazarInvitacion(partidoId, token);
-            // Criterio de aceptación: eliminar amistoso rechazado de la lista
             setListaInvitacionesRecibidas((lista) =>
                 lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
             );
@@ -140,21 +152,23 @@ export default function HomeContainer() {
         }
     };
 
+    // Abre el modal de aceptación con la invitación seleccionada
     const handleAceptarInvitacionClick = (inv) => {
         setInvitacionAAceptar(inv);
         setIsModalAceptarOpen(true);
     };
 
+    // Acepta la invitación, conecta el partido y redirige a la vista del partido
     const handleAceptarInvitacionSubmit = async (partidoId, titulares, suplentes) => {
         try {
             const token = localStorage.getItem("token");
             await conectarPartido(partidoId);
             await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
-            
+
             setListaInvitacionesRecibidas((lista) =>
                 lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
             );
-            
+
             navigate(`/partido/${partidoId}`);
         } catch (error) {
             desconectarPartido();
@@ -163,11 +177,11 @@ export default function HomeContainer() {
     };
 
     /*
-        useEffect para cargar los datos iniciales
+        Carga inicial de datos
     */
     useEffect(() => {
 
-        // Llamado al endpoint de obtenerClub para mostrarlo en InfoClub
+        // Obtiene el club del usuario y todos los datos necesarios para renderizar
         const cargarDatosIniciales = async () => {
             try {
                 const token = localStorage.getItem("token");
@@ -181,7 +195,6 @@ export default function HomeContainer() {
                         logo: miClub.avatar
                     })
 
-                    // Si cambió el club o simplemente recargamos, limpiamos la cache para forzar a que se traigan los jugadores y comportamientos reales
                     try {
                         const dataJugadores = await HttpService.obtenerJugadores(miClub.club_id, token);
                         setPlayers(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []));
@@ -190,17 +203,18 @@ export default function HomeContainer() {
                         setPlayers([]);
                     }
 
-                    // Cargamos los comportamientos de la API
                     await fetchComportamientos();
                 }
 
-                // Obtenemos la lista de clubes para mostrarlos en la ListaClubes
+                // Obtiene la lista de clubes para mostrarla en el panel lateral.
                 const dataListaClubes = await HttpService.obtenerListaClubes(token);
                 setListaClubes(dataListaClubes.clubs);
             } catch (e) {
                 console.error("Error al cargar datos iniciales", e)
             }
         }
+
+        // Cargamos los datos iniciales al montar el componente
         cargarDatosIniciales()
     }, [])
 
@@ -216,13 +230,13 @@ return (
                     handlerDropdownComportamientos={handlerDropdownComportamientos}
                     dropdownJugadores={dropdownJugadores}
                     handlerDropdownJugadores={handlerDropdownJugadores}
-                    // Cuando se clickea un comportamiento => se abre el ModalComportamiento
+                    // Abre el modal de detalle del comportamiento seleccionado.
                     onComportamientoClick={handlerComportamientoClick}
-                    // Cuando se clickea "+" => se habre el ModalCrearJugador
+                    // Abre el modal para crear un nuevo jugador.
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
                 />
 
-                {/* Interfaz de lista de invitaciones recibidas */}
+                {/* Lista de invitaciones recibidas y enviadas. */}
                 <InvitacionesList
                     invitacionesRecibidas={listaInvitacionesRecibidas}
                     invitacionesEnviadas={listaClubesInvitados}
