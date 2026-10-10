@@ -221,6 +221,7 @@ export default function HomeContainer() {
 return (
          <div className="HomeContainer">
             <div className="columnaIzquierdaHome">
+                {/* Panel con la información del club, con las listas de comportamientos y jugadores */}
                 <InfoClub
                     club={clubInfo}
                     comportamientos={behaviors}
@@ -230,9 +231,8 @@ return (
                     handlerDropdownComportamientos={handlerDropdownComportamientos}
                     dropdownJugadores={dropdownJugadores}
                     handlerDropdownJugadores={handlerDropdownJugadores}
-                    // Abre el modal de detalle del comportamiento seleccionado.
+                    // Handlers para abrir los modales
                     onComportamientoClick={handlerComportamientoClick}
-                    // Abre el modal para crear un nuevo jugador.
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
                 />
 
@@ -245,19 +245,21 @@ return (
                 />
             </div>
 
-
+            {/* Modal para mostrar el detalle de un comportamiento */}
             <ModalComportamiento
                 isOpen={isModalComportamientoOpen}
                 onClose={() => setIsModalComportamientoOpen(false)}
                 comportamiento={selectedComportamiento}
             />
 
+            {/* Modal con un formulario para crear un nuevo jugador */}
             <ModalCrearJugador
                 isOpen={isModalCrearJugadorOpen}
                 onClose={() => setIsModalCrearJugadorOpen(false)}
                 onCrearJugador={handlerCrearJugador}
             />
 
+            {/* Modal para invitar a un amistoso */}
             <ModalInvitarAmistoso
                 isOpen={isModalInvitarOpen}
                 onClose={() => setIsModalInvitarOpen(false)}
@@ -267,6 +269,7 @@ return (
                 onCreateAmistoso={handlerCrearAmistoso}
             />
 
+            {/* Modal para aceptar una invitación de amistoso */}
             <ModalAceptarAmistoso
                 isOpen={isModalAceptarOpen}
                 onClose={() => setIsModalAceptarOpen(false)}
@@ -276,6 +279,7 @@ return (
                 onAceptarAmistoso={handleAceptarInvitacionSubmit}
             />
 
+            {/* Lista de clubes / Ranking */}
             <div className="home-center-column">
                 <ListaClubes
                     clubes={listaClubes}
@@ -289,7 +293,7 @@ return (
                 />
             </div>
 
-            {/* En un futuro agregar 2 div, uno para liga y otro para ranking */}
+            {/* Aca va la Lista de Ligas */}
         </div>
     );
 }
