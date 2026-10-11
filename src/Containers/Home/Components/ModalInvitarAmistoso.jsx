@@ -2,6 +2,10 @@ import { useState } from "react";
 import "../../../Styles/Home/ModalInvitarAmistoso.css";
 import SelectorJugadores from "./SelectorJugadores";
 
+/*
+    Componente que muestra un modal para invitar a un club a un amistoso
+    Se llama en HomeContainer
+*/
 export default function ModalInvitarAmistoso({
     isOpen,
     onClose,
