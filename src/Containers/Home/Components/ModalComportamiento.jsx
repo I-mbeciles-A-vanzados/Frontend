@@ -1,12 +1,16 @@
 import "../../../Styles/Home/ModalComportamiento.css";
 
+/*
+    Componente que muestra un modal con el código de un comportamiento
+    Llamado desde HomeContainer
+*/
 export default function ModalComportamiento({
     isOpen = false,
     onClose = () => { },
     comportamiento = null
 }) {
 
-    // Si el modal no esta abierto entonces no hay nada
+    // Si el modal no esta abierto entonces no se renderiza nada
     if (!isOpen) return null;
 
     return (
