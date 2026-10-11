@@ -14,7 +14,7 @@ import ModalPlayersCreate from "./Components/ModalPlayersCreate";
 import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
 import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
 import ClubList from "./Components/ClubList";
-import InvitationList from "./Components/InvitationList";
+import ListaInvitaciones from "./Components/InvitationList";
 
 // Imports Styles
 import "../../Styles/Home/Home.css";
@@ -145,7 +145,7 @@ export default function HomeContainer() {
         try {
             await HttpService.rechazarInvitacion(partidoId, token);
             setListaInvitacionesRecibidas((lista) =>
-                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+                lista.filter((inv) => (inv.partido_id) !== partidoId)
             );
         } catch (error) {
             console.error("Error al rechazar la invitación:", error);
@@ -237,11 +237,11 @@ export default function HomeContainer() {
                 />
 
                 {/* Lista de invitaciones recibidas y enviadas. */}
-                <InvitationList
+                <ListaInvitaciones
                     invitacionesRecibidas={listaInvitacionesRecibidas}
                     invitacionesEnviadas={listaClubesInvitados}
-                    onRechazar={handleRechazarInvitacion}
-                    onAceptar={handleAceptarInvitacionClick}
+                    alRechazar={handleRechazarInvitacion}
+                    alAceptar={handleAceptarInvitacionClick}
                 />
             </div>
 

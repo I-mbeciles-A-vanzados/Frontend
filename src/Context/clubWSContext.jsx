@@ -68,46 +68,41 @@ export const ClubWSProv = ({ children }) => {
 
     const handleInvitacionesRecibidas = (payload) => {
 
-  const partido = payload?.amistoso;
+      const partido = payload?.amistoso;
 
-  if (partido) {
-    const idPartido = partido.amistoso_id;
-    const idClubCreador = partido.club_creador_id;
-
-    const clubesActuales = listaClubesRef.current || [];
-    const clubEncontrado = clubesActuales.find(
-      (c) => String(c.club_id || c.id) === String(idClubCreador)
-    );
-
-    const objetoInvitacion = {
-      partido_id: idPartido,
-      club_creador_id: idClubCreador,
-      club_creador_nombre:
-        clubEncontrado?.nombre,
-      club_creador_avatar:
-        clubEncontrado?.avatar,
-      estado: partido.estado,
-    };
-
-    setListaInvitacionesRecibidas((prev) => {
-      const prevLista = Array.isArray(prev) ? prev : [];
-
-      const yaExiste = prevLista.some(
-        (inv) => String(inv.partido_id || inv.id) === String(idPartido)
+      if (partido) {
+      const invitacionesActuales = listaClubesRef.current || [];
+      const invitacionesEncontradas = invitacionesActuales.find(
+        (c) => String(c.club_id || c.id) === String(partido.club_creador_id)
       );
 
-      if (yaExiste) {
-        console.warn("La invitación ya existía en la lista recibida");
-        return prevLista;
-      }
+      const objetoInvitacion = {
+        partido_id: partido.amistoso_id,
+        club_creador_id: partido.club_creador_id,
+        club_creador_nombre: invitacionesEncontradas?.nombre,
+        club_creador_avatar: invitacionesEncontradas?.avatar,
+        estado: partido.estado,
+      };
 
-      console.log("Añadiendo invitación a la lista de recibidas:", objetoInvitacion);
-      return [objetoInvitacion, ...prevLista];
-    });
-  } else {
-    console.warn("No se encontró la propiedad 'amistoso' en el payload:", payload);
-  }
-};
+      setListaInvitacionesRecibidas((prev) => {
+        const prevLista = Array.isArray(prev) ? prev : [];
+
+        const yaExiste = prevLista.some(
+          (inv) => String(inv.partido_id) === String(partido.amistoso_id)
+        );
+
+        if (yaExiste) {
+          console.warn("La invitación ya existía en la lista recibida");
+          return prevLista;
+        }
+
+        console.log("Añadiendo invitación a la lista de recibidas:", objetoInvitacion);
+        return [objetoInvitacion, ...prevLista];
+      });
+      } else {
+        console.warn("No se encontró la propiedad 'amistoso' en el payload:", payload);
+      }
+    };
 
     // Suscripción a eventos
     clubWSocketService.on('connected', handleConnected);
