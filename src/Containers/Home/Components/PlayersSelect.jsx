@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
     Componente que permite seleccionar jugadores titulares y suplentes para un amistoso
     Se llama en ModalInvitarAmistoso
 */
-export default function SelectorJugadores({
+export default function PlayersSelect({
     jugadores,
     comportamientos = [],
     onSelectionChange
@@ -104,7 +104,7 @@ export default function SelectorJugadores({
                     const isSuplente = suplentesIds.includes(jId);
 
                     let isDisabled = false;
-                    {/* Desactivamos el jugador si ya está seleccionado en otra categoría o si se ha alcanzado el límite de selección */}
+                    {/* Desactivamos el jugador si ya está seleccionado en otra categoría o si se ha alcanzado el límite de selección */ }
                     if (step === "TITULARES") {
                         isDisabled = isSuplente || (!isTitular && titularesIds.length >= 3);
                     } else {

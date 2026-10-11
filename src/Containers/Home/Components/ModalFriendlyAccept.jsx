@@ -1,13 +1,13 @@
 import { useState } from "react";
-import "../../../Styles/Home/ModalInvitarAmistoso.css";
-import SelectorJugadores from "./SelectorJugadores";
+import "../../../Styles/Home/ModalFriendlyInvite.css";
+import PlayersSelect from "./PlayersSelect";
 
 /*
     Componente que muestra un modal para aceptar un amistoso
     Llamado desde HomeContainer
 */
 
-export default function ModalAceptarAmistoso({
+export default function ModalFriendlyAccept({
     isOpen,
     onClose,
     invitacion,
@@ -55,11 +55,11 @@ export default function ModalAceptarAmistoso({
 
                 {/* Formulario */}
                 <form onSubmit={handleSubmit}>
-                    <SelectorJugadores
+                    <PlayersSelect
                         jugadores={jugadores}
                         comportamientos={comportamientos}
                         onSelectionChange={setSelection}
-                />
+                    />
 
                     {/* Botones para crear o cancelar */}
                     <div className="modal-acciones">

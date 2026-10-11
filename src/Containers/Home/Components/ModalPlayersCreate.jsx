@@ -1,12 +1,12 @@
 import { useState } from "react";
-import "../../../Styles/Home/ModalCrearJugador.css";
+import "../../../Styles/Home/ModalPlayersCreate.css";
 
 /*
     Componente que muestra un modal para crear un jugador
     Llamado desde HomeContainer
 */
 
-export default function ModalCrearJugador({
+export default function ModalPlayersCreate({
     isOpen = false,
     onClose = () => { },
     onCrearJugador

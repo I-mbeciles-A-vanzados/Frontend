@@ -9,12 +9,12 @@ import { useFutGameWSocket } from '../../Context/createContext';
 
 // Imports Components
 import InfoClub from "./Components/InfoClub";
-import ModalComportamiento from "./Components/ModalComportamiento";
-import ModalCrearJugador from "./Components/ModalCrearJugador";
-import ModalInvitarAmistoso from "./Components/ModalInvitarAmistoso";
-import ModalAceptarAmistoso from "./Components/ModalAceptarAmistoso";
-import ListaClubes from "./Components/ListaClubes";
-import InvitacionesList from "./Components/InvitationList";
+import ModalBehaviors from "./Components/ModalBehaviors";
+import ModalPlayersCreate from "./Components/ModalPlayersCreate";
+import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
+import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
+import ClubList from "./Components/ClubList";
+import InvitationList from "./Components/InvitationList";
 
 // Imports Styles
 import "../../Styles/Home/Home.css";
@@ -23,18 +23,18 @@ export default function HomeContainer() {
 
     // Datos globales del usuario y del club activo.
     const { token,
-            clubInfo,
-            setClubInfo,
-            behaviors,
-            setBehaviors,
-            players,
-            setPlayers,
-            listaClubes,
-            setListaClubes,
-            listaClubesInvitados,
-            setListaClubesInvitados,
-            listaInvitacionesRecibidas,
-            setListaInvitacionesRecibidas
+        clubInfo,
+        setClubInfo,
+        behaviors,
+        setBehaviors,
+        players,
+        setPlayers,
+        listaClubes,
+        setListaClubes,
+        listaClubesInvitados,
+        setListaClubesInvitados,
+        listaInvitacionesRecibidas,
+        setListaInvitacionesRecibidas
     } = useUserContext();
 
     // Conexión WebSocket del partido
@@ -218,8 +218,8 @@ export default function HomeContainer() {
         cargarDatosIniciales()
     }, [])
 
-return (
-         <div className="HomeContainer">
+    return (
+        <div className="HomeContainer">
             <div className="columnaIzquierdaHome">
                 {/* Panel con la información del club, con las listas de comportamientos y jugadores */}
                 <InfoClub
@@ -237,7 +237,7 @@ return (
                 />
 
                 {/* Lista de invitaciones recibidas y enviadas. */}
-                <InvitacionesList
+                <InvitationList
                     invitacionesRecibidas={listaInvitacionesRecibidas}
                     invitacionesEnviadas={listaClubesInvitados}
                     onRechazar={handleRechazarInvitacion}
@@ -246,21 +246,21 @@ return (
             </div>
 
             {/* Modal para mostrar el detalle de un comportamiento */}
-            <ModalComportamiento
+            <ModalBehaviors
                 isOpen={isModalComportamientoOpen}
                 onClose={() => setIsModalComportamientoOpen(false)}
                 comportamiento={selectedComportamiento}
             />
 
             {/* Modal con un formulario para crear un nuevo jugador */}
-            <ModalCrearJugador
+            <ModalPlayersCreate
                 isOpen={isModalCrearJugadorOpen}
                 onClose={() => setIsModalCrearJugadorOpen(false)}
                 onCrearJugador={handlerCrearJugador}
             />
 
             {/* Modal para invitar a un amistoso */}
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={isModalInvitarOpen}
                 onClose={() => setIsModalInvitarOpen(false)}
                 clubInvitado={clubAInvitar}
@@ -270,7 +270,7 @@ return (
             />
 
             {/* Modal para aceptar una invitación de amistoso */}
-            <ModalAceptarAmistoso
+            <ModalFriendlyAccept
                 isOpen={isModalAceptarOpen}
                 onClose={() => setIsModalAceptarOpen(false)}
                 invitacion={invitacionAAceptar}
@@ -281,7 +281,7 @@ return (
 
             {/* Lista de clubes / Ranking */}
             <div className="home-center-column">
-                <ListaClubes
+                <ClubList
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id}
                     onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}

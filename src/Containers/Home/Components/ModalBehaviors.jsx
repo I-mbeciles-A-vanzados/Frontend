@@ -1,10 +1,10 @@
-import "../../../Styles/Home/ModalComportamiento.css";
+import "../../../Styles/Home/ModalBehaviors.css";
 
 /*
     Componente que muestra un modal con el código de un comportamiento
     Llamado desde HomeContainer
 */
-export default function ModalComportamiento({
+export default function ModalBehaviors({
     isOpen = false,
     onClose = () => { },
     comportamiento = null
@@ -19,7 +19,7 @@ export default function ModalComportamiento({
             onClick={onClose}
         >
             <div
-                className="div-codigo" 
+                className="div-codigo"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button

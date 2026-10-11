@@ -1,4 +1,4 @@
-import "../../../Styles/Home/ListaClubes.css"
+import "../../../Styles/Home/ClubList.css"
 /*
     Componente que renderiza la lista de clubes disponibles para seleccionar.
     Props:
@@ -6,7 +6,7 @@ import "../../../Styles/Home/ListaClubes.css"
     - clubSeleccionadoId: ID del club actualmente activo/seleccionado (opcional)
     - onSelectClub: Función callback que devuelve el club o id seleccionado
 */
-export default function ListaClubes({
+export default function ClubList({
   clubes,
   clubSeleccionadoId,
   onSelectClub,

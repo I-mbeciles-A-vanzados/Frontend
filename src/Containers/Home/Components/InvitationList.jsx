@@ -1,9 +1,9 @@
 import React from 'react';
 import '../../../Styles/Home/InvitationList.css';
 
-export default function InvitacionesList({ 
-  invitacionesRecibidas = [], 
-  invitacionesEnviadas = [], 
+export default function InvitationList({
+  invitacionesRecibidas = [],
+  invitacionesEnviadas = [],
   onRechazar,
   onAceptar
 }) {
