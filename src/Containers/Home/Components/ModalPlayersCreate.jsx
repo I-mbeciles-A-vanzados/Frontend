@@ -9,7 +9,7 @@ import "../../../Styles/Home/ModalPlayersCreate.css";
 export default function ModalPlayersCreate({
     isOpen = false,
     onClose = () => { },
-    onCrearJugador
+    onCrearJugador = () => {}
 }) {
 
     // Estados de los campos del form
