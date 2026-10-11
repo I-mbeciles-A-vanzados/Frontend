@@ -1,24 +1,24 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import ListaClubes from '../../../Containers/Home/Components/ListaClubes';
+import ClubList from '../../../Containers/Home/Components/ClubList.jsx';
 
-describe('ListaClubes Component', () => {
+describe('ClubList Component', () => {
     const mockClubes = [
         { club_id: 1, nombre: 'Club Atlético 1', avatar: '/logo1.png' },
         { club_id: 2, nombre: 'Club Atlético 2', avatar: '/logo2.png' },
     ];
 
     it('muestra el mensaje "No hay clubes disponibles." cuando la lista está vacía', () => {
-        render(<ListaClubes clubes={[]} />);
+        render(<ClubList clubes={[]} />);
         expect(screen.getByText('No hay clubes disponibles.')).toBeInTheDocument();
     });
 
     it('muestra el mensaje "No hay clubes disponibles." cuando la prop clubes es undefined/null', () => {
-        render(<ListaClubes clubes={null} />);
+        render(<ClubList clubes={null} />);
         expect(screen.getByText('No hay clubes disponibles.')).toBeInTheDocument();
     });
 
     it('renderiza el título y la lista de clubes correctamente', () => {
-        render(<ListaClubes clubes={mockClubes} />);
+        render(<ClubList clubes={mockClubes} />);
 
         // Verifica que el título esté presente
         expect(screen.getByText('INVITAR AMISTOSO')).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe('ListaClubes Component', () => {
     });
 
     it('aplica la clase "selected" al club seleccionado según clubSeleccionadoId', () => {
-        render(<ListaClubes clubes={mockClubes} clubSeleccionadoId={2} />);
+        render(<ClubList clubes={mockClubes} clubSeleccionadoId={2} />);
 
         const card1 = screen.getByText('Club Atlético 1').closest('.sett-club-card');
         const card2 = screen.getByText('Club Atlético 2').closest('.sett-club-card');
@@ -48,7 +48,7 @@ describe('ListaClubes Component', () => {
     it('llama a la función onSelectClub con el objeto del club cuando se hace click', () => {
         const handleSelectClub = vi.fn();
 
-        render(<ListaClubes clubes={mockClubes} onSelectClub={handleSelectClub} />);
+        render(<ClubList clubes={mockClubes} onSelectClub={handleSelectClub} />);
 
         const botonPrimerClub = screen.getByText('Club Atlético 1').closest('.sett-club-card');
         fireEvent.click(botonPrimerClub);
@@ -58,7 +58,7 @@ describe('ListaClubes Component', () => {
     });
 
     it('no lanza un error si se hace click y no se pasa la prop onSelectClub', () => {
-        render(<ListaClubes clubes={mockClubes} />);
+        render(<ClubList clubes={mockClubes} />);
 
         const botonPrimerClub = screen.getByText('Club Atlético 1').closest('.sett-club-card');
 
@@ -70,7 +70,7 @@ describe('ListaClubes Component', () => {
 
     it('renderiza el botón "Invitar" para los clubes que no están seleccionados', () => {
         render(
-            <ListaClubes
+            <ClubList
                 clubes={mockClubes}
                 clubSeleccionadoId={1}
                 cantidadJugadores={6}
@@ -84,7 +84,7 @@ describe('ListaClubes Component', () => {
 
     it('el botón "Invitar" está deshabilitado si cantidadJugadores < 6', () => {
         render(
-            <ListaClubes
+            <ClubList
                 clubes={mockClubes}
                 clubSeleccionadoId={1}
                 cantidadJugadores={3}
@@ -97,7 +97,7 @@ describe('ListaClubes Component', () => {
 
     it('el botón "Invitar" está habilitado si cantidadJugadores >= 6', () => {
         render(
-            <ListaClubes
+            <ClubList
                 clubes={mockClubes}
                 clubSeleccionadoId={1}
                 cantidadJugadores={6}
@@ -111,7 +111,7 @@ describe('ListaClubes Component', () => {
     it('llama a onInviteClick cuando se hace click en Invitar', () => {
         const handleInviteClick = vi.fn();
         render(
-            <ListaClubes
+            <ClubList
                 clubes={mockClubes}
                 clubSeleccionadoId={1}
                 cantidadJugadores={6}
@@ -128,7 +128,7 @@ describe('ListaClubes Component', () => {
 
     it('no rompe si onInviteClick no está definido', () => {
         render(
-            <ListaClubes
+            <ClubList
                 clubes={mockClubes}
                 clubSeleccionadoId={1}
                 cantidadJugadores={6}
@@ -141,7 +141,7 @@ describe('ListaClubes Component', () => {
 
     it('no rompe si onSelectClub no está definido', () => {
         render(
-            <ListaClubes
+            <ClubList
                 clubes={mockClubes}
             />
         );

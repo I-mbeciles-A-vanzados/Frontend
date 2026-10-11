@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import ModalComportamiento from '../../../Containers/Home/Components/ModalComportamiento.jsx';
+import ModalBehaviors from '../../../Containers/Home/Components/ModalBehaviors.jsx';
 
-describe('ModalComportamiento', () => {
+describe('ModalBehaviors', () => {
 
     it('no renderiza nada si isOpen es false', () => {
         const { container } = render(
-            <ModalComportamiento
+            <ModalBehaviors
                 isOpen={false}
                 onClose={vi.fn()}
                 comportamiento={{ nombre: 'Presión alta', codigo: 'print("hola")' }}
@@ -18,7 +18,7 @@ describe('ModalComportamiento', () => {
 
     it('muestra el nombre y el código cuando está abierto', () => {
         render(
-            <ModalComportamiento
+            <ModalBehaviors
                 isOpen={true}
                 onClose={vi.fn()}
                 comportamiento={{ nombre: 'Presión alta', codigo: 'print("hola")' }}
@@ -33,7 +33,7 @@ describe('ModalComportamiento', () => {
         const onClose = vi.fn();
 
         render(
-            <ModalComportamiento
+            <ModalBehaviors
                 isOpen={true}
                 onClose={onClose}
                 comportamiento={{ nombre: 'Presión alta', codigo: 'print("hola")' }}
@@ -49,7 +49,7 @@ describe('ModalComportamiento', () => {
         const onClose = vi.fn();
 
         const { container } = render(
-            <ModalComportamiento
+            <ModalBehaviors
                 isOpen={true}
                 onClose={onClose}
                 comportamiento={{ nombre: 'Test', codigo: 'pass' }}
@@ -66,7 +66,7 @@ describe('ModalComportamiento', () => {
         const onClose = vi.fn();
 
         const { container } = render(
-            <ModalComportamiento
+            <ModalBehaviors
                 isOpen={true}
                 onClose={onClose}
                 comportamiento={{ nombre: 'Test', codigo: 'pass' }}
@@ -80,7 +80,7 @@ describe('ModalComportamiento', () => {
     });
 
     it('renderiza null con las props por defecto', () => {
-        const { container } = render(<ModalComportamiento />);
+        const { container } = render(<ModalBehaviors />);
         expect(container.firstChild).toBeNull();
     });
 });

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import ModalAceptarAmistoso from '../../../Containers/Home/Components/ModalAceptarAmistoso.jsx';
+import ModalFrendlyAccept from '../../../Containers/Home/Components/ModalFriendlyAccept.jsx';
 
-vi.mock('../../../Containers/Home/Components/SelectorJugadores', () => ({
+vi.mock('../../../Containers/Home/Components/PlayersSelect', () => ({
     default: ({ onSelectionChange }) => (
         <div data-testid="selector-jugadores">
             <button
@@ -31,7 +31,7 @@ vi.mock('../../../Containers/Home/Components/SelectorJugadores', () => ({
     )
 }));
 
-describe('ModalAceptarAmistoso', () => {
+describe('ModalFrendlyAccept', () => {
     const defaultProps = {
         isOpen: true,
         onClose: vi.fn(),
@@ -42,45 +42,45 @@ describe('ModalAceptarAmistoso', () => {
     };
 
     it('no se renderiza si isOpen es falso', () => {
-        const { container } = render(<ModalAceptarAmistoso {...defaultProps} isOpen={false} />);
+        const { container } = render(<ModalFrendlyAccept {...defaultProps} isOpen={false} />);
         expect(container).toBeEmptyDOMElement();
     });
 
     it('no se renderiza si falta invitacion o jugadores', () => {
-        const { container, rerender } = render(<ModalAceptarAmistoso {...defaultProps} invitacion={null} />);
+        const { container, rerender } = render(<ModalFrendlyAccept {...defaultProps} invitacion={null} />);
         expect(container).toBeEmptyDOMElement();
 
-        rerender(<ModalAceptarAmistoso {...defaultProps} jugadores={null} />);
+        rerender(<ModalFrendlyAccept {...defaultProps} jugadores={null} />);
         expect(container).toBeEmptyDOMElement();
     });
 
     it('renderiza correctamente el título con el nombre del rival', () => {
-        render(<ModalAceptarAmistoso {...defaultProps} />);
+        render(<ModalFrendlyAccept {...defaultProps} />);
         expect(screen.getByText('Aceptar amistoso contra Rival FC')).toBeInTheDocument();
     });
 
     it('llama onClose cuando se hace click en Cancelar', () => {
-        render(<ModalAceptarAmistoso {...defaultProps} />);
+        render(<ModalFrendlyAccept {...defaultProps} />);
         fireEvent.click(screen.getByText('Cancelar'));
         expect(defaultProps.onClose).toHaveBeenCalled();
     });
 
     it('el boton de aceptar está deshabilitado por defecto', () => {
-        render(<ModalAceptarAmistoso {...defaultProps} />);
+        render(<ModalFrendlyAccept {...defaultProps} />);
         expect(screen.getByText('Aceptar')).toBeDisabled();
     });
 
     it('llama onAceptarAmistoso con los datos correctos y cierra el modal', () => {
-        render(<ModalAceptarAmistoso {...defaultProps} />);
-        
+        render(<ModalFrendlyAccept {...defaultProps} />);
+
         // Simular selección válida
         fireEvent.click(screen.getByTestId('simulate-selection'));
-        
+
         const btnAceptar = screen.getByText('Aceptar');
         expect(btnAceptar).not.toBeDisabled();
-        
+
         fireEvent.click(btnAceptar);
-        
+
         expect(defaultProps.onAceptarAmistoso).toHaveBeenCalledWith(
             1, // partido_id
             [
