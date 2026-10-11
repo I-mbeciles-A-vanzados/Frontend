@@ -6,7 +6,7 @@ import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {
     const { clubInfo, behaviors } = useUserContext();
-    const { clubDer, clubIzq, golesPorClub, matchStateRef } = useFutGameWSocket();
+    const { clubDer, clubIzq, golesPorClub, posicionesPartido } = useFutGameWSocket();
     const canvasRef = useRef(null);
 
     useEffect(() => {
@@ -17,7 +17,7 @@ export default function Partido() {
         let animationFrameId;
 
         const render = () => {
-            const state = matchStateRef?.current;
+            const state = posicionesPartido?.current;
             context.clearRect(0, 0, canvas.width, canvas.height);
 
             if (state?.pelota) {
@@ -71,7 +71,7 @@ export default function Partido() {
 
         render();
         return () => cancelAnimationFrame(animationFrameId);
-    }, [matchStateRef]);
+    }, [posicionesPartido]);
 
     return (
         <FutGameLayout
