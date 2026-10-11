@@ -5,7 +5,7 @@ import { FutGameProvider } from './Context/futGameContext';
 
 //PAGES:
 import Home from "./Pages/Home";
-import Authentication from "./Containers/Auth/AuthContainer.jsx";
+import Authentication from "./Pages/Auth";
 import FutGame from "./Containers/FutGame/FutGame";
 
 function App() {
