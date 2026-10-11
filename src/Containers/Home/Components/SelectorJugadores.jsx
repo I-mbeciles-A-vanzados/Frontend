@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
 
+/*
+    Componente que permite seleccionar jugadores titulares y suplentes para un amistoso
+    Se llama en ModalInvitarAmistoso
+*/
 export default function SelectorJugadores({
     jugadores,
     comportamientos = [],
@@ -12,17 +16,20 @@ export default function SelectorJugadores({
 
     const canSelectSuplentes = titularesIds.length === 3 && titularesIds.every(id => comportamientosSeleccionados[id]);
 
+    // Transicion de titulares -> suplentes si ya se seleccionaron 3 titulares con comportamiento
     useEffect(() => {
         if (step === "TITULARES" && canSelectSuplentes) {
             setStep("SUPLENTES");
         }
     }, [comportamientosSeleccionados, titularesIds, step, canSelectSuplentes]);
 
+    // Validacion del formulario y envio de datos al componente padre
     useEffect(() => {
         const isFormValid = titularesIds.length === 3 &&
             suplentesIds.length === 3 &&
+            // Verificamos que todos los titulares tengan comportamiento seleccionado
             titularesIds.every(id => comportamientosSeleccionados[id]);
-            
+
         if (onSelectionChange) {
             onSelectionChange({
                 titularesIds,
@@ -33,10 +40,12 @@ export default function SelectorJugadores({
         }
     }, [titularesIds, suplentesIds, comportamientosSeleccionados, onSelectionChange]);
 
+    // Maneja la seleccion y deseleccion de jugadores titulares y suplentes
     const handleToggle = (jugadorId) => {
         const isTitular = titularesIds.includes(jugadorId);
         const isSuplente = suplentesIds.includes(jugadorId);
 
+        // Si estamos seleccionando titulares, no podemos seleccionar suplentes y viceversa
         if (step === "TITULARES") {
             if (isSuplente) return;
 
@@ -61,12 +70,14 @@ export default function SelectorJugadores({
 
     return (
         <div className="selector-jugadores-container">
+            {/* Indicador de paso actual */}
             <p className="modal-subtitulo">
                 {step === "TITULARES"
                     ? "Paso 1: Selecciona 3 jugadores TITULARES."
                     : "Paso 2: Selecciona 3 jugadores SUPLENTES."}
             </p>
 
+            {/* Selector de fase */}
             <div className="fase-selector">
                 <button
                     type="button"
@@ -85,6 +96,7 @@ export default function SelectorJugadores({
                 </button>
             </div>
 
+            {/* Lista de jugadores */}
             <div className="jugadores-grid">
                 {jugadores.map(jugador => {
                     const jId = jugador.jugador_id || jugador.id;
@@ -92,6 +104,7 @@ export default function SelectorJugadores({
                     const isSuplente = suplentesIds.includes(jId);
 
                     let isDisabled = false;
+                    {/* Desactivamos el jugador si ya está seleccionado en otra categoría o si se ha alcanzado el límite de selección */}
                     if (step === "TITULARES") {
                         isDisabled = isSuplente || (!isTitular && titularesIds.length >= 3);
                     } else {
@@ -109,6 +122,7 @@ export default function SelectorJugadores({
                     }
 
                     return (
+                        // Renderizamos cada jugador con su estado y comportamiento si es titular
                         <div
                             key={jId}
                             className={`jugador-item ${statusClass} ${isDisabled ? 'is-disabled' : ''}`}
@@ -122,6 +136,7 @@ export default function SelectorJugadores({
                                 {statusText}
                             </div>
 
+                            {/* Renderizamos el selector de comportamiento solo si el jugador es titular */}
                             {isTitular && (
                                 <div className="jugador-comportamiento" onClick={(e) => e.stopPropagation()}>
                                     <select
