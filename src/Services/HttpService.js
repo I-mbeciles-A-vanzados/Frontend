@@ -190,17 +190,7 @@ const obtenerListaClubes = async (token) => {
 /*
     ========== INVITACIONES ==========
 */
-/* // MOCK
-const rechazarInvitacion = async (partidoId, token) => {
-  console.log(`[MOCK] Rechazando partido ID: ${partidoId} con token:`, token);
 
-  // MOCK TEMPORAL: Simula respuesta exitosa sin llamar al servidor backend
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ mensaje: "Invitación rechazada con éxito (MOCK)" });
-    }, 200);
-  })
-}*/
 const rechazarInvitacion = async (partidoId, token) => {
   const res = await api.delete(`/amistoso/${partidoId}/rechazar`, {
     headers: {
