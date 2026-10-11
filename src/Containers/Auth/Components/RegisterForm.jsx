@@ -21,10 +21,10 @@ const RegisterForm = ({ formularioInfo, setFormularioInfo, manejarEnviarForm, en
   ];
 
   const manejarCambiosInput = (evento) => {
-    const { etiqueta, valor } = evento.target;
+    const { name, value } = evento.target;
     setFormularioInfo((prev) => ({
       ...prev,
-      [etiqueta]: valor
+      [name]: value
     }));
   };
 

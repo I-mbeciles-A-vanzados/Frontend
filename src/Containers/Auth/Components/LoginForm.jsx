@@ -10,10 +10,10 @@ const LoginForm = ({ manejarEnviarForm, enviando }) => {
   });
 
   const manejarCambiosInput = (evento) => {
-    const { etiqueta, valor } = evento.target;
+    const { name, value } = evento.target;
     setFormularioLogin((prev) => ({
       ...prev,
-      [etiqueta]: valor
+      [name]: value
     }));
   };
 
