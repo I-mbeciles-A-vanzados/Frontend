@@ -4,11 +4,11 @@ import AuthLayout from '../../../Containers/Auth/AuthLayout.jsx';
 
 // Mock de Header que permite cambiar el modo de autenticación
 vi.mock('../../../Containers/Auth/Components/Header.jsx', () => ({
-  default: ({ modoAuth, setModoAuth }) => (
+  default: ({ modoAutentificacion, setModoAutentificacion }) => (
     <div data-testid="header">
-      <span>Modo actual: {modoAuth}</span>
-      <button onClick={() => setModoAuth('login')}>Ir a Login</button>
-      <button onClick={() => setModoAuth('registro')}>Ir a Registro</button>
+      <span>Modo actual: {modoAutentificacion}</span>
+      <button onClick={() => setModoAutentificacion('login')}>Ir a Login</button>
+      <button onClick={() => setModoAutentificacion('registro')}>Ir a Registro</button>
     </div>
   ),
 }));
@@ -94,7 +94,7 @@ describe('AuthLayout', () => {
     expect(screen.queryByTestId('club-card')).not.toBeInTheDocument();
   });
 
-  it('pasa "registro" como modoAuth a manejarEnviarForm al enviar el registro', () => {
+  it('pasa "registro" como modoAutentificacion a manejarEnviarForm al enviar el registro', () => {
     render(
       <AuthLayout
         manejarEnviarForm={mockManejarEnviarForm}
@@ -112,7 +112,7 @@ describe('AuthLayout', () => {
     );
   });
 
-  it('pasa "login" como modoAuth a manejarEnviarForm al enviar el login', () => {
+  it('pasa "login" como modoAutentificacion a manejarEnviarForm al enviar el login', () => {
     render(
       <AuthLayout
         manejarEnviarForm={mockManejarEnviarForm}
@@ -147,7 +147,7 @@ describe('AuthLayout', () => {
     }).not.toThrow();
   });
 
-  it('no hace nada si el modoAuth es igual al actual', () => {
+  it('no hace nada si el modoAutentificacion es igual al actual', () => {
     const mockSetMensajeError = vi.fn();
     render(
       <AuthLayout
@@ -157,13 +157,13 @@ describe('AuthLayout', () => {
       />
     );
 
-    // Header recibe setModoAuth. Llamamos a setModoAuth('registro') que ya es el actual
+    // Header recibe setModoAutentificacion. Llamamos a setModoAutentificacion('registro') que ya es el actual
     // Como el Header del mock usa un botón "Ir a Registro" si recibe ese text...
     // Pero espera, el mock de Header dice "Ir a Login".
     // Vamos a forzarlo clickeando en "Ir a Registro" (si es que existe en el mock) o llamándolo directamente?
     // En el mock de Header hay un boton:
-    // <button onClick={() => setModoAuth('login')}>Ir a Login</button>
-    // y <button onClick={() => setModoAuth('registro')}>Ir a Registro</button>
+    // <button onClick={() => setModoAutentificacion('login')}>Ir a Login</button>
+    // y <button onClick={() => setModoAutentificacion('registro')}>Ir a Registro</button>
     // Si hago clic en 'Ir a Registro', no debería llamar a setMensajeError.
     fireEvent.click(screen.getByText('Ir a Registro'));
 
