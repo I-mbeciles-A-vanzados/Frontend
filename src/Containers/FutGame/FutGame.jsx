@@ -11,66 +11,66 @@ export default function Partido() {
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        const context = canvas?.getContext('2d');
-        if (!canvas || !context) return undefined;
+        const dibujo = canvas?.getContext('2d');
+        if (!canvas || !dibujo) return undefined;
 
-        let animationFrameId;
+        let frameAnimacionId;
 
         const render = () => {
-            const state = posicionesPartido?.current;
-            context.clearRect(0, 0, canvas.width, canvas.height);
+            const partidoPosiciones = posicionesPartido?.current;
+            dibujo.clearRect(0, 0, canvas.width, canvas.height);
 
-            if (state?.pelota) {
-                const ball = state.pelota;
-                if (Number.isFinite(ball.targetX) && Number.isFinite(ball.targetY)) {
-                    ball.x = Number.isFinite(ball.x) ? ball.x + (ball.targetX - ball.x) * 0.2 : ball.targetX;
-                    ball.y = Number.isFinite(ball.y) ? ball.y + (ball.targetY - ball.y) * 0.2 : ball.targetY;
+            if (partidoPosiciones?.pelota) {
+                const pelota = partidoPosiciones.pelota;
+                if (Number.isFinite(pelota.targetX) && Number.isFinite(pelota.targetY)) {
+                    pelota.x = Number.isFinite(pelota.x) ? pelota.x + (pelota.targetX - pelota.x) * 0.2 : pelota.targetX;
+                    pelota.y = Number.isFinite(pelota.y) ? pelota.y + (pelota.targetY - pelota.y) * 0.2 : pelota.targetY;
                 }
 
-                if (Number.isFinite(ball.x) && Number.isFinite(ball.y)) {
-                    context.beginPath();
-                    context.arc(ball.x, ball.y, 7, 0, Math.PI * 2);
-                    context.fillStyle = '#FFFFFF';
-                    context.fill();
-                    context.strokeStyle = '#000000';
-                    context.lineWidth = 1.5;
-                    context.stroke();
+                if (Number.isFinite(pelota.x) && Number.isFinite(pelota.y)) {
+                    dibujo.beginPath();
+                    dibujo.arc(pelota.x, pelota.y, 7, 0, Math.PI * 2);
+                    dibujo.fillStyle = '#FFFFFF';
+                    dibujo.fill();
+                    dibujo.strokeStyle = '#000000';
+                    dibujo.lineWidth = 1.5;
+                    dibujo.stroke();
                 }
             }
 
-            if (Array.isArray(state?.jugadores)) {
-                state.jugadores.forEach((player) => {
-                    if (Number.isFinite(player.targetX) && Number.isFinite(player.targetY)) {
-                        player.x = Number.isFinite(player.x) ? player.x + (player.targetX - player.x) * 0.15 : player.targetX;
-                        player.y = Number.isFinite(player.y) ? player.y + (player.targetY - player.y) * 0.15 : player.targetY;
+            if (Array.isArray(partidoPosiciones?.jugadores)) {
+                partidoPosiciones.jugadores.forEach((jugador) => {
+                    if (Number.isFinite(jugador.targetX) && Number.isFinite(jugador.targetY)) {
+                        jugador.x = Number.isFinite(jugador.x) ? jugador.x + (jugador.targetX - jugador.x) * 0.15 : jugador.targetX;
+                        jugador.y = Number.isFinite(jugador.y) ? jugador.y + (jugador.targetY - jugador.y) * 0.15 : jugador.targetY;
                     }
-                    if (!Number.isFinite(player.x) || !Number.isFinite(player.y)) return;
+                    if (!Number.isFinite(jugador.x) || !Number.isFinite(jugador.y)) return;
 
-                    context.beginPath();
-                    context.arc(player.x, player.y, 12, 0, Math.PI * 2);
-                    context.fillStyle = player.team === 'left'
+                    dibujo.beginPath();
+                    dibujo.arc(jugador.x, jugador.y, 12, 0, Math.PI * 2);
+                    dibujo.fillStyle = jugador.team === 'left'
                         ? '#00A3E0'
-                        : player.team === 'right'
+                        : jugador.team === 'right'
                             ? '#E63946'
-                            : player.id < 200 ? '#00A3E0' : '#E63946';
-                    context.fill();
-                    context.strokeStyle = '#FFFFFF';
-                    context.lineWidth = 2;
-                    context.stroke();
+                            : jugador.id < 200 ? '#00A3E0' : '#E63946';
+                    dibujo.fill();
+                    dibujo.strokeStyle = '#FFFFFF';
+                    dibujo.lineWidth = 2;
+                    dibujo.stroke();
 
-                    context.fillStyle = '#FFFFFF';
-                    context.font = 'bold 10px sans-serif';
-                    context.textAlign = 'center';
-                    context.textBaseline = 'middle';
-                    context.fillText(player.dorsal == null ? '' : String(player.dorsal), player.x, player.y);
+                    dibujo.fillStyle = '#FFFFFF';
+                    dibujo.font = 'bold 10px sans-serif';
+                    dibujo.textAlign = 'center';
+                    dibujo.textBaseline = 'middle';
+                    dibujo.fillText(jugador.dorsal == null ? '' : String(jugador.dorsal), jugador.x, jugador.y);
                 });
             }
 
-            animationFrameId = requestAnimationFrame(render);
+            frameAnimacionId = requestAnimationFrame(render);
         };
 
         render();
-        return () => cancelAnimationFrame(animationFrameId);
+        return () => cancelAnimationFrame(frameAnimacionId);
     }, [posicionesPartido]);
 
     return (
