@@ -3,7 +3,7 @@
     Llamado desde InfoClub
 */
 export default function Dropdown({
-    title,
+    titulo,
     items,
     isOpen,
     onClickBoton,
@@ -20,7 +20,7 @@ export default function Dropdown({
                     className={className}
                     onClick={onClickBoton}
                 >
-                    {title}
+                    {titulo}
                 </button>
 
                 {/* Botón para crear un nuevo elemento que se muestra con un " + " */}

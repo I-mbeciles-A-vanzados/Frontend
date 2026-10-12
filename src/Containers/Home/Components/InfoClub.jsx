@@ -31,7 +31,7 @@ export default function InfoClub({
 
             {/* Dropdown de jugadores */}
             <Dropdown
-                title="Jugadores"
+                titulo="Jugadores"
                 items={jugadores}
                 isOpen={dropdownJugadores}
                 onClickBoton={handlerDropdownJugadores}
