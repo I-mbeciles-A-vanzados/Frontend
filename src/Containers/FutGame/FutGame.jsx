@@ -5,7 +5,7 @@ import { useFutGameWSocket } from '../../Context/createContext';
 import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {
-    const { clubInfo, behaviors } = useUserContext();
+    const { clubInfo, comportamientos } = useUserContext();
     const { clubDer, clubIzq, golesPorClub, posicionesPartido } = useFutGameWSocket();
     const canvasRef = useRef(null);
 
@@ -79,7 +79,7 @@ export default function Partido() {
             clubDer = {clubDer}
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
-            comportamientos = {behaviors}
+            comportamientos = {comportamientos}
             currentClubId = {clubInfo?.id}
         />
     );

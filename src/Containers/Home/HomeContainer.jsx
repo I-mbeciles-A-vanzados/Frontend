@@ -25,10 +25,10 @@ export default function HomeContainer() {
     const { token,
         clubInfo,
         setClubInfo,
-        behaviors,
-        setBehaviors,
-        players,
-        setPlayers,
+        comportamientos,
+        setComportamientos,
+        jugadores,
+        setJugadores,
         listaClubes,
         setListaClubes,
         listaClubesInvitados,
@@ -63,7 +63,7 @@ export default function HomeContainer() {
         try {
             const token = localStorage.getItem("token");
             const dataComportamiento = await HttpService.obtenerComportamientos(token)
-            setBehaviors(Array.isArray(dataComportamiento) ? dataComportamiento : (dataComportamiento.comportamientos || []))
+            setComportamientos(Array.isArray(dataComportamiento) ? dataComportamiento : (dataComportamiento.comportamientos || []))
         } catch (e) {
             console.log("Error al intentar obtener los Comportamientos del usuario", e)
         }
@@ -75,7 +75,7 @@ export default function HomeContainer() {
             const token = localStorage.getItem("token");
             const dataJugadores = await HttpService.obtenerJugadores(clubInfo.id, token)
             console.log("dataJugadores from API:", dataJugadores);
-            setPlayers(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []))
+            setJugadores(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []))
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
         }
@@ -87,7 +87,7 @@ export default function HomeContainer() {
 
     // Abre o cierra la lista de comportamientos
     const handlerDropdownComportamientos = async () => {
-        if (!behaviors || behaviors.length === 0) {
+        if (!comportamientos || comportamientos.length === 0) {
             await fetchComportamientos()
         }
         setDropdownComportamientos(!dropdownComportamientos)
@@ -99,7 +99,7 @@ export default function HomeContainer() {
     const handlerCrearJugador = async (datosJugador) => {
         try {
             const nuevoJugador = await HttpService.crearJugador(clubInfo.id, datosJugador)
-            setPlayers((prevPlayers) => [...(prevPlayers || []), nuevoJugador])
+            setJugadores((prevJugadores) => [...(prevJugadores || []), nuevoJugador])
 
             return nuevoJugador
         } catch (e) {
@@ -109,7 +109,7 @@ export default function HomeContainer() {
 
     // Abre o cierra el listado de jugadores
     const handlerDropdownJugadores = async () => {
-        if (!players || players.length === 0) {
+        if (!jugadores || jugadores.length === 0) {
             await fetchJugadores()
         }
         setDropdownJugadores(!dropdownJugadores)
@@ -197,10 +197,10 @@ export default function HomeContainer() {
 
                     try {
                         const dataJugadores = await HttpService.obtenerJugadores(miClub.club_id, token);
-                        setPlayers(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []));
+                        setJugadores(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []));
                     } catch (e) {
                         console.error("Error al obtener los Jugadores del usuario", e);
-                        setPlayers([]);
+                        setJugadores([]);
                     }
 
                     await fetchComportamientos();
@@ -224,8 +224,8 @@ export default function HomeContainer() {
                 {/* Panel con la información del club, con las listas de comportamientos y jugadores */}
                 <InfoClub
                     club={clubInfo}
-                    comportamientos={behaviors}
-                    jugadores={players}
+                    comportamientos={comportamientos}
+                    jugadores={jugadores}
                     // Dropdowns
                     dropdownComportamientos={dropdownComportamientos}
                     handlerDropdownComportamientos={handlerDropdownComportamientos}
@@ -264,8 +264,8 @@ export default function HomeContainer() {
                 isOpen={isModalInvitarOpen}
                 onClose={() => setIsModalInvitarOpen(false)}
                 clubInvitado={clubAInvitar}
-                jugadores={players || []}
-                comportamientos={behaviors || []}
+                jugadores={jugadores || []}
+                comportamientos={comportamientos || []}
                 onCreateAmistoso={handlerCrearAmistoso}
             />
 
@@ -274,8 +274,8 @@ export default function HomeContainer() {
                 isOpen={isModalAceptarOpen}
                 onClose={() => setIsModalAceptarOpen(false)}
                 invitacion={invitacionAAceptar}
-                jugadores={players || []}
-                comportamientos={behaviors || []}
+                jugadores={jugadores || []}
+                comportamientos={comportamientos || []}
                 onAceptarAmistoso={handleAceptarInvitacionSubmit}
             />
 
@@ -285,7 +285,7 @@ export default function HomeContainer() {
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id}
                     onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
-                    cantidadJugadores={players ? players.length : 0}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
                     onInviteClick={(club) => {
                         setClubAInvitar(club);
                         setIsModalInvitarOpen(true);
