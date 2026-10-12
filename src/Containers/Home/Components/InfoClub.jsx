@@ -41,7 +41,7 @@ export default function InfoClub({
 
             {/* Dropdown de comportamientos */}
             <Dropdown
-                title="Comportamientos"
+                titulo="Comportamientos"
                 items={comportamientos}
                 isOpen={dropdownComportamientos}
                 onClickBoton={handlerDropdownComportamientos}
