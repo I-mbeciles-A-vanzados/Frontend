@@ -66,6 +66,20 @@ describe('RegisterForm', () => {
     expect(botonSubmit).toBeDisabled();
   });
 
+  it('deshabilita el botón si no se seleccionó un escudo', () => {
+    render(
+      <RegisterForm
+        formularioInfo={{ ...mockFormularioValido, escudoClub: '' }}
+        setFormularioInfo={setFormularioInfoMock}
+        manejarEnviarForm={manejarEnviarFormMock}
+        enviando={false}
+      />
+    );
+
+    const botonSubmit = screen.getByRole('button', { name: 'Crear cuenta' });
+    expect(botonSubmit).toBeDisabled();
+  });
+
   it('deshabilita el botón si la información del formulario no tiene propiedades definidas', () => {
     render(
       <RegisterForm
