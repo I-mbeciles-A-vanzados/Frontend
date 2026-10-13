@@ -18,11 +18,15 @@ const ClubCard = ({ nombreClub, escudoSeleccionado }) => {
           </div>
 
           <div className="tarjeta-escuderia-escudo">
-            <img
-              src={escudoSeleccionado}
-              alt="Escudo del club"
-              className="tarjeta-escuderia-escudo-logo"
-            />
+            {escudoSeleccionado ? (
+              <img
+                src={escudoSeleccionado}
+                alt="Escudo del club"
+                className="tarjeta-escuderia-escudo-logo"
+              />
+            ): (
+              <span className="tarjeta-escuderia-escudo-placeholder">Seleeciona un escudo</span>
+            )}
           </div>
 
           <div className="tarjeta-escuderia-nombre">
