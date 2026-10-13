@@ -4,10 +4,9 @@ import RegisterForm from './Components/RegisterForm.jsx';
 import LoginForm from './Components/LoginForm.jsx';
 import ClubCard from './Components/ClubCard.jsx';
 import "../../Styles/Authentication/AuthStyles.css";
-import escudoDefault from '../../Images/Shields/escudo1.png';
 
 const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError, setMensajeError }) => {
-  
+
   const [modoAutentificacion, setModoAutentificacion] = useState('registro');
   const cambiarModoAutentificacion = (nuevoModo) => {
     if (nuevoModo !== modoAutentificacion){
@@ -23,7 +22,7 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError, setMensajeError
     email: '',
     contrasena: '',
     nombreClub: '',
-    escudoClub: escudoDefault
+    escudoClub: '',
   });
 
   const manejarEnviar = (datosFormulario) => {
@@ -33,11 +32,11 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError, setMensajeError
   return (
     <div className="fondo">
       <div className="tarjetas-form">
-        
+
         {modoAutentificacion === 'registro' && (
           /* Tarjeta de la IZQUIERDA (previsualizacion de cub) */
           <div className="tarjeta-club">
-            <ClubCard 
+            <ClubCard
               nombreClub={formularioInfo.nombreClub} 
               escudoSeleccionado={formularioInfo.escudoClub} 
             />
@@ -51,14 +50,14 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError, setMensajeError
             {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
 
           {modoAutentificacion === 'registro' ? (
-            <RegisterForm 
+            <RegisterForm
               formularioInfo={formularioInfo}
               setFormularioInfo={setFormularioInfo}
               manejarEnviarForm={manejarEnviar} 
               enviando={enviando}
             />
           ) : (
-            <LoginForm 
+            <LoginForm
               manejarEnviarForm={manejarEnviar} 
               enviando={enviando}
             />
