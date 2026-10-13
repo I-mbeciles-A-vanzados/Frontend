@@ -62,6 +62,8 @@ export default function Partido() {
                     const isJugadorClubDer = clubDer.jugadoresTitulares.some(
                         (titular) => String(titular.id) === String(jugador.id)
                     );
+                    // Filtramos a los jugadores que no deban estar en la cancha
+                    if (!isJugadorClubIzq && !isJugadorClubDer) return;
 
                     dibujo.beginPath();
                     dibujo.arc(jugador.x, jugador.y, 12, 0, Math.PI * 2);
@@ -71,7 +73,11 @@ export default function Partido() {
                             ? '#788f20'
                             : '#052310';
                     dibujo.fill();
-                    dibujo.strokeStyle = '#FFFFFF';
+                    dibujo.strokeStyle = isJugadorClubIzq
+                        ? '#450b10'
+                        : isJugadorClubDer
+                            ? '#35400d'
+                            : '#052310';
                     dibujo.lineWidth = 2;
                     dibujo.stroke();
 
