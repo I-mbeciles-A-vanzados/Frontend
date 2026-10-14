@@ -1,8 +1,13 @@
 import { useState } from "react";
-import "../../../Styles/Home/ModalInvitarAmistoso.css";
-import SelectorJugadores from "./SelectorJugadores";
+import "../../../Styles/Home/ModalFriendlyInvite.css";
+import PlayersSelect from "./PlayersSelect";
 
-export default function ModalAceptarAmistoso({
+/*
+    Componente que muestra un modal para aceptar un amistoso
+    Llamado desde HomeContainer
+*/
+
+export default function ModalFriendlyAccept({
     isOpen,
     onClose,
     invitacion,
@@ -10,6 +15,8 @@ export default function ModalAceptarAmistoso({
     comportamientos = [],
     onAceptarAmistoso
 }) {
+
+    // Estado para manejar la selección de jugadores y comportamientos
     const [selection, setSelection] = useState({
         titularesIds: [],
         suplentesIds: [],
@@ -19,6 +26,7 @@ export default function ModalAceptarAmistoso({
 
     if (!isOpen || !invitacion || !jugadores) return null;
 
+    // Función para manejar el envío del formulario
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!selection.isFormValid) return;
@@ -32,12 +40,12 @@ export default function ModalAceptarAmistoso({
             id_jugador: id
         }));
 
-        const partidoId = invitacion.partido_id || invitacion.id;
+        const partidoId = invitacion.partido_id;
         onAceptarAmistoso(partidoId, titulares, suplentes);
         onClose();
     };
 
-    const nombreRival = invitacion.club_creador_nombre || invitacion.desafiante || "el rival";
+    const nombreRival = invitacion.club_creador_nombre;
 
     return (
         <div className="div-modalInvitar">
@@ -47,10 +55,10 @@ export default function ModalAceptarAmistoso({
 
                 {/* Formulario */}
                 <form onSubmit={handleSubmit}>
-                    <SelectorJugadores 
-                        jugadores={jugadores} 
-                        comportamientos={comportamientos} 
-                        onSelectionChange={setSelection} 
+                    <PlayersSelect
+                        jugadores={jugadores}
+                        comportamientos={comportamientos}
+                        onSelectionChange={setSelection}
                     />
 
                     {/* Botones para crear o cancelar */}

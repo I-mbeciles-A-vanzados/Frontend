@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import InvitacionesList from '../../../Containers/Home/Components/InvitationList.jsx';
+import InvitationList from '../../../Containers/Home/Components/InvitationList.jsx';
 
-describe('InvitacionesList', () => {
+describe('InvitationList', () => {
     it('muestra el mensaje de "No tienes invitaciones pendientes" y "No has enviado invitaciones" cuando los arrays están vacíos', () => {
-        const { rerender } = render(<InvitacionesList invitacionesRecibidas={[]} invitacionesEnviadas={[]} />);
-        
+        const { rerender } = render(<InvitationList invitacionesRecibidas={[]} invitacionesEnviadas={[]} />);
+
         expect(screen.getByText('Invitaciones a Amistosos Recibidas')).toBeInTheDocument();
         expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();
 
@@ -13,7 +13,7 @@ describe('InvitacionesList', () => {
         expect(screen.getByText('No has enviado invitaciones.')).toBeInTheDocument();
 
         // Probar con nulo también
-        rerender(<InvitacionesList invitacionesRecibidas={null} invitacionesEnviadas={null} />);
+        rerender(<InvitationList invitacionesRecibidas={null} invitacionesEnviadas={null} />);
         expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();
         expect(screen.getByText('No has enviado invitaciones.')).toBeInTheDocument();
     });
@@ -26,7 +26,7 @@ describe('InvitacionesList', () => {
             { partido_id: 2, nombre: 'River Plate' } // sin avatar
         ];
 
-        render(<InvitacionesList invitacionesRecibidas={recibidasMock} invitacionesEnviadas={enviadasMock} />);
+        render(<InvitationList invitacionesRecibidas={recibidasMock} invitacionesEnviadas={enviadasMock} />);
 
         // Verifica que no estén los mensajes de vacío
         expect(screen.queryByText('No tienes invitaciones pendientes.')).not.toBeInTheDocument();

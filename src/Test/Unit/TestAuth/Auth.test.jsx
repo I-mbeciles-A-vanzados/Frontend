@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router-dom';
   * Así el test no depende de la lógica interna del container.
 */
 
-vi.mock('../../../Containers/Autn/AuthContainer.jsx', () => ({
+vi.mock('../../../Containers/Auth/AuthContainer.jsx', () => ({
     default: () => <div data-testid="auth-container">AuthContainer</div>,
 }));
 

@@ -2,14 +2,18 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createWSService } from '../../../Services/WSService.js';
 
 /*
-  * Mock del WebSocket
-    * Con jsdom no implementamos WebSocket reales, si no que simulamos con una clase mock
-    que expone las callbacks (onopen, onmessage, etc.) para dispararlas manualmente.
+  Mock del WebSocket:
+  Mock que expone las callbacks (onopen, onmessage, etc.) para dispararlas manualmente.
 */
 
 class MockWebSocket {
+  onopen = null;
+  onmessage = null;
+  onerror = null;
+  onclose = null;
+
   /* 
-    * Guardamos la URL, ponemos el estado en CONNECTING, y se registra en `lastInstance`
+    Guardamos la URL, ponemos el estado en CONNECTING, y se registra en `lastInstance`
     para que los tests puedan agarrarlo
   */
   constructor(url) {
@@ -47,7 +51,7 @@ class MockWebSocket {
   }
 
   // Simulamos el cierre intencionado
-  close(code, reason) {
+  close() {
     this.closed = true;
     this.readyState = MockWebSocket.CLOSED;
   }
@@ -186,6 +190,14 @@ describe('createWSService - connect', () => {
     ws.connect();
     expect(MockWebSocket.lastInstance.url).toBe('ws://127.0.0.1:8000');
   });
+
+  it('devuelve una promesa que se resuelve con triggerOpen', async () => {
+    const ws = createWSService();
+    const promise = ws.connect();
+    MockWebSocket.lastInstance.triggerOpen();
+
+    await expect(promise).resolves.toBeUndefined();
+  });
 });
 
 describe('createWSService - mensajes entrantes', () => {
@@ -223,14 +235,19 @@ describe('createWSService - mensajes entrantes', () => {
     expect(handler).toHaveBeenCalled();
   });
 
-  it('emite "error" ante un error nativo del socket', () => {
+  it('emite "error" ante un error nativo del socket y rechaza la promesa', async () => {
     const ws = createWSService();
     const handler = vi.fn();
     ws.on('error', handler);
-    ws.connect();
-    MockWebSocket.lastInstance.triggerError(new Error('fallo de red'));
 
-    expect(handler).toHaveBeenCalled();
+    const connectPromise = ws.connect();
+    connectPromise.catch(() => {});
+
+    const err = new Error('fallo de red');
+    MockWebSocket.lastInstance.triggerError(err);
+
+    expect(handler).toHaveBeenCalledWith(err);
+    await expect(connectPromise).rejects.toThrow('fallo de red');
   });
 
   it('enruta correctamente multiples eventos distintos en secuencia', () => {

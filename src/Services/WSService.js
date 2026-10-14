@@ -29,63 +29,67 @@ const createWSService = () => {
 
   // Crea la conexion con el canal WS indicado
   const connect = (path = '') => {
-    // Si ya hay una conexion abierta o en proceso, ignorar
+    // Si ya hay una conexion abierta o en proceso de conexión, se resuelve inmediatamente
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
-      return;
+      return Promise.resolve();
     }
 
     const wsUrl = buildUrl(path);
     console.log('WSService: connecting to', wsUrl);
 
-    try {
-      ws = new WebSocket(wsUrl);
-    } catch (err) {
-      console.error('WSService failed to create WebSocket:', err);
-      emit('error', err);
-      return;
-    }
-
-    ws.onopen = () => {
-      isConnected = true;
-      intentionalClose = false;
-      console.log('WebSocket connected');
-      emit('connected', null);
-    };
-
-    ws.onmessage = (event) => {
+    return new Promise((resolve, reject) => {
       try {
-        const data = JSON.parse(event.data);
-        console.log('[WS Mensaje Recibido]:', data);
+        ws = new WebSocket(wsUrl);
+      } catch (err) {
+        console.error('WSService failed to create WebSocket:', err);
+        emit('error', err);
+        return reject(err);
+      }
+
+      ws.onopen = () => {
+        isConnected = true;
+        intentionalClose = false;
+        console.log('WebSocket connected');
+        emit('connected', null);
+        resolve();
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          console.log('[WS Mensaje Recibido]:', data);
         // El backend envía { "evento": "nombre", ...resto }
         // Se emite con el nombre del evento y se pasa el objeto completo al listener.
-        if (data && data.evento) {
-          emit(data.evento, data);
-        } else {
-          emit('message', data);
+          if (data && data.evento) {
+            emit(data.evento, data);
+          } else {
+            emit('message', data);
+          }
+        } catch (error) {
+          console.error('Error parsing WebSocket message:', error);
+          emit('error', error);
         }
-      } catch (error) {
-        console.error('Error parsing WebSocket message:', error);
+      };
+
+      ws.onclose = () => {
+        console.log('WebSocket disconnected');
+        isConnected = false;
+        emit('disconnected', null);
+        ws = null;
+        // Reconectar automaticamente solo si el cierre no fue intencional
+        if (!intentionalClose) {
+          reconnectTimer = setTimeout(() => connect(path), 3000);
+        }
+      };
+
+      ws.onerror = (error) => {
+        isConnected = false;
+        if (intentionalClose) return;
+        console.error('WebSocket error:', error);
         emit('error', error);
-      }
-    };
-
-    ws.onclose = () => {
-      console.log('WebSocket disconnected');
-      isConnected = false;
-      emit('disconnected', null);
-      ws = null;
-      // Reconectar automaticamente solo si el cierre no fue intencional
-      if (!intentionalClose) {
-        reconnectTimer = setTimeout(() => connect(path), 3000);
-      }
-    };
-
-    ws.onerror = (error) => {
-      isConnected = false;
-      if (intentionalClose) return;
-      console.error('WebSocket error:', error);
-      emit('error', error);
-    };
+        reject(error);
+      };
+    });
   };
 
   // Se suscribe un callback a un tipo de evento

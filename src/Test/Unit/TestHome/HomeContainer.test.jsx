@@ -83,7 +83,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
 
         renderHome();
-        
+
         // Esperamos a que la petición fetchClub inicial no interfiera (aunque no haya mock de club en este test, es buena práctica)
         await waitFor(() => {});
 
@@ -146,15 +146,15 @@ describe('HomeContainer', () => {
         HttpService.obtenerJugadores.mockResolvedValue([]);
         HttpService.obtenerComportamientos.mockResolvedValue([]);
         HttpService.crearJugador.mockResolvedValue({ id: 10, nombre: 'Nuevo Jugador', velocidad: 80, remate: 75 });
-        
+
         renderHome();
 
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
-        
+
         // Abrir modal
         const crearJugadorBtn = screen.getByText('+');
         fireEvent.click(crearJugadorBtn);
-        
+
         await waitFor(() => {
             expect(screen.getByText('Crear Jugador')).toBeInTheDocument();
         });
@@ -162,10 +162,10 @@ describe('HomeContainer', () => {
         // Completar formulario
         fireEvent.change(screen.getByLabelText(/nombre/i), { target: { value: 'Nuevo Jugador' } });
         fireEvent.change(screen.getByLabelText(/Número de Camiseta/i), { target: { value: '10' } });
-        
+
         // Click en guardar
         fireEvent.click(screen.getByText('Crear'));
-        
+
         await waitFor(() => {
             expect(HttpService.crearJugador).toHaveBeenCalled();
         });
@@ -180,7 +180,7 @@ describe('HomeContainer', () => {
         ]);
         HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'C1' }]);
         HttpService.crearPartidoAmistoso.mockResolvedValue({ amistoso_id: 99 });
-        
+
         renderHome();
 
         await waitFor(() => {
@@ -193,7 +193,7 @@ describe('HomeContainer', () => {
         await waitFor(() => {
             expect(screen.getByText('Invitar a Talleres')).toBeInTheDocument();
         });
-        
+
         // Seleccionamos titulares
         fireEvent.click(screen.getByText('J1'));
         fireEvent.click(screen.getByText('J2'));
@@ -214,7 +214,7 @@ describe('HomeContainer', () => {
         fireEvent.click(screen.getByText('J6'));
 
         const invitarSubmit = screen.getByRole('button', { name: 'Crear' });
-        
+
         await waitFor(() => {
             expect(invitarSubmit).not.toBeDisabled();
         });
@@ -230,9 +230,9 @@ describe('HomeContainer', () => {
         const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerJugadores.mockRejectedValue(new Error('Fetch error'));
-        
+
         renderHome();
-        
+
         await waitFor(() => {});
 
         fireEvent.click(screen.getByText('Jugadores'));
@@ -252,7 +252,7 @@ describe('HomeContainer', () => {
         ]);
         HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'C1' }]);
         HttpService.crearPartidoAmistoso.mockRejectedValue(new Error('Amistoso error'));
-        
+
         renderHome();
 
         await waitFor(() => expect(screen.getByText('Talleres')).toBeInTheDocument());
@@ -260,7 +260,7 @@ describe('HomeContainer', () => {
         fireEvent.click(screen.getByText('Invitar'));
 
         await waitFor(() => expect(screen.getByText('Invitar a Talleres')).toBeInTheDocument());
-        
+
         // Seleccionamos titulares
         fireEvent.click(screen.getByText('J1'));
         fireEvent.click(screen.getByText('J2'));
@@ -281,7 +281,7 @@ describe('HomeContainer', () => {
         fireEvent.click(screen.getByText('J6'));
 
         const invitarSubmit = screen.getByRole('button', { name: 'Crear' });
-        
+
         await waitFor(() => {
             expect(invitarSubmit).not.toBeDisabled();
         });
@@ -297,9 +297,9 @@ describe('HomeContainer', () => {
     it('maneja error en cargarDatosIniciales', async () => {
         const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
         HttpService.obtenerClub.mockRejectedValue(new Error('Initial error'));
-        
+
         renderHome();
-        
+
         await waitFor(() => {
             expect(consoleSpy).toHaveBeenCalledWith("Error al cargar datos iniciales", expect.any(Error));
         });
@@ -311,20 +311,20 @@ describe('HomeContainer', () => {
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
         HttpService.crearJugador.mockRejectedValue(new Error('Crear jugador error'));
-        
+
         renderHome();
 
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
-        
+
         fireEvent.click(screen.getByText('+'));
-        
+
         await waitFor(() => expect(screen.getByText('Crear Jugador')).toBeInTheDocument());
-        
+
         fireEvent.change(screen.getByLabelText(/nombre/i), { target: { value: 'Nuevo Jugador' } });
         fireEvent.change(screen.getByLabelText(/Número de Camiseta/i), { target: { value: '10' } });
-        
+
         fireEvent.click(screen.getByText('Crear'));
-        
+
         await waitFor(() => {
             expect(consoleSpy).toHaveBeenCalledWith("Error al intentar crear un nuevo jugador", expect.any(Error));
         });
@@ -335,15 +335,15 @@ describe('HomeContainer', () => {
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
         HttpService.obtenerJugadores.mockResolvedValueOnce([]); // Primero vacío en mount
-        
+
         renderHome();
-        
+
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
-        
+
         // Ahora mockeamos que devuelva jugadores
         HttpService.obtenerJugadores.mockResolvedValueOnce([{ id: 99, nombre: 'Jugador 99' }]);
         fireEvent.click(screen.getByText('Jugadores'));
-        
+
         await waitFor(() => {
             expect(screen.getByText('Jugador 99')).toBeInTheDocument();
         });
@@ -354,15 +354,15 @@ describe('HomeContainer', () => {
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
         HttpService.obtenerJugadores.mockResolvedValue([]);
         HttpService.obtenerComportamientos.mockResolvedValueOnce([]); // Vacío en mount
-        
+
         renderHome();
-        
+
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
-        
+
         // Mock que devuelva comportamientos
         HttpService.obtenerComportamientos.mockResolvedValueOnce([{ id: 88, nombre: 'Comportamiento 88', codigo: 'x' }]);
         fireEvent.click(screen.getByText('Comportamientos'));
-        
+
         await waitFor(() => {
             expect(screen.getByText('Comportamiento 88')).toBeInTheDocument();
         });
@@ -372,21 +372,21 @@ describe('HomeContainer', () => {
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
         HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'Comp', codigo: 'y' }]);
-        
+
         renderHome();
-        
+
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
-        
+
         fireEvent.click(screen.getByText('Comportamientos'));
         await waitFor(() => expect(screen.getByText('Comp')).toBeInTheDocument());
         fireEvent.click(screen.getByText('Comp'));
-        
+
         await waitFor(() => expect(screen.getByRole('heading', { name: 'Comp' })).toBeInTheDocument());
-        
+
         // click close
         const closeBtn = screen.getByText('X');
         fireEvent.click(closeBtn);
-        
+
         await waitFor(() => {
             expect(screen.queryByRole('heading', { name: 'Comp' })).not.toBeInTheDocument();
         });
@@ -396,13 +396,13 @@ describe('HomeContainer', () => {
         const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [{ club_id: 2, nombre: 'River' }] });
-        
+
         renderHome();
-        
+
         await waitFor(() => expect(screen.getByText('River')).toBeInTheDocument());
-        
+
         fireEvent.click(screen.getByText('River'));
-        
+
         await waitFor(() => {
             expect(consoleSpy).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'River' }));
         });

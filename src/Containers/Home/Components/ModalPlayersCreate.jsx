@@ -1,10 +1,15 @@
 import { useState } from "react";
-import "../../../Styles/Home/ModalCrearJugador.css";
+import "../../../Styles/Home/ModalPlayersCreate.css";
 
-export default function ModalCrearJugador({
+/*
+    Componente que muestra un modal para crear un jugador
+    Llamado desde HomeContainer
+*/
+
+export default function ModalPlayersCreate({
     isOpen = false,
     onClose = () => { },
-    onCrearJugador
+    onCrearJugador = () => {}
 }) {
 
     // Estados de los campos del form
@@ -31,10 +36,21 @@ export default function ModalCrearJugador({
         }
 
         // datosJugador para pasarle al endpoint
-        const datosJugador = { nombre_jugador: nombre, dorsal: Number(dorsal), power: Number(power), agility: Number(agility), control: Number(control), speed: Number(speed), strength: Number(strength) };
-        console.log("Datos enviados al crear jugador:", datosJugador);
-        onCrearJugador?.(datosJugador);
+        const datosJugador = {
+            nombre_jugador: nombre,
+            dorsal: Number(dorsal),
+            power: Number(power),
+            agility: Number(agility),
+            control: Number(control),
+            speed: Number(speed),
+            strength: Number(strength)
+        };
 
+        console.log("Datos enviados al crear jugador:", datosJugador);
+
+        onCrearJugador(datosJugador);
+
+        // Cerramos el modal y reseteamos los valores
         handleCancelar();
     }
 
@@ -60,7 +76,7 @@ export default function ModalCrearJugador({
 
                 <form onSubmit={handleCrear}>
 
-                    {/* Nombre */}
+                    {/* Nombre del Jugador */}
                     <div className="campo-grupo">
                         <label className="campo-label" htmlFor="nombre">Nombre del Jugador</label>
                         <input

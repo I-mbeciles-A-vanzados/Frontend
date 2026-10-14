@@ -9,7 +9,7 @@ import escudo6 from '../../../Images/Shields/escudo6.png';
 import escudo7 from '../../../Images/Shields/escudo7.png';
 import escudo8 from '../../../Images/Shields/escudo8.png';
 
-const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) => {
+const RegisterForm = ({ formularioInfo, setFormularioInfo, manejarEnviarForm, enviando }) => {
   const escudosDisponibles = [
     escudo1,
     escudo3,
@@ -20,31 +20,31 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
     escudo8
   ];
 
-  const manejarCambiosInput = (e) => {
-    const { name, value } = e.target;
-    setFormInfo((prev) => ({
+  const manejarCambiosInput = (evento) => {
+    const { name, value } = evento.target;
+    setFormularioInfo((prev) => ({
       ...prev,
       [name]: value
     }));
   };
 
   const seleccionarEscudo = (escudoUrl) => {
-    setFormInfo((prev) => ({
+    setFormularioInfo((prev) => ({
       ...prev,
       escudoClub: escudoUrl
     }));
   };
 
-  const manejarEnvio = (e) => {
-    e.preventDefault();
-    manejarEnviarForm(formInfo);
+  const manejarEnvio = (evento) => {
+    evento.preventDefault();
+    manejarEnviarForm(formularioInfo);
   };
 
-  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formInfo.email || '');
-  const nombreValido = (formInfo.nombre || '').trim() !== '';
-  const contrasenaValida = (formInfo.contrasena || '').trim().length >= 6;
-  const nombreClubValido = (formInfo.nombreClub || '').trim() !== '';
-  const esFormularioValido = emailValido && nombreValido && contrasenaValida && nombreClubValido;
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formularioInfo.email || '');
+  const nombreValido = (formularioInfo.nombre || '').trim() !== '';
+  const contrasenaValida = (formularioInfo.contrasena || '').trim().length >= 6;
+  const nombreClubValido = (formularioInfo.nombreClub || '').trim() !== '';
+  const formularioValido = emailValido && nombreValido && contrasenaValida && nombreClubValido;
 
   return (
     <form onSubmit={manejarEnvio} className="formulario">
@@ -52,7 +52,7 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
         etiqueta="USUARIO"
         tipo="text"
         nombre="nombre"
-        valor={formInfo.nombre}
+        valor={formularioInfo.nombre}
         manejarCambiosInput={manejarCambiosInput}
         requerido
       />
@@ -61,7 +61,7 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
         etiqueta="EMAIL"
         tipo="email"
         nombre="email"
-        valor={formInfo.email}
+        valor={formularioInfo.email}
         manejarCambiosInput={manejarCambiosInput}
         requerido
       />
@@ -70,7 +70,7 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
         etiqueta="CONTRASEÑA"
         tipo="password"
         nombre="contrasena"
-        valor={formInfo.contrasena}
+        valor={formularioInfo.contrasena}
         manejarCambiosInput={manejarCambiosInput}
         requerido
       />
@@ -79,28 +79,27 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
         etiqueta="NOMBRE CLUB"
         tipo="text"
         nombre="nombreClub"
-        valor={formInfo.nombreClub}
+        valor={formularioInfo.nombreClub}
         manejarCambiosInput={manejarCambiosInput}
         requerido
       />
 
-      {/* Selector de Escudos/Logos */}
       <div className="contenedor-selector-escudos">
         <label className="etiqueta-input">SELECCIONAR UN LOGO</label>
         <div className="lista-escudos" style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
-          {escudosDisponibles.map((escudo, idx) => (
+          {escudosDisponibles.map((escudoUrl, indice) => (
             <img
-              key={idx}
-              src={escudo}
-              alt={`Escudo ${idx + 1}`}
-              className={`opcion-escudo ${formInfo.escudoClub === escudo ? 'escudo-activo' : ''}`}
-              onClick={() => seleccionarEscudo(escudo)}
+              key={indice}
+              src={escudoUrl}
+              alt={`Escudo ${indice + 1}`}
+              className={`opcion-escudo ${formularioInfo.escudoClub === escudoUrl ? 'escudo-activo' : ''}`}
+              onClick={() => seleccionarEscudo(escudoUrl)}
               style={{
                 width: '40px',
                 height: '40px',
                 borderRadius: '50%',
                 cursor: 'pointer',
-                border: formInfo.escudoClub === escudo ? '2px solid #000' : '1px solid #ccc'
+                border: formularioInfo.escudoClub === escudoUrl ? '2px solid #000' : '1px solid #ccc'
               }}
             />
           ))}
@@ -110,7 +109,7 @@ const RegisterForm = ({ formInfo, setFormInfo, manejarEnviarForm, enviando }) =>
       <button 
         type="submit" 
         className="boton-submit" 
-        disabled={enviando || !esFormularioValido}
+        disabled={enviando || !formularioValido}
       >
         {enviando ? 'Cargando...' : 'Crear cuenta'}
       </button>

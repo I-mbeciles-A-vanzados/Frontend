@@ -1,5 +1,3 @@
-import '../../../Styles/FutGame.css';
-
 import ClubInfo from "./ClubInfo";
 
 export default function FutGameLayout({clubDer, clubIzq, golesPorClub = {}, comportamientos, currentClubId, canvasRef}) {

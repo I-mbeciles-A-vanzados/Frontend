@@ -4,27 +4,27 @@ import "../../../Styles/Authentication/AuthStyles.css";
 
 const LoginForm = ({ manejarEnviarForm, enviando }) => {
 
-  const [formLogin, setFormLogin] = useState({
+  const [formularioLogin, setFormularioLogin] = useState({
     email: '',
     contrasena: ''
   });
 
-  const manejarCambiosInput = (e) => {
-    const { name, value } = e.target;
-    setFormLogin((prev) => ({
+  const manejarCambiosInput = (evento) => {
+    const { name, value } = evento.target;
+    setFormularioLogin((prev) => ({
       ...prev,
       [name]: value
     }));
   };
 
-  const manejarEnvio = (e) => {
-    e.preventDefault();
-    manejarEnviarForm(formLogin);
+  const manejarEnvio = (evento) => {
+    evento.preventDefault();
+    manejarEnviarForm(formularioLogin);
   };
 
-  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formLogin.email);
-  const contrasenaValida = formLogin.contrasena.trim() !== '';
-  const esFormularioValido = emailValido && contrasenaValida;
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formularioLogin.email);
+  const contrasenaValida = formularioLogin.contrasena.trim() !== '';
+  const formularioValido = emailValido && contrasenaValida;
 
   return (
     <form onSubmit={manejarEnvio} className="formulario">
@@ -32,7 +32,7 @@ const LoginForm = ({ manejarEnviarForm, enviando }) => {
         etiqueta="EMAIL"
         tipo="email"
         nombre="email"
-        valor={formLogin.email}
+        valor={formularioLogin.email}
         manejarCambiosInput={manejarCambiosInput}
         requerido
       />
@@ -41,7 +41,7 @@ const LoginForm = ({ manejarEnviarForm, enviando }) => {
         etiqueta="CONTRASEÑA"
         tipo="password"
         nombre="contrasena"
-        valor={formLogin.contrasena}
+        valor={formularioLogin.contrasena}
         manejarCambiosInput={manejarCambiosInput}
         requerido
       />
@@ -49,7 +49,7 @@ const LoginForm = ({ manejarEnviarForm, enviando }) => {
       <button 
         type="submit" 
         className="boton-submit" 
-        disabled={enviando || !esFormularioValido}
+        disabled={enviando || !formularioValido}
       >
         {enviando ? 'Cargando...' : 'Iniciar Sesión'}
       </button>

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import ModalInvitarAmistoso from '../../../Containers/Home/Components/ModalInvitarAmistoso.jsx';
+import ModalFriendlyInvite from '../../../Containers/Home/Components/ModalFriendlyInvite.jsx';
 
 const mockClubInvitado = { id: 99, club_id: 99, nombre: 'Club Rival' };
 
@@ -18,11 +18,11 @@ const mockComportamientos = [
     { id: 102, nombre: 'Defensa' }
 ];
 
-describe('ModalInvitarAmistoso', () => {
+describe('ModalFriendlyInvite', () => {
 
     it('no renderiza nada si isOpen es falso', () => {
         render(
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={false}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
@@ -35,7 +35,7 @@ describe('ModalInvitarAmistoso', () => {
 
     it('renderiza el título y el nombre del club invitado al abrirse', () => {
         render(
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
@@ -48,7 +48,7 @@ describe('ModalInvitarAmistoso', () => {
 
     it('habilita el botón Crear sólo cuando SelectorJugadores reporta una selección válida', () => {
         render(
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
@@ -82,7 +82,7 @@ describe('ModalInvitarAmistoso', () => {
     it('llama a onCreateAmistoso con los ids correctos al enviar el formulario', () => {
         const handleCreate = vi.fn();
         render(
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
@@ -129,7 +129,7 @@ describe('ModalInvitarAmistoso', () => {
     it('llama a onClose al hacer click en Cancelar', () => {
         const handleClose = vi.fn();
         render(
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}
@@ -144,7 +144,7 @@ describe('ModalInvitarAmistoso', () => {
 
     it('no renderiza nada si clubInvitado o jugadores no están presentes', () => {
         const { container } = render(
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={true}
                 clubInvitado={null}
                 jugadores={mockJugadores}
@@ -158,7 +158,7 @@ describe('ModalInvitarAmistoso', () => {
     it('no llama a onCreateAmistoso si se simula submit con formulario inválido', () => {
         const handleCreate = vi.fn();
         render(
-            <ModalInvitarAmistoso
+            <ModalFriendlyInvite
                 isOpen={true}
                 clubInvitado={mockClubInvitado}
                 jugadores={mockJugadores}

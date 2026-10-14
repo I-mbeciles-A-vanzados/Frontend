@@ -21,13 +21,13 @@ export const UserContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : null;
     });
 
-    const [behaviors, setBehaviors] = useState(() => {
-        const raw = localStorage.getItem("behaviors");
+    const [comportamientos, setComportamientos] = useState(() => {
+        const raw = localStorage.getItem("comportamientos");
         return raw ? JSON.parse(raw) : null;
     });
 
-    const [players, setPlayers] = useState(() => {
-        const raw = localStorage.getItem("players");
+    const [jugadores, setJugadores] = useState(() => {
+        const raw = localStorage.getItem("jugadores");
         return raw ? JSON.parse(raw) : null;
     });
 
@@ -78,20 +78,20 @@ export const UserContextProv = ({ children }) => {
     }, [clubInfo]);
 
     useEffect(() => {
-        if (behaviors && Object.keys(behaviors).length > 0) {
-            localStorage.setItem("behaviors", JSON.stringify(behaviors));
+        if (comportamientos && Object.keys(comportamientos).length > 0) {
+            localStorage.setItem("comportamientos", JSON.stringify(comportamientos));
         } else {
-            localStorage.removeItem("behaviors");
+            localStorage.removeItem("comportamientos");
         }
-    }, [behaviors]);
+    }, [comportamientos]);
 
     useEffect(() => {
-        if (players && Object.keys(players).length > 0) {
-            localStorage.setItem("players", JSON.stringify(players));
+        if (jugadores && Object.keys(jugadores).length > 0) {
+            localStorage.setItem("jugadores", JSON.stringify(jugadores));
         } else {
-            localStorage.removeItem("players");
+            localStorage.removeItem("jugadores");
         }
-    }, [players]);
+    }, [jugadores]);
 
     useEffect(() => {
         if (Array.isArray(listaClubes)) {
@@ -116,8 +116,8 @@ export const UserContextProv = ({ children }) => {
             value={{
                 token, setToken,
                 clubInfo, setClubInfo,
-                behaviors, setBehaviors,
-                players, setPlayers,
+                comportamientos, setComportamientos,
+                jugadores, setJugadores,
                 listaClubes, setListaClubes,
                 listaClubesInvitados, setListaClubesInvitados,
                 listaInvitacionesRecibidas, setListaInvitacionesRecibidas

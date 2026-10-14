@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import SelectorJugadores from '../../../Containers/Home/Components/SelectorJugadores.jsx';
+import PlayersSelect from '../../../Containers/Home/Components/PlayersSelect.jsx';
 
 const mockJugadores = [
     { jugador_id: 1, nombre_jugador: 'Juan Pérez', dorsal: 10 },
@@ -16,11 +16,11 @@ const mockComportamientos = [
     { id: 102, nombre: 'Defensa' }
 ];
 
-describe('SelectorJugadores', () => {
+describe('PlayersSelect', () => {
 
     it('muestra la lista de jugadores al renderizarse', () => {
         render(
-            <SelectorJugadores
+            <PlayersSelect
                 jugadores={mockJugadores}
                 comportamientos={mockComportamientos}
                 onSelectionChange={vi.fn()}
@@ -33,7 +33,7 @@ describe('SelectorJugadores', () => {
 
     it('cambia automáticamente al paso SUPLENTES al seleccionar 3 titulares y asignarles comportamiento', () => {
         render(
-            <SelectorJugadores
+            <PlayersSelect
                 jugadores={mockJugadores}
                 comportamientos={mockComportamientos}
                 onSelectionChange={vi.fn()}
@@ -60,7 +60,7 @@ describe('SelectorJugadores', () => {
 
     it('no permite elegir un mismo jugador como titular y suplente', () => {
         render(
-            <SelectorJugadores
+            <PlayersSelect
                 jugadores={mockJugadores}
                 comportamientos={mockComportamientos}
                 onSelectionChange={vi.fn()}
@@ -85,9 +85,9 @@ describe('SelectorJugadores', () => {
 
     it('emite onSelectionChange con isFormValid=true cuando se seleccionan 3 titulares y 3 suplentes', () => {
         const handleSelectionChange = vi.fn();
-        
+
         render(
-            <SelectorJugadores
+            <PlayersSelect
                 jugadores={mockJugadores}
                 comportamientos={mockComportamientos}
                 onSelectionChange={handleSelectionChange}
@@ -122,7 +122,7 @@ describe('SelectorJugadores', () => {
 
     it('permite deseleccionar un titular clickeando dos veces sobre él', () => {
         render(
-            <SelectorJugadores
+            <PlayersSelect
                 jugadores={mockJugadores}
                 comportamientos={mockComportamientos}
                 onSelectionChange={vi.fn()}

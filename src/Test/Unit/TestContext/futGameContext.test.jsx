@@ -60,20 +60,13 @@ describe('FutGameProvider & useFutGameWSocket', () => {
 
   describe('Manejo de Eventos WebSocket', () => {
     it('actualiza los clubes cuando llega el evento inicio_partido', async () => {
-      sessionStorage.setItem('listaClubes', JSON.stringify([
-        { club_id: 1, nombre: 'Club Local', avatar: 'local.png' },
-        { club_id: 2, nombre: 'Club Visitante', avatar: 'visitante.png' }
-      ]));
-
       const { result } = renderHook(() => useFutGameWSocket(), { wrapper });
 
-      // Conectar
       let promise;
       act(() => {
         promise = result.current.conectarPartido(10);
       });
 
-      // Disparar evento connected
       act(() => {
         if (eventListeners['connected']) {
           eventListeners['connected'].forEach(cb => cb());
@@ -86,11 +79,11 @@ describe('FutGameProvider & useFutGameWSocket', () => {
 
       expect(result.current.partidoId).toBe(10);
 
-      // Simular inicio de partido
+      // Simular mensaje ws inicio_partido
       const mockPayload = {
         evento: 'inicio_partido',
-        club_izquierda: { club_id: 1, nombre: 'Local', titulares: [], suplentes: [] },
-        club_derecha: { club_id: 2, nombre: 'Visitante', titulares: [], suplentes: [] }
+        club_izquierda: { club_id: 1, nombre: 'Club Local', avatar: 'local.png', titulares: [], suplentes: [] },
+        club_derecha: { club_id: 2, nombre: 'Club Visitante', avatar: 'visitante.png', titulares: [], suplentes: [] }
       };
 
       act(() => {

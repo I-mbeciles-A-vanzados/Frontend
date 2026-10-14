@@ -21,8 +21,8 @@ describe('UserContextProv', () => {
 
             expect(result.current.token).toBeNull();
             expect(result.current.clubInfo).toBeNull();
-            expect(result.current.behaviors).toBeNull();
-            expect(result.current.players).toBeNull();
+            expect(result.current.comportamientos).toBeNull();
+            expect(result.current.jugadores).toBeNull();
         });
 
         it('inicializa token cuando existe en localStorage', () => {
@@ -43,18 +43,18 @@ describe('UserContextProv', () => {
 
         it('inicializa objetos y arrays parseando JSON desde localStorage', () => {
             const mockClub = { nombre: 'Belgrano' };
-            const mockBehaviors = [{ id: 1, nombre: 'Presión alta' }];
-            const mockPlayers = [{ id: 10, nombre: 'Messi' }];
+            const mockComportamientos = [{ id: 1, nombre: 'Presión alta' }];
+            const mockJugadores = [{ id: 10, nombre: 'Messi' }];
 
             localStorage.setItem('clubInfo', JSON.stringify(mockClub));
-            localStorage.setItem('behaviors', JSON.stringify(mockBehaviors));
-            localStorage.setItem('players', JSON.stringify(mockPlayers));
+            localStorage.setItem('comportamientos', JSON.stringify(mockComportamientos));
+            localStorage.setItem('jugadores', JSON.stringify(mockJugadores));
 
             const { result } = renderHook(() => useUserContext(), { wrapper });
 
             expect(result.current.clubInfo).toEqual(mockClub);
-            expect(result.current.behaviors).toEqual(mockBehaviors);
-            expect(result.current.players).toEqual(mockPlayers);
+            expect(result.current.comportamientos).toEqual(mockComportamientos);
+            expect(result.current.jugadores).toEqual(mockJugadores);
         });
 
         it('maneja errores de lectura en localStorage para token de forma segura', () => {
@@ -117,7 +117,7 @@ describe('UserContextProv', () => {
                 if (key === 'listaClubes') {
                     throw new Error('Access Denied');
                 }
-                return null; // O el valor por defecto para el resto de los estados (token, behaviors, etc.)
+                return null; // O el valor por defecto para el resto de los estados (token, comportamientos, etc.)
             });
 
             const { result } = renderHook(() => useUserContext(), { wrapper });
@@ -165,38 +165,38 @@ describe('UserContextProv', () => {
             expect(localStorage.getItem('clubInfo')).toBeNull();
         });
 
-        it('guarda behaviors en localStorage solo si tiene elementos y lo remueve si está vacío', () => {
+        it('guarda comportamientos en localStorage solo si tiene elementos y lo remueve si está vacío', () => {
             const { result } = renderHook(() => useUserContext(), { wrapper });
 
             // Setear array con contenido
             act(() => {
-                result.current.setBehaviors([{ id: 1, nombre: 'Presión alta' }]);
+                result.current.setComportamientos([{ id: 1, nombre: 'Presión alta' }]);
             });
-            expect(localStorage.getItem('behaviors')).toBe(
+            expect(localStorage.getItem('comportamientos')).toBe(
                 JSON.stringify([{ id: 1, nombre: 'Presión alta' }])
             );
 
             // Setear array vacío
             act(() => {
-                result.current.setBehaviors([]);
+                result.current.setComportamientos([]);
             });
-            expect(localStorage.getItem('behaviors')).toBeNull();
+            expect(localStorage.getItem('comportamientos')).toBeNull();
         });
 
-        it('guarda players en localStorage cuando tiene contenido', () => {
+        it('guarda jugadores en localStorage cuando tiene contenido', () => {
             const { result } = renderHook(() => useUserContext(), { wrapper });
 
             act(() => {
-                result.current.setPlayers([{ id: 10, nombre: 'Messi' }]);
+                result.current.setJugadores([{ id: 10, nombre: 'Messi' }]);
             });
-            expect(localStorage.getItem('players')).toBe(
+            expect(localStorage.getItem('jugadores')).toBe(
                 JSON.stringify([{ id: 10, nombre: 'Messi' }])
             );
 
             act(() => {
-                result.current.setPlayers(null);
+                result.current.setJugadores(null);
             });
-            expect(localStorage.getItem('players')).toBeNull();
+            expect(localStorage.getItem('jugadores')).toBeNull();
         });
 
         it('guarda listaClubes serializado en sessionStorage al actualizar el estado', () => {

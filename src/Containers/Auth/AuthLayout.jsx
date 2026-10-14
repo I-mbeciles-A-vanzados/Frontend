@@ -8,17 +8,17 @@ import escudoDefault from '../../Images/Shields/escudo1.png';
 
 const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError, setMensajeError }) => {
   
-  const [modoAuth, setModoAuth] = useState('registro');
-  const cambiarModoAuth = (nuevoModo) => {
-    if (nuevoModo !== modoAuth){
-      setModoAuth(nuevoModo);
+  const [modoAutentificacion, setModoAutentificacion] = useState('registro');
+  const cambiarModoAutentificacion = (nuevoModo) => {
+    if (nuevoModo !== modoAutentificacion){
+      setModoAutentificacion(nuevoModo);
       if (setMensajeError) {
-        setMensajeError(''); // 🧹 Limpia el mensaje de error
+        setMensajeError('');
       }
     }
   };
 
-  const [formInfo, setFormInfo] = useState({
+  const [formularioInfo, setFormularioInfo] = useState({
     nombre: '',
     email: '',
     contrasena: '',
@@ -27,33 +27,33 @@ const AuthLayout = ({ manejarEnviarForm, enviando, mensajeError, setMensajeError
   });
 
   const manejarEnviar = (datosFormulario) => {
-    manejarEnviarForm(datosFormulario, modoAuth);
+    manejarEnviarForm(datosFormulario, modoAutentificacion);
   };
 
   return (
     <div className="fondo">
       <div className="tarjetas-form">
         
-        {modoAuth === 'registro' && (
+        {modoAutentificacion === 'registro' && (
           /* Tarjeta de la IZQUIERDA (previsualizacion de cub) */
           <div className="tarjeta-club">
             <ClubCard 
-              nombreClub={formInfo.nombreClub} 
-              escudoSeleccionado={formInfo.escudoClub} 
+              nombreClub={formularioInfo.nombreClub} 
+              escudoSeleccionado={formularioInfo.escudoClub} 
             />
           </div>
         )}
 
           {/* Tarjeta de la DERECHA (formulario de registro) */}
           <div className="tarjeta-registro">
-            <Header modoAuth={modoAuth} setModoAuth={cambiarModoAuth} />
+            <Header modoAutentificacion={modoAutentificacion} setModoAutentificacion={cambiarModoAutentificacion} />
 
             {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
 
-          {modoAuth === 'registro' ? (
+          {modoAutentificacion === 'registro' ? (
             <RegisterForm 
-              formInfo={formInfo}
-              setFormInfo={setFormInfo}
+              formularioInfo={formularioInfo}
+              setFormularioInfo={setFormularioInfo}
               manejarEnviarForm={manejarEnviar} 
               enviando={enviando}
             />
