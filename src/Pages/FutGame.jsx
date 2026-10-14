@@ -1,5 +1,5 @@
 import FutGameContainer from "../Containers/FutGame/FutGameContainer"
 
-export default function Authentication() {
+export default function FutGame() {
     return <FutGameContainer/>
 }
