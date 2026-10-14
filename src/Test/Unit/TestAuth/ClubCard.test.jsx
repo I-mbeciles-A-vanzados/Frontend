@@ -11,10 +11,10 @@ describe('ClubCard', () => {
     expect(screen.getByAltText("Escudo del club")).toHaveAttribute("src", "escudo.png");
   });
 
-  it('muestra el texto "Seleeciona un escudo" y no la imagen cuando no hay escudo seleccionado', () => {
+  it('muestra el texto "Selecciona un Logo" y no la imagen cuando no hay escudo seleccionado', () => {
     render(<ClubCard nombreClub="Belgrano" escudoSeleccionado="" />);
 
-    expect(screen.getByText('Seleeciona un escudo')).toBeInTheDocument();
+    expect(screen.getByText('Selecciona un Logo')).toBeInTheDocument();
     expect(screen.queryByAltText('Escudo del club')).not.toBeInTheDocument();
   });
 
