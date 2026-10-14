@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useUserContext } from '../../Context/createContext';
 import { useFutGameWSocket } from '../../Context/createContext';
 
+import '../../Styles/FutGame/FutGame.css';
 import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {
