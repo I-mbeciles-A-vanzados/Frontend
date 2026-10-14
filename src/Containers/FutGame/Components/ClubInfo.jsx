@@ -1,6 +1,4 @@
 {/* CLUB INFO */}
-import '../../../Styles/FutGame.css';
-
 export default function ClubInfo({nombreClub, clubId, currentClubId, jugadoresTitulares = [], jugadoresSuplentes = [], comportamientos = [], isClubDerecha}) {
   return (
     <div className={`sett-club-info ${isClubDerecha ? 'sett-right-club' : 'sett-left-club'}`}>
