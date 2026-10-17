@@ -214,11 +214,26 @@
   font-size: 1rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.6rem;
   white-space: nowrap;
   overflow:hidden;
   text-overflow: ellipsis;
   padding: 0.125rem 0.5rem;
   background-color: rgba(0, 0, 0, 0.4);
-  border-radius: 0.25rem;
+  border-radius: 0.5rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tarjeta-escuderia-escudo-placeholder {
+  font-family: var(--font-display);
+  color: #f2faab;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
 }

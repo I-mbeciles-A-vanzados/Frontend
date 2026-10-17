@@ -10,6 +10,9 @@ import escudo7 from '../../../Images/Shields/escudo7.png';
 import escudo8 from '../../../Images/Shields/escudo8.png';
 
 const RegisterForm = ({ formularioInfo, setFormularioInfo, manejarEnviarForm, enviando }) => {
+  // Validación si se ha seleccionado un escudo
+  const escudoValido = Boolean(formularioInfo.escudoClub);
+
   const escudosDisponibles = [
     escudo1,
     escudo3,
@@ -44,7 +47,7 @@ const RegisterForm = ({ formularioInfo, setFormularioInfo, manejarEnviarForm, en
   const nombreValido = (formularioInfo.nombre || '').trim() !== '';
   const contrasenaValida = (formularioInfo.contrasena || '').trim().length >= 6;
   const nombreClubValido = (formularioInfo.nombreClub || '').trim() !== '';
-  const formularioValido = emailValido && nombreValido && contrasenaValida && nombreClubValido;
+  const formularioValido = emailValido && nombreValido && contrasenaValida && nombreClubValido && escudoValido;
 
   return (
     <form onSubmit={manejarEnvio} className="formulario">
