@@ -7,6 +7,7 @@ import { FutGameProvider } from './Context/futGameContext';
 import Home from "./Pages/Home";
 import Authentication from "./Pages/Auth";
 import FutGame from "./Pages/FutGame";
+import LeagueLobby from "./Pages/LeagueLobby";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
               <Route path="/authentication" element={<Authentication />} />
               <Route path='/home' element={<Home/>}/>
               <Route path="/partido/:partidoId" element={<FutGame />}/>
+              <Route path = "/liga/:ligaId" elemnt={<LeagueLobby />}/>
             </Routes>
           </ClubWSProv>
         </FutGameProvider>
