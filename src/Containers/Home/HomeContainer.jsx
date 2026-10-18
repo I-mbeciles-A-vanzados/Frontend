@@ -331,7 +331,11 @@ export default function HomeContainer() {
                 onCrearLiga={handlerCrearLiga}
                 jugadores={jugadores}
                 comportamientos={comportamientos}
-                clubId={clubInfo.id}
+                /*
+                    usamos '?.' ya que clubInfo puede ser null durante el renderizado o en los tests. 
+                    Esto evita un 'TypeError' al leer 'id' de null.
+                */
+                clubId={clubInfo?.id}
             />
         </div>
     );
