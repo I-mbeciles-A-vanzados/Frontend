@@ -14,10 +14,6 @@ export default function ModalLeagueCreate({
     comportamientos = [],
     clubId = null,
 }) {
-    if (!isOpen) {
-        return null;
-    }
-
     const [nombreLiga, setNombreLiga] = useState("");
     const [duracionPartido, setDuracionPartido] = useState("");
     const [minClubes, setMinClubes] = useState("");
@@ -33,6 +29,10 @@ export default function ModalLeagueCreate({
         comportamientosSeleccionados: {},
         isFormValid: false,
     });
+
+    if (!isOpen) {
+        return null;
+    }
 
     /*
         ========== VALIDACIONES ==========
@@ -116,6 +116,7 @@ export default function ModalLeagueCreate({
             handleCerrar();
         } catch (err) {
             console.error("Error al crear la liga:", err);
+            setMensajeError("Ocurrió un error al crear la liga, inténtalo de nuevo.");
         }
     }
 
