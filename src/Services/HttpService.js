@@ -64,30 +64,11 @@ const registrarClub = async (nombreClub, avatar, token) => {
     ========== LIGAS ==========
 */
 
-// Endpoint para crear una liga
-const crearLiga = async (
-  nombreLiga,
-  duracionPartido,
-  minEquipos,
-  maxEquipos,
-  esPrivada,
-  contraseña,
-  clubId,
-  token) => {
-  const res = await api.post("/Ligas",
-    {
-      nombre_liga: nombreLiga,
-      duracion_partido: duracionPartido,
-      min_equipos: minEquipos,
-      max_equipos: maxEquipos,
-      privada: esPrivada,
-      contrasena: contraseña,
-      club_id: clubId,
-      seleccion: {
-        titulares,
-        suplentes
-      }
-    },
+// Endpoint para crear una liga. Recibe el objeto ya armado por ModalLeagueCreate
+const crearLiga = async (ligaData, token) => {
+  const res = await api.post(
+    "/Ligas",
+    ligaData,
     {
       headers: {
         Authorization: `Bearer ${token}`
