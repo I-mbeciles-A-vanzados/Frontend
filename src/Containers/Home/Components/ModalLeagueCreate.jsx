@@ -54,12 +54,12 @@ export default function ModalLeagueCreate({
             errores.push("La duración del partido debe estar entre 1 y 30 minutos.");
         }
 
-        if (!minClubes || minimoClubes < 3 || minimoClubes > 9) {
+        if (!minClubes || minimoClubes < 3 || minimoClubes > 10) {
             errores.push("El mínimo de clubes debe estar entre 3 y 9.");
         }
 
-        if (!maxClubes || maximoClubes <= minimoClubes || maximoClubes > 10) {
-            errores.push("El máximo de clubes debe ser mayor al mínimo y no superar 10.");
+        if (!maxClubes || maximoClubes <= minimoClubes || maximoClubes > 11) {
+            errores.push("El máximo de clubes debe ser mayor al mínimo y no superar 11.");
         }
 
         if (privada && !contraseña.trim()) {
