@@ -65,12 +65,37 @@ const registrarClub = async (nombreClub, avatar, token) => {
 */
 
 // Endpoint para crear una liga
-/* Hasta que no sea necesario estara comentado para aumentar el coverage
-const crearLiga = async (ligaData) => {
-  const res = await api.post("/ligas", ligaData)
+const crearLiga = async (
+  nombreLiga,
+  duracionPartido,
+  minEquipos,
+  maxEquipos,
+  esPrivada,
+  contraseña,
+  clubId,
+  token) => {
+  const res = await api.post("/Ligas",
+    {
+      nombre_liga: nombreLiga,
+      duracion_partido: duracionPartido,
+      min_equipos: minEquipos,
+      max_equipos: maxEquipos,
+      privada: esPrivada,
+      contrasena: contraseña,
+      club_id: clubId,
+      seleccion: {
+        titulares,
+        suplentes
+      }
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
   return res.data
 }
-*/
 
 /*
     ========== CLUB ==========
@@ -221,7 +246,7 @@ const HttpService = {
   registrarUsuario,
   registrarClub,
   login,
-  //crearLiga,
+  crearLiga,
   obtenerClub,
   obtenerComportamientos,
   obtenerJugadores,
