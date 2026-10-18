@@ -46,7 +46,7 @@ export default function ModalLeagueCreate({
         /*
             ========= MENSAJES DE ERROR =========
         */
-        if (!nombreLiga.trim()) {
+        if (!nombreLiga) {
             errores.push("El nombre de la liga es obligatorio.");
         }
 
@@ -62,7 +62,7 @@ export default function ModalLeagueCreate({
             errores.push("El máximo de clubes debe ser mayor al mínimo y no superar 11.");
         }
 
-        if (privada && !contraseña.trim()) {
+        if (privada && !contraseña) {
             errores.push("La contraseña es obligatoria para una liga privada.");
         }
 
@@ -185,7 +185,7 @@ export default function ModalLeagueCreate({
                             id="min-clubes"
                             type="number"
                             className="campo-input"
-                            placeholder="minimo 3"
+                            placeholder="minimo 3 clubes"
                             min={3}
                             value={minClubes}
                             onChange={(e) => {
@@ -202,7 +202,8 @@ export default function ModalLeagueCreate({
                             id="max-clubes"
                             type="number"
                             className="campo-input"
-                            min={3}
+                            min={4}
+                            placeholder="maximo 10 clubes"
                             value={maxClubes}
                             onChange={(e) => {
                                 setMaxClubes(e.target.value);
