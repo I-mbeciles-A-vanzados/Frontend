@@ -1,0 +1,341 @@
+/*
+    Estilos del modal para crear una liga (ModalLeagueCreate.jsx).
+
+    Se reutilizan los estilos de los modales existentes:
+    - Overlay / contenedor / campos: ModalPlayersCreate.css
+    - Selector de jugadores (PlayersSelect): ModalFriendlyInvite.css
+    El acento verde (#00FF66) se mantiene para quedar coherente con el
+    selector de jugadores que se reutiliza dentro de este modal.
+*/
+
+/* ===== OVERLAY ===== */
+.div-modalCrearLiga {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+/* ===== CONTENEDOR ===== */
+.div-formCrearLiga {
+    background-color: #1e1e2e;
+    border: 1px solid #313145;
+    border-radius: 14px;
+    padding: 32px;
+    width: 90%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    color: #e0e0f0;
+}
+
+/* ===== TÍTULO ===== */
+.div-formCrearLiga .modal-titulo {
+    margin: 0 0 24px 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* ===== CAMPOS ===== */
+.div-formCrearLiga .campo-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.div-formCrearLiga .campo-label {
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: #a0a0c0;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.div-formCrearLiga .campo-input {
+    background-color: #2b2b3d;
+    border: 1px solid #3a3a55;
+    border-radius: 8px;
+    color: #e0e0f0;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.div-formCrearLiga .campo-input:focus {
+    border-color: #00FF66;
+    box-shadow: 0 0 0 3px rgba(0, 255, 102, 0.18);
+    background-color: #2b2b3d;
+}
+
+.div-formCrearLiga .campo-input::placeholder {
+    color: #55556a;
+}
+
+/* ===== TOGGLE "PRIVADA" ===== */
+.div-formCrearLiga .campo-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 999px;
+    background-color: #3a3a55;
+    border: 1px solid #4a4a68;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.div-formCrearLiga .campo-toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #e0e0f0;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.div-formCrearLiga .campo-toggle:checked {
+    background-color: #00FF66;
+    border-color: #00FF66;
+}
+
+.div-formCrearLiga .campo-toggle:checked::after {
+    transform: translateX(22px);
+    background-color: #093314;
+}
+
+.div-formCrearLiga .campo-toggle:focus-visible {
+    box-shadow: 0 0 0 3px rgba(0, 255, 102, 0.25);
+}
+
+/* ===== ERROR DEL BACKEND ===== */
+.div-formCrearLiga .campo-error {
+    margin: 0 0 16px 0;
+    padding: 10px 14px;
+    background-color: rgba(248, 113, 113, 0.12);
+    border: 1px solid #f8717160;
+    border-radius: 8px;
+    color: #f87171;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ===== SELECTOR DE JUGADORES (PlayersSelect) ===== */
+/* Copiado de ModalFriendlyInvite.css, scopeado al modal para no pisar otros */
+
+.div-formCrearLiga .selector-jugadores-container {
+    margin-bottom: 8px;
+}
+
+.div-formCrearLiga .modal-subtitulo {
+    font-family: 'Inter', sans-serif;
+    color: #a0d4b4;
+    font-size: 0.95rem;
+    text-align: center;
+    margin: 0 0 10px 0;
+}
+
+.div-formCrearLiga .fase-selector {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 6px;
+    border-radius: 12px;
+}
+
+.div-formCrearLiga .btn-fase {
+    flex: 1;
+    background-color: transparent;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    color: #a0d4b4;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.div-formCrearLiga .btn-fase:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.div-formCrearLiga .btn-fase.active {
+    background-color: #00FF66;
+    color: #093314;
+}
+
+.div-formCrearLiga .btn-fase:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.div-formCrearLiga .jugadores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.div-formCrearLiga .jugador-item {
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.div-formCrearLiga .jugador-item:hover:not(.is-disabled) {
+    background-color: rgba(0, 255, 102, 0.1);
+    border-color: rgba(0, 255, 102, 0.4);
+}
+
+.div-formCrearLiga .jugador-item.is-titular {
+    background-color: rgba(0, 255, 102, 0.15);
+    border-color: #00FF66;
+}
+
+.div-formCrearLiga .jugador-item.is-suplente {
+    background-color: rgba(0, 150, 255, 0.15);
+    border-color: #0096FF;
+}
+
+.div-formCrearLiga .jugador-item.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.div-formCrearLiga .jugador-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.div-formCrearLiga .jugador-dorsal {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #00FF66;
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.div-formCrearLiga .jugador-nombre {
+    color: #FFFFFF;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.div-formCrearLiga .jugador-status {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: right;
+    color: #a0d4b4;
+}
+
+.div-formCrearLiga .jugador-item.is-titular .jugador-status {
+    color: #00FF66;
+}
+
+.div-formCrearLiga .jugador-item.is-suplente .jugador-status {
+    color: #0096FF;
+}
+
+/* Selector de comportamiento de cada titular (sin estilos previos en el proyecto) */
+.div-formCrearLiga .jugador-comportamiento {
+    margin-top: 6px;
+}
+
+.div-formCrearLiga .select-comportamiento {
+    width: 100%;
+    background-color: #1e1e2e;
+    border: 1px solid #3a3a55;
+    border-radius: 8px;
+    color: #e0e0f0;
+    font-size: 0.82rem;
+    padding: 6px 8px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.div-formCrearLiga .select-comportamiento:focus {
+    border-color: #00FF66;
+    box-shadow: 0 0 0 2px rgba(0, 255, 102, 0.18);
+}
+
+/* ===== BOTONES ===== */
+.div-formCrearLiga .modal-acciones {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.div-formCrearLiga .btn-crearLiga {
+    flex: 1;
+    padding: 11px 0;
+    background: linear-gradient(135deg, #00FF66, #00cc52);
+    color: #093314;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+}
+
+.div-formCrearLiga .btn-crearLiga:hover:not(:disabled) {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+.div-formCrearLiga .btn-crearLiga:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.div-formCrearLiga .btn-noCrearLiga {
+    flex: 1;
+    padding: 11px 0;
+    background: transparent;
+    color: #a0a0c0;
+    border: 1px solid #3a3a55;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.div-formCrearLiga .btn-noCrearLiga:hover {
+    background-color: #2b2b3d;
+    color: #e0e0f0;
+}
