@@ -443,7 +443,7 @@ describe('HomeContainer', () => {
 
         // Llenar el formulario básico
         fireEvent.change(document.getElementById('nombre-liga'), { target: { value: 'Chiqui Tapia Boton' } });
-        fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '15' } });
+        fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '10' } });
         fireEvent.change(document.getElementById('min-clubes'), { target: { value: '3' } });
         fireEvent.change(document.getElementById('max-clubes'), { target: { value: '8' } });
 
@@ -478,7 +478,7 @@ describe('HomeContainer', () => {
             expect(HttpService.crearLiga).toHaveBeenCalledWith(
                 expect.objectContaining({
                     nombre_liga: 'Chiqui Tapia Boton',
-                    duracion_partido: '15',
+                    duracion_partido: '10',
                     min_equipos: '3',
                     max_equipos: '8',
                 }),
@@ -520,7 +520,7 @@ describe('HomeContainer', () => {
 
         // Llenar el formulario básico
         fireEvent.change(document.getElementById('nombre-liga'), { target: { value: 'Nueva Liga' } });
-        fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '15' } });
+        fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '10' } });
         fireEvent.change(document.getElementById('min-clubes'), { target: { value: '3' } });
         fireEvent.change(document.getElementById('max-clubes'), { target: { value: '8' } });
 

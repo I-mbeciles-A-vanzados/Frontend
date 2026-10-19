@@ -31,7 +31,7 @@ vi.mock('../../../Containers/Home/Components/PlayersSelect.jsx', () => ({
 */
 const fillValidForm = () => {
     fireEvent.change(document.getElementById('nombre-liga'), { target: { value: 'Chiqui Tapia Boton' } });
-    fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '20' } });
+    fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '10' } });
     fireEvent.change(document.getElementById('min-clubes'), { target: { value: '3' } });
     fireEvent.change(document.getElementById('max-clubes'), { target: { value: '8' } });
 };
@@ -130,7 +130,7 @@ describe('ModalLeagueCreate', () => {
         fireEvent.change(document.getElementById('max-clubes'), { target: { value: '2' } });
 
         fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
-        expect(screen.getByText(/La duración del partido debe estar entre 1 y 30 minutos/i)).toBeInTheDocument();
+        expect(screen.getByText(/La duración del partido debe estar entre 1 y 10 minutos/i)).toBeInTheDocument();
         expect(handleCreate).not.toHaveBeenCalled();
     });
 
