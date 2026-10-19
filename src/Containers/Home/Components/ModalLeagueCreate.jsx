@@ -51,8 +51,8 @@ export default function ModalLeagueCreate({
             errores.push("El nombre de la liga es obligatorio.");
         }
 
-        if (!duracionPartido || duracion < 1 || duracion > 30) {
-            errores.push("La duración del partido debe estar entre 1 y 30 minutos.");
+        if (!duracionPartido || duracion < 1 || duracion > 10) {
+            errores.push("La duración del partido debe estar entre 1 y 10 minutos.");
         }
 
         if (!minClubes || minimoClubes < 3 || minimoClubes > 10) {
@@ -149,7 +149,7 @@ export default function ModalLeagueCreate({
             case 'duracion':
                 // Usamos el Number para convertir el valor a número y validar correctamente
                 const tiempo = Number(valor);
-                return valor !== '' && (isNaN(tiempo) || tiempo < 1 || tiempo > 30);
+                return valor !== '' && (isNaN(tiempo) || tiempo < 1 || tiempo > 10);
             case 'min':
                 const min = Number(valor);
                 return valor !== '' && (isNaN(min) || min < 3 || min > 10);
@@ -197,7 +197,7 @@ export default function ModalLeagueCreate({
                             // inputMode="numeric" para que solo se pueda ingresar números
                             inputMode="numeric"
                             className={`campo-input ${esCampoInvalido('duracion', duracionPartido) ? 'campo-input-error' : ''}`}
-                            placeholder="minimo 1, maximo 30"
+                            placeholder="minimo 1, maximo 10 minutos"
                             value={duracionPartido}
                             onChange={(e) => {
                                 setDuracionPartido(e.target.value);
