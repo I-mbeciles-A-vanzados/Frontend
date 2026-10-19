@@ -39,9 +39,10 @@ export default function ModalLeagueCreate({
     */
     const obtenerErroresFormulario = () => {
         const errores = [];
-        const duracion = duracionPartido;
-        const minimoClubes = minClubes;
-        const maximoClubes = maxClubes;
+        // Convertimos los valores a números para validarlos correctamente
+        const duracion = Number(duracionPartido);
+        const minimoClubes = Number(minClubes);
+        const maximoClubes = Number(maxClubes);
 
         /*
             ========= MENSAJES DE ERROR =========
@@ -59,7 +60,7 @@ export default function ModalLeagueCreate({
         }
 
         if (!maxClubes || maximoClubes <= minimoClubes || maximoClubes > 11) {
-            errores.push("El máximo de clubes debe ser mayor al mínimo y no superar 11.");
+            errores.push("El máximo de clubes debe ser mayor al mínimo y no superar 10.");
         }
 
         if (privada && !contraseña) {
@@ -137,6 +138,32 @@ export default function ModalLeagueCreate({
         onClose();
     }
 
+    /*
+        Validación individual de cada campo.
+        Solo muestra error si el campo tiene valor.
+    */
+    const esCampoInvalido = (campo, valor) => {
+        switch (campo) {
+            case 'nombre':
+                return valor === '';
+            case 'duracion':
+                // Usamos el Number para convertir el valor a número y validar correctamente
+                const tiempo = Number(valor);
+                return valor !== '' && (isNaN(tiempo) || tiempo < 1 || tiempo > 30);
+            case 'min':
+                const min = Number(valor);
+                return valor !== '' && (isNaN(min) || min < 3 || min > 10);
+            case 'max':
+                const max = Number(valor);
+                const minC = Number(minClubes);
+                return valor !== '' && (isNaN(max) || max > 11 || (minC && max <= minC));
+            case 'contrasena':
+                return privada && valor === '';
+            default:
+                return false;
+        }
+    };
+
     return (
         <div className="div-modalCrearLiga">
             <div className="div-formCrearLiga">
@@ -151,7 +178,8 @@ export default function ModalLeagueCreate({
                         <input
                             id="nombre-liga"
                             type="text"
-                            className="campo-input"
+                            // className con validación de error
+                            className={`campo-input ${esCampoInvalido('nombre', nombreLiga) ? 'campo-input-error' : ''}`}
                             value={nombreLiga}
                             onChange={(e) => {
                                 setNombreLiga(e.target.value);
@@ -165,11 +193,11 @@ export default function ModalLeagueCreate({
                         <label className="campo-label">Duración (en minutos) del Partido</label>
                         <input
                             id="duracion-partido"
-                            type="number"
-                            className="campo-input"
+                            type="text"
+                            // inputMode="numeric" para que solo se pueda ingresar números
+                            inputMode="numeric"
+                            className={`campo-input ${esCampoInvalido('duracion', duracionPartido) ? 'campo-input-error' : ''}`}
                             placeholder="minimo 1, maximo 30"
-                            min={1}
-                            max={30}
                             value={duracionPartido}
                             onChange={(e) => {
                                 setDuracionPartido(e.target.value);
@@ -183,10 +211,10 @@ export default function ModalLeagueCreate({
                         <label className="campo-label">Mínimo de Clubes</label>
                         <input
                             id="min-clubes"
-                            type="number"
-                            className="campo-input"
+                            type="text"
+                            inputMode="numeric"
+                            className={`campo-input ${esCampoInvalido('min', minClubes) ? 'campo-input-error' : ''}`}
                             placeholder="minimo 3 clubes"
-                            min={3}
                             value={minClubes}
                             onChange={(e) => {
                                 setMinClubes(e.target.value);
@@ -200,9 +228,9 @@ export default function ModalLeagueCreate({
                         <label className="campo-label">Máximo de Clubes</label>
                         <input
                             id="max-clubes"
-                            type="number"
-                            className="campo-input"
-                            min={4}
+                            type="text"
+                            inputMode="numeric"
+                            className={`campo-input ${esCampoInvalido('max', maxClubes) ? 'campo-input-error' : ''}`}
                             placeholder="maximo 10 clubes"
                             value={maxClubes}
                             onChange={(e) => {
@@ -233,7 +261,7 @@ export default function ModalLeagueCreate({
                                 <input
                                     id="contrasena"
                                     type="password"
-                                    className="campo-input"
+                                    className={`campo-input ${esCampoInvalido('contrasena', contraseña) ? 'campo-input-error' : ''}`}
                                     placeholder="Contraseña de la liga"
                                     value={contraseña}
                                     onChange={(e) => {
