@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 /*
     Componente que permite seleccionar jugadores titulares y suplentes para un amistoso
@@ -58,7 +58,25 @@ export default function PlayersSelect({
                 setTitularesIds([...titularesIds, jugadorId]);
             }
         } else {
-            if (isTitular) return;
+            /*
+                Al hacer click en un jugador titular =>
+                    * Se lo elimina de los titulares.
+                    * Se borra el comportamiento asignado.
+                    * Y se vuelve al paso de titualares para que pueda elegir otro.
+            */
+            if (isTitular) {
+                // Quitamos al jugador de la lista de titulares
+                setTitularesIds(titularesIds.filter(id => id !== jugadorId));
+
+                // Le borramos el comportamiento que tenía seleccionado
+                const copiaComportamiento = { ...comportamientosSeleccionados };
+                delete copiaComportamiento[jugadorId];
+                setComportamientosSeleccionados(copiaComportamiento);
+
+                setStep("TITULARES");
+
+                return;
+            }
 
             if (isSuplente) {
                 setSuplentesIds(suplentesIds.filter(id => id !== jugadorId));
@@ -108,7 +126,12 @@ export default function PlayersSelect({
                     if (step === "TITULARES") {
                         isDisabled = isSuplente || (!isTitular && titularesIds.length >= 3);
                     } else {
-                        isDisabled = isTitular || (!isSuplente && suplentesIds.length >= 3);
+                        /* 
+                            solo deshabilitar los que no son ni titulares ni suplentes
+                            y ya se alcanzó el máximo de suplentes.
+                            Los titulares quedan clickeables para poder deseleccionarlos.
+                        */
+                        isDisabled = !isTitular && !isSuplente && suplentesIds.length >= 3;
                     }
 
                     let statusClass = "";
