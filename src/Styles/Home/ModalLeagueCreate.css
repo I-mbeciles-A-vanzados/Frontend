@@ -85,6 +85,12 @@
     color: #55556a;
 }
 
+.div-formCrearLiga .campo-input-error,
+.div-formCrearLiga .campo-input-error:focus {
+    border-color: #f87171 !important;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18) !important;
+}
+
 /* ===== TOGGLE "PRIVADA" ===== */
 .div-formCrearLiga .campo-toggle {
     appearance: none;
