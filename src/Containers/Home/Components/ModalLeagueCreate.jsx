@@ -178,6 +178,7 @@ export default function ModalLeagueCreate({
                         <input
                             id="nombre-liga"
                             type="text"
+                            maxLength={30}
                             // className con validación de error
                             className={`campo-input ${esCampoInvalido('nombre', nombreLiga) ? 'campo-input-error' : ''}`}
                             value={nombreLiga}
@@ -261,6 +262,7 @@ export default function ModalLeagueCreate({
                                 <input
                                     id="contrasena"
                                     type="password"
+                                    maxLength={30}
                                     className={`campo-input ${esCampoInvalido('contrasena', contraseña) ? 'campo-input-error' : ''}`}
                                     placeholder="Contraseña de la liga"
                                     value={contraseña}
