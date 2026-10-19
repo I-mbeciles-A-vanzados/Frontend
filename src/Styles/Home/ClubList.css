@@ -50,6 +50,7 @@
 /* Cajitas de Clubes */
 .sett-club-card {
     width: 100%;
+    height: 60px;
     padding: 14px 18px; /* Un poco más de espacio interno */
     border: 1px solid rgba(0, 255, 102, 0.2);
     border-radius: 12px;

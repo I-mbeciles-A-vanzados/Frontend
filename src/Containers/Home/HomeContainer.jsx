@@ -37,6 +37,7 @@ export default function HomeContainer() {
         listaInvitacionesRecibidas,
         setListaInvitacionesRecibidas
     } = useUserContext();
+    const listaLigas = [];
 
     // Conexión WebSocket del partido
     const { conectarPartido, desconectarPartido } = useFutGameWSocket();
@@ -293,11 +294,9 @@ export default function HomeContainer() {
                 />
 
                 <LeaguesList
-                    ligas={listaClubes}
-                    ligaSeleccionadaId={clubInfo?.id}
-                    onUnirseClick={(club) => {
-                        setClubAInvitar(club);
-                        setIsModalInvitarOpen(true);
+                    ligas={listaLigas}
+                    onUnirseClick={() => {
+                        skip();
                     }}
                 />
             </div>

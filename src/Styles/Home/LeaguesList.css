@@ -8,7 +8,7 @@
     flex-direction: column;
     gap: 16px;
 
-    background-color: rgba(16, 50, 27, 0.6);
+    background-color: #798f2057;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 
@@ -50,50 +50,41 @@
 /* Cajitas de ligaes */
 .sett-liga-card {
     width: 100%;
-    padding: 14px 18px; /* Un poco más de espacio interno */
-    border: 1px solid rgba(0, 255, 102, 0.2);
+    min-height: 60px;
+    height: auto;
+    padding: 14px 18px;
+    border: 1px solid #798f20c5;
     border-radius: 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 16px; /* Separación limpia entre logo y nombre */
     box-sizing: border-box;
+    align-items: flex-start;
 
-    background-color: #093314;
+    background-color: #798f206a;
     color: #d6fee6;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
 }
 
 .sett-liga-card:hover {
-    background-color: #0a3d17;
+    background-color: #97ab449f;
     color: #FFFFFF;
-    border-color: rgba(0, 255, 102, 0.4);
-    box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
-    border-left: 3px solid #00FF66;
 }
 
-/* Estado activo/seleccionado */
-.sett-liga-card.selected {
-    background-color: #0d4d1d;
-    color: #1aff75;
-    border-color: #00FF66;
-    border-left: 3px solid #00FF66;
-    box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
-}
 
 /* Botón de Invitar */
-.sett-liga-card .sett-liga-invite {
-    margin-left: auto; /* Empuja el botón a la derecha */
+.sett-liga-card .sett-liga-unirse {
+    margin-left: auto;
     opacity: 0;
 }
 
-.sett-liga-card:hover .sett-liga-invite {
+.sett-liga-card:hover .sett-liga-unirse {
     opacity: 1;
 }
 
-.btn-invite {
-    background-color: #00FF66;
-    color: #093314;
+.btn-unirse {
+    background-color: #92eb25;
+    color: #2f3f05;
     border: none;
     border-radius: 6px;
     padding: 6px 12px;
@@ -101,4 +92,22 @@
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
+}
+
+.btn-unirse:hover {
+    background-color: #8cfc03;
+    box-shadow: 0 0 20px #cccc12;
+}
+
+
+.liga {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detalles-liga {
+    font-size: 0.85rem;
+    color: #a3e635;
+    padding: 0px 10px;
 }
