@@ -212,38 +212,38 @@ export default function ModalLeagueCreate({
                         />
                     </div>
 
-                    {/* Privada (toggle) */}
-                    <div className="campo-grupo">
-                        <label className="campo-label">Privada</label>
-                        <input
-                            id="privada"
-                            type="checkbox"
-                            className="campo-toggle"
-                            checked={privada}
-                            onChange={(e) => {
-                                setPrivada(e.target.checked);
-                                setMensajeError("");
-                            }}
-                        />
-                    </div>
-
-                    {/* Contraseña, solamente se muestra si la liga es priv */}
-                    {privada && (
-                        <div className="campo-grupo">
-                            <label className="campo-label">Contraseña</label>
+                    {/* Privada (toggle) y Contraseña */}
+                    <div className={`campo-grupo ${privada ? 'campo-grupo-privada' : ''}`}>
+                        <div className="privada-row">
+                            <label className="campo-label">Privada</label>
                             <input
-                                id="contrasena"
-                                type="text"
-                                className="campo-input"
-                                placeholder="Contraseña de la liga"
-                                value={contraseña}
+                                id="privada"
+                                type="checkbox"
+                                className="campo-toggle"
+                                checked={privada}
                                 onChange={(e) => {
-                                    setContraseña(e.target.value);
+                                    setPrivada(e.target.checked);
                                     setMensajeError("");
                                 }}
                             />
                         </div>
-                    )}
+                        {privada && (
+                            <div className="contrasena-field">
+                                <label className="campo-label">Contraseña</label>
+                                <input
+                                    id="contrasena"
+                                    type="text"
+                                    className="campo-input"
+                                    placeholder="Contraseña de la liga"
+                                    value={contraseña}
+                                    onChange={(e) => {
+                                        setContraseña(e.target.value);
+                                        setMensajeError("");
+                                    }}
+                                />
+                            </div>
+                        )}
+                    </div>
 
                     {/* Selección de jugadores */}
                     <PlayersSelect
