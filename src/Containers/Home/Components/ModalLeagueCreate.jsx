@@ -232,7 +232,7 @@ export default function ModalLeagueCreate({
                                 <label className="campo-label">Contraseña</label>
                                 <input
                                     id="contrasena"
-                                    type="text"
+                                    type="password"
                                     className="campo-input"
                                     placeholder="Contraseña de la liga"
                                     value={contraseña}
