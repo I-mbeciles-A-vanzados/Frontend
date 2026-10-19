@@ -128,6 +128,28 @@
     box-shadow: 0 0 0 3px rgba(0, 255, 102, 0.25);
 }
 
+/* ===== LAYOUT HORIZONTAL PRIVADA/CONTRASEÑA ===== */
+.div-formCrearLiga .campo-grupo-privada {
+    display: flex;
+    flex-direction: row;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.div-formCrearLiga .privada-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 120px;
+}
+
+.div-formCrearLiga .contrasena-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
 /* ===== ERROR DEL BACKEND ===== */
 .div-formCrearLiga .campo-error {
     margin: 0 0 16px 0;
