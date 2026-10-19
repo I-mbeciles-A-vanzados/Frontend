@@ -59,7 +59,7 @@ export default function ModalLeagueCreate({
             errores.push("El mínimo de clubes debe estar entre 3 y 9.");
         }
 
-        if (!maxClubes || maximoClubes <= minimoClubes || maximoClubes > 11) {
+        if (!maxClubes || maximoClubes <= minimoClubes || maximoClubes > 10) {
             errores.push("El máximo de clubes debe ser mayor al mínimo y no superar 10.");
         }
 
@@ -156,7 +156,7 @@ export default function ModalLeagueCreate({
             case 'max':
                 const max = Number(valor);
                 const minC = Number(minClubes);
-                return valor !== '' && (isNaN(max) || max > 11 || (minC && max <= minC));
+                return valor !== '' && (isNaN(max) || max > 10 || (minC && max <= minC));
             case 'contrasena':
                 return privada && valor === '';
             default:
