@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import HttpService from '../../../Services/HttpService.js';
 
 // Se hizo este bloque para resolver el problema de que se ejecuta primero el vi.mock
@@ -224,6 +224,66 @@ describe('HttpService.obtenerListaClubes', () => {
     await expect(HttpService.obtenerListaClubes(token)).rejects.toThrow(
       'Error al obtener la lista de clubes'
     );
+  });
+});
+
+/*
+  ========== TEST: LIGA ==========
+*/
+
+describe('HttpService.crearLiga', () => {
+  it('envía los datos de la liga a POST /Ligas con el token en headers', async () => {
+    const token = 'fake-token-liga';
+
+    const ligaData = {
+      nombre_liga: 'Chiqui Tapia Boton',
+      duracion_partido: '20',
+      min_equipos: '3',
+      max_equipos: '8',
+      privada: true,
+      club_id: 1,
+      contrasena: '1234',
+      seleccion: {
+        titulares: [
+          { id_jugador: 1, id_comportamiento: 101 },
+          { id_jugador: 2, id_comportamiento: 102 },
+          { id_jugador: 3, id_comportamiento: 103 },
+        ],
+        suplentes: [
+          { id_jugador: 4 },
+          { id_jugador: 5 },
+          { id_jugador: 6 },
+        ],
+      },
+    };
+
+    const respuestaMock = { liga_id: 99, mensaje: 'Liga creada' };
+
+    // Mockeamos la respuesta de axios.post para que devuelva la respuesta esperada
+    mockPost.mockResolvedValue({ data: respuestaMock });
+
+    // Llamamos a la función crearLiga
+    const result = await HttpService.crearLiga(ligaData, token);
+
+    // Verificamos que axios.post fue llamado con la URL correcta, los datos de la liga y los headers con el token
+    expect(mockPost).toHaveBeenCalledWith(
+      '/Ligas',
+      ligaData,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    // Verificamos que el resultado de la función sea igual a la respuesta mockeada
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si el servidor falla al crear la liga', async () => {
+    const token = 'fake-token-liga';
+    const ligaData = { nombre_liga: 'Chiqui Tapia Boton' };
+
+    // Mockeamos la respuesta de axios.post para que devuelva un error
+    mockPost.mockRejectedValue(new Error('Error al crear liga'));
+
+    // Verificamos que la función crearLiga lance un error al fallar la petición
+    await expect(HttpService.crearLiga(ligaData, token)).rejects.toThrow('Error al crear liga');
   });
 });
 

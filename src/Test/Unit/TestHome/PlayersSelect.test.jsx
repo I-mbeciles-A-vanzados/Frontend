@@ -78,9 +78,17 @@ describe('PlayersSelect', () => {
         fireEvent.change(selects[1], { target: { value: '102' } });
         fireEvent.change(selects[2], { target: { value: '101' } });
 
-        // Ahora estamos en SUPLENTES. Intentamos clickear un titular (debe estar deshabilitado).
+        // Ahora estamos en SUPLENTES. Los titulares NO están deshabilitados
+        // (se pueden clickear para deseleccionarlos y volver a TITULARES).
         const jugadorTitular = screen.getByText('Juan Pérez').closest('.jugador-item');
-        expect(jugadorTitular).toHaveClass('is-disabled');
+        expect(jugadorTitular).not.toHaveClass('is-disabled');
+
+        // Al hacer click en un titular desde SUPLENTES, se deselecciona
+        // y se vuelve al paso TITULARES
+        fireEvent.click(jugadorTitular);
+        expect(screen.getByText(/Paso 1: Selecciona 3 jugadores TITULARES/i)).toBeInTheDocument();
+        // El jugador ya no es titular
+        expect(jugadorTitular).not.toHaveClass('is-titular');
     });
 
     it('emite onSelectionChange con isFormValid=true cuando se seleccionan 3 titulares y 3 suplentes', () => {

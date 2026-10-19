@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
-import HttpService from '../../../Services/HttpService.js';
-import { UserContextProv } from '../../../Context/userContext.jsx';
 import { FutGameProvider } from '../../../Context/futGameContext.jsx';
+import { UserContextProv } from '../../../Context/userContext.jsx';
+import HttpService from '../../../Services/HttpService.js';
 
 /*
   * Se mockea HttpService para que los tests no hagan llamados HTTP reales.
@@ -17,6 +17,7 @@ vi.mock('../../../Services/HttpService.js', () => ({
         obtenerListaClubes: vi.fn(),
         crearJugador: vi.fn(),
         crearPartidoAmistoso: vi.fn(),
+        crearLiga: vi.fn(),
     },
 }));
 
@@ -36,7 +37,7 @@ const renderHome = () => render(
 beforeEach(() => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
         if (key === 'token') return 'mock-token';
-        return null; // Return null for clubInfo and others so JSON.parse doesn't break if not explicitly set
+        return null;
     });
     HttpService.obtenerClub.mockReset();
     HttpService.obtenerComportamientos.mockReset();
@@ -44,6 +45,7 @@ beforeEach(() => {
     HttpService.obtenerListaClubes.mockReset();
     HttpService.crearJugador.mockReset();
     HttpService.crearPartidoAmistoso.mockReset();
+    HttpService.crearLiga.mockReset();
 });
 
 /*
@@ -405,6 +407,150 @@ describe('HomeContainer', () => {
 
         await waitFor(() => {
             expect(consoleSpy).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'River' }));
+        });
+        consoleSpy.mockRestore();
+    });
+
+    it('crea una liga exitosamente cuando el modal de crear liga es enviado', async () => {
+        // Mockeamos las respuestas de la API
+        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
+        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
+        HttpService.obtenerJugadores.mockResolvedValue([
+            { jugador_id: 1, nombre_jugador: 'J1', dorsal: 1 },
+            { jugador_id: 2, nombre_jugador: 'J2', dorsal: 2 },
+            { jugador_id: 3, nombre_jugador: 'J3', dorsal: 3 },
+            { jugador_id: 4, nombre_jugador: 'J4', dorsal: 4 },
+            { jugador_id: 5, nombre_jugador: 'J5', dorsal: 5 },
+            { jugador_id: 6, nombre_jugador: 'J6', dorsal: 6 }
+        ]);
+        HttpService.obtenerComportamientos.mockResolvedValue([{ comportamiento_id: 101, nombre: 'C1', codigo: 'c1' }]);
+        HttpService.crearLiga.mockResolvedValue({ liga_id: 99, nombre: 'Chiqui Tapia Boton' });
+
+        // Renderizamos el HomeContainer
+        renderHome();
+
+        // Esperamos a que el club se cargue
+        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+
+        // Abrir el modal de crear liga
+        const btnCrearLiga = screen.getByRole('button', { name: /crear liga/i });
+        fireEvent.click(btnCrearLiga);
+
+        // Esperamos a que el modal se abra
+        await waitFor(() => {
+            expect(screen.getByText('Creación de Liga')).toBeInTheDocument();
+        });
+
+        // Llenar el formulario básico
+        fireEvent.change(document.getElementById('nombre-liga'), { target: { value: 'Chiqui Tapia Boton' } });
+        fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '10' } });
+        fireEvent.change(document.getElementById('min-clubes'), { target: { value: '3' } });
+        fireEvent.change(document.getElementById('max-clubes'), { target: { value: '8' } });
+
+        // Seleccionar 3 titulares
+        fireEvent.click(screen.getByText('J1'));
+        fireEvent.click(screen.getByText('J2'));
+        fireEvent.click(screen.getByText('J3'));
+
+        // Asignar comportamientos a los titulares
+        await waitFor(() => {
+            const selects = screen.getAllByRole('combobox');
+            expect(selects.length).toBeGreaterThan(0);
+        });
+
+        // Asignar comportamiento 101 a los 3 titulares
+        const selects = screen.getAllByRole('combobox');
+        fireEvent.change(selects[0], { target: { value: '101' } });
+        fireEvent.change(selects[1], { target: { value: '101' } });
+        fireEvent.change(selects[2], { target: { value: '101' } });
+
+        // Seleccionar 3 suplentes
+        fireEvent.click(screen.getByText('J4'));
+        fireEvent.click(screen.getByText('J5'));
+        fireEvent.click(screen.getByText('J6'));
+
+        // Enviar el formulario
+        const btnSubmit = document.querySelector('.btn-crearLiga');
+        fireEvent.click(btnSubmit);
+
+        // Esperamos a que la función crearLiga sea llamada con los datos correctos
+        await waitFor(() => {
+            expect(HttpService.crearLiga).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    nombre_liga: 'Chiqui Tapia Boton',
+                    duracion_partido: '10',
+                    min_equipos: '3',
+                    max_equipos: '8',
+                }),
+                'mock-token'
+            );
+        });
+    });
+
+    it('maneja error al crear liga y lo registra en console.log', async () => {
+        // Mockeamos console.log para verificar que se llame con el error
+        const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+        // Mockeamos las respuestas de la API
+        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
+        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
+        HttpService.obtenerJugadores.mockResolvedValue([
+            { jugador_id: 1, nombre_jugador: 'J1', dorsal: 1 },
+            { jugador_id: 2, nombre_jugador: 'J2', dorsal: 2 },
+            { jugador_id: 3, nombre_jugador: 'J3', dorsal: 3 },
+            { jugador_id: 4, nombre_jugador: 'J4', dorsal: 4 },
+            { jugador_id: 5, nombre_jugador: 'J5', dorsal: 5 },
+            { jugador_id: 6, nombre_jugador: 'J6', dorsal: 6 }
+        ]);
+        HttpService.obtenerComportamientos.mockResolvedValue([{ comportamiento_id: 101, nombre: 'C1', codigo: 'c1' }]);
+        HttpService.crearLiga.mockRejectedValue(new Error('Error al crear liga'));
+
+        renderHome();
+
+        // Esperamos a que el club se cargue
+        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+
+        // Abrir el modal de crear liga
+        const btnCrearLiga = screen.getByRole('button', { name: /crear liga/i });
+        fireEvent.click(btnCrearLiga);
+
+        // Esperamos a que el modal se abra
+        await waitFor(() => {
+            expect(screen.getByText('Creación de Liga')).toBeInTheDocument();
+        });
+
+        // Llenar el formulario básico
+        fireEvent.change(document.getElementById('nombre-liga'), { target: { value: 'Nueva Liga' } });
+        fireEvent.change(document.getElementById('duracion-partido'), { target: { value: '10' } });
+        fireEvent.change(document.getElementById('min-clubes'), { target: { value: '3' } });
+        fireEvent.change(document.getElementById('max-clubes'), { target: { value: '8' } });
+
+        // Seleccionar 3 titulares
+        fireEvent.click(screen.getByText('J1'));
+        fireEvent.click(screen.getByText('J2'));
+        fireEvent.click(screen.getByText('J3'));
+
+        // Asignar comportamientos a los titulares
+        await waitFor(() => {
+            const selects = screen.getAllByRole('combobox');
+            expect(selects.length).toBeGreaterThan(0);
+        });
+        const selects = screen.getAllByRole('combobox');
+        fireEvent.change(selects[0], { target: { value: '101' } });
+        fireEvent.change(selects[1], { target: { value: '101' } });
+        fireEvent.change(selects[2], { target: { value: '101' } });
+
+        // Seleccionar 3 suplentes
+        fireEvent.click(screen.getByText('J4'));
+        fireEvent.click(screen.getByText('J5'));
+        fireEvent.click(screen.getByText('J6'));
+
+        // Enviar el formulario
+        const btnSubmit = document.querySelector('.btn-crearLiga');
+        fireEvent.click(btnSubmit);
+
+        // Esperamos a que la función crearLiga sea llamada y que el error sea registrado en console.log
+        await waitFor(() => {
+            expect(consoleSpy).toHaveBeenCalledWith("Error al intentar crear una liga", expect.any(Error));
         });
         consoleSpy.mockRestore();
     });
