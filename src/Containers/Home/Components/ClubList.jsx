@@ -4,19 +4,13 @@ import "../../../Styles/Home/ClubList.css"
     Props:
     - clubes: Array de objetos [{ id, nombre, logo }, ...]
     - clubSeleccionadoId: ID del club actualmente activo/seleccionado (opcional)
-    - onSelectClub: Función callback que devuelve el club o id seleccionado
 */
 export default function ClubList({
   clubes,
   clubSeleccionadoId,
-  onSelectClub,
   cantidadJugadores,
   onInviteClick
 }) {
-
-  if (!clubes || clubes.length === 0) {
-    return <p className="grotesk-font txt-white text-sm">No hay clubes disponibles.</p>;
-  }
 
   return (
     <div className="sett-club-list-container">
@@ -31,7 +25,6 @@ export default function ClubList({
               key={club.club_id}
               type="button"
               className={`sett-club-card ${isSelected ? "selected" : ""}`}
-              onClick={() => onSelectClub && onSelectClub(club)}
             >
               <div className="sett-club-logo-wrapper">
                 <img src={club.avatar} alt={club.nombre} className="sett-club-logo" />

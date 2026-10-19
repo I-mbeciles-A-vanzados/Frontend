@@ -14,6 +14,7 @@ import ModalPlayersCreate from "./Components/ModalPlayersCreate";
 import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
 import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
 import ClubList from "./Components/ClubList";
+import LeaguesList from "./Components/LeaguesList";
 import ListaInvitaciones from "./Components/InvitationList";
 
 // Imports Styles
@@ -284,16 +285,22 @@ export default function HomeContainer() {
                 <ClubList
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id}
-                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
                     cantidadJugadores={jugadores ? jugadores.length : 0}
                     onInviteClick={(club) => {
                         setClubAInvitar(club);
                         setIsModalInvitarOpen(true);
                     }}
                 />
-            </div>
 
-            {/* Aca va la Lista de Ligas */}
+                <LeaguesList
+                    ligas={listaClubes}
+                    ligaSeleccionadaId={clubInfo?.id}
+                    onUnirseClick={(club) => {
+                        setClubAInvitar(club);
+                        setIsModalInvitarOpen(true);
+                    }}
+                />
+            </div>
         </div>
     );
 }
