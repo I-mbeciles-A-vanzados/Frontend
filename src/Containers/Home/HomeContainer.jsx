@@ -286,6 +286,7 @@ export default function HomeContainer() {
                 <ClubList
                     clubes={listaClubes}
                     clubSeleccionadoId={clubInfo?.id}
+                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
                     cantidadJugadores={jugadores ? jugadores.length : 0}
                     onInviteClick={(club) => {
                         setClubAInvitar(club);
@@ -295,6 +296,7 @@ export default function HomeContainer() {
 
                 <LeaguesList
                     ligas={listaLigas}
+                    currentClubId={clubInfo?.id}
                     onUnirseClick={() => {
                         skip();
                     }}

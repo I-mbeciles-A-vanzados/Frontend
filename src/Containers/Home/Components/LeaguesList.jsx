@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useUserContext } from '../../../Context/createContext';
 
 import "../../../Styles/Home/LeaguesList.css"
 /*
     Componente que renderiza la lista de ligas existentes.
 */
-export default function LeaguesList({ ligas, onUnirseClick }) {
+export default function LeaguesList({ ligas, currentClubId, onUnirseClick }) {
     ligas = [
         {
         liga_id: 1,
@@ -55,8 +54,6 @@ export default function LeaguesList({ ligas, onUnirseClick }) {
 
     const [ligasSeleccionadasIds, setLigasSeleccionadasIds] = useState([]);
 
-    const { clubInfo } = useUserContext();
-
     return (
         <div className="sett-liga-list-container">
             <h2 className="grotesk-font text-sm txt-pgreen title-list">UNIRSE A UNA LIGA</h2>
@@ -95,7 +92,7 @@ export default function LeaguesList({ ligas, onUnirseClick }) {
                                     )}
                                 </div>
 
-                                {!(liga.creador_club_id == clubInfo.id) && (
+                                {!(liga.creador_club_id == currentClubId) && (
                                     <div className="sett-liga-unirse">
                                         <button
                                             type="button"

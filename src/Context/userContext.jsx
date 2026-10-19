@@ -31,16 +31,6 @@ export const UserContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : null;
     });
 
-    const [listaClubes, setListaClubes] = useState(() => {
-        try {
-            const raw = sessionStorage.getItem("listaClubes");
-            return raw ? JSON.parse(raw) : [];
-        } catch (error) {
-            console.warn("Error al leer listaClubes de sessionStorage:", error);
-            return [];
-        }
-    });
-
     const [listaClubesInvitados, setListaClubesInvitados] = useState(() => {
         try {
             const raw = sessionStorage.getItem("listaClubesInvitados");
@@ -57,6 +47,26 @@ export const UserContextProv = ({ children }) => {
             return raw ? JSON.parse(raw) : [];
         } catch (error) {
             console.warn("Error al leer listaInvitacionesRecibidas de sessionStorage:", error);
+            return [];
+        }
+    });
+
+    const [listaClubes, setListaClubes] = useState(() => {
+        try {
+            const raw = sessionStorage.getItem("listaClubes");
+            return raw ? JSON.parse(raw) : [];
+        } catch (error) {
+            console.warn("Error al leer listaClubes de sessionStorage:", error);
+            return [];
+        }
+    });
+
+    const [listaLigas, setListaLigas] = useState(() => {
+        try {
+            const raw = sessionStorage.getItem("listaLigas");
+            return raw ? JSON.parse(raw) : [];
+        } catch (error) {
+            console.warn("Error al leer listaLigas de sessionStorage:", error);
             return [];
         }
     });
@@ -94,12 +104,6 @@ export const UserContextProv = ({ children }) => {
     }, [jugadores]);
 
     useEffect(() => {
-        if (Array.isArray(listaClubes)) {
-            sessionStorage.setItem("listaClubes", JSON.stringify(listaClubes));
-        }
-    }, [listaClubes]);
-
-    useEffect(() => {
         if (Array.isArray(listaClubesInvitados)) {
             sessionStorage.setItem("listaClubesInvitados", JSON.stringify(listaClubesInvitados));
         }
@@ -111,6 +115,18 @@ export const UserContextProv = ({ children }) => {
         }
     }, [listaInvitacionesRecibidas]);
 
+    useEffect(() => {
+        if (Array.isArray(listaClubes)) {
+            sessionStorage.setItem("listaClubes", JSON.stringify(listaClubes));
+        }
+    }, [listaClubes]);
+
+    useEffect(() => {
+        if (Array.isArray(listaLigas)) {
+            sessionStorage.setItem("listaLigas", JSON.stringify(listaLigas));
+        }
+    }, [listaLigas]);
+
     return (
         <UserContext.Provider
             value={{
@@ -118,9 +134,10 @@ export const UserContextProv = ({ children }) => {
                 clubInfo, setClubInfo,
                 comportamientos, setComportamientos,
                 jugadores, setJugadores,
-                listaClubes, setListaClubes,
                 listaClubesInvitados, setListaClubesInvitados,
-                listaInvitacionesRecibidas, setListaInvitacionesRecibidas
+                listaInvitacionesRecibidas, setListaInvitacionesRecibidas,
+                listaClubes, setListaClubes,
+                listaLigas, setListaLigas
             }}
         >
             {children}
