@@ -19,7 +19,7 @@ export default function ClubList({
 
   return (
     <div className="sett-club-list-container">
-      <h2 className="grotesk-font text-sm txt-pgreen title-list">INVITAR AMISTOSO</h2>
+      <h2 className="title-list">INVITAR AMISTOSO</h2>
 
       <div className="sett-club-list">
         {clubes.map((club) => {
@@ -36,11 +36,9 @@ export default function ClubList({
                 <img src={club.avatar} alt={club.nombre} className="sett-club-logo" />
               </div>
 
-              <div className="sett-club-details">
-                <span className="outfit-font text-md txt-white club-name">
-                  {club.nombre}
-                </span>
-              </div>
+              <span className="outfit-font text-sm2 txt-white">
+                {club.nombre}
+              </span>
 
               {isSelected && <div className="sett-selected-indicator" />}
 

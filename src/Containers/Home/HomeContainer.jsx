@@ -24,20 +24,14 @@ export default function HomeContainer() {
 
     // Datos globales del usuario y del club activo.
     const { token,
-        clubInfo,
-        setClubInfo,
-        comportamientos,
-        setComportamientos,
-        jugadores,
-        setJugadores,
-        listaClubes,
-        setListaClubes,
-        listaClubesInvitados,
-        setListaClubesInvitados,
-        listaInvitacionesRecibidas,
-        setListaInvitacionesRecibidas
+        clubInfo, setClubInfo,
+        comportamientos, setComportamientos,
+        jugadores, setJugadores,
+        listaClubes, setListaClubes,
+        listaClubesInvitados, setListaClubesInvitados,
+        listaInvitacionesRecibidas, setListaInvitacionesRecibidas,
+        listaLigas, setListaLigas
     } = useUserContext();
-    const listaLigas = [];
 
     // Conexión WebSocket del partido
     const { conectarPartido, desconectarPartido } = useFutGameWSocket();
@@ -211,6 +205,9 @@ export default function HomeContainer() {
                 // Obtiene la lista de clubes para mostrarla en el panel lateral.
                 const dataListaClubes = await HttpService.obtenerListaClubes(token);
                 setListaClubes(dataListaClubes.clubs);
+
+                const dataListaLigas = await HttpService.obtenerLigas(token);
+                setListaLigas(dataListaLigas);
             } catch (e) {
                 console.error("Error al cargar datos iniciales", e)
             }

@@ -29,12 +29,10 @@
 .sett-liga-list-container .title-list {
     color: #FFFFFF;
     font-family: 'Inter', 'Outfit', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 800;
+    font-size: 1.3rem;
     text-align: center;
     letter-spacing: 0.5px;
     margin: 0 0 8px 0;
-    text-transform: uppercase;
 }
 
 /* Lista interna */
@@ -49,6 +47,7 @@
 
 /* Cajitas de ligaes */
 .sett-liga-card {
+    position: relative;
     width: 100%;
     min-height: 60px;
     height: auto;
@@ -57,9 +56,7 @@
     border-radius: 12px;
     cursor: pointer;
     display: flex;
-    align-items: center;
     box-sizing: border-box;
-    align-items: flex-start;
 
     background-color: #798f206a;
     color: #d6fee6;
@@ -67,10 +64,27 @@
 }
 
 .sett-liga-card:hover {
-    background-color: #97ab449f;
+    background-color: #5e7307c8;
     color: #FFFFFF;
 }
 
+/* Tooltip personalizado */
+.sett-liga-card[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 6px;
+    left: 18px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #a3e635;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* Mostrar tooltip mediante hover */
+.sett-liga-card[data-tooltip]:hover::after {
+    opacity: 1;
+}
 
 /* Botón de Invitar */
 .sett-liga-card .sett-liga-unirse {
@@ -80,6 +94,28 @@
 
 .sett-liga-card:hover .sett-liga-unirse {
     opacity: 1;
+}
+
+.liga {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detalles-liga {
+    font-size: 0.95rem;
+    color: #a3e635;
+    padding: 0px 10px;
+}
+
+.txt-privada {
+  color: #840808;
+  padding: 0px 10px;
+}
+
+.txt-publica {
+  color: #011c48;
+  padding: 0px 10px;
 }
 
 .btn-unirse {
@@ -97,17 +133,4 @@
 .btn-unirse:hover {
     background-color: #8cfc03;
     box-shadow: 0 0 20px #cccc12;
-}
-
-
-.liga {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.detalles-liga {
-    font-size: 0.85rem;
-    color: #a3e635;
-    padding: 0px 10px;
 }

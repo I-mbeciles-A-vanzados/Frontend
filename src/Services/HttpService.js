@@ -72,6 +72,18 @@ const crearLiga = async (ligaData) => {
 }
 */
 
+const obtenerLigas = async (token) => {
+  const ligas = await api.get(
+    "/ligas",
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return ligas.data;
+}
+
 /*
     ========== CLUB ==========
 */
@@ -230,7 +242,8 @@ const HttpService = {
   //crearComportamiento,
   rechazarInvitacion,
   aceptarInvitacion,
-  obtenerListaClubes
+  obtenerListaClubes,
+  obtenerLigas
 }
 
 export default HttpService

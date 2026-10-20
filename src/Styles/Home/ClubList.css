@@ -29,12 +29,10 @@
 .sett-club-list-container .title-list {
     color: #FFFFFF;
     font-family: 'Inter', 'Outfit', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 800;
+    font-size: 1.3rem;
     text-align: center;
     letter-spacing: 0.5px;
     margin: 0 0 8px 0;
-    text-transform: uppercase;
 }
 
 /* Lista interna */
@@ -104,11 +102,6 @@
     object-fit: contain;
 }
 
-.sett-club-details .club-name {
-    font-family: 'Inter', 'Outfit', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 700;
-}
 
 /* Botón de Invitar */
 .sett-club-card .sett-club-invite {
