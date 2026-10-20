@@ -20,7 +20,7 @@ function App() {
               <Route path="/authentication" element={<Authentication />} />
               <Route path='/home' element={<Home/>}/>
               <Route path="/partido/:partidoId" element={<FutGame />}/>
-              <Route path = "/liga/:ligaId" elemnt={<LeagueLobby />}/>
+              <Route path = "/liga/:ligaId" element={<LeagueLobby />}/>
             </Routes>
           </ClubWSProv>
         </FutGameProvider>
