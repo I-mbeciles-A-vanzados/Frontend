@@ -24,8 +24,13 @@ export default function Partido() {
             if (partidoPosiciones?.pelota) {
                 const pelota = partidoPosiciones.pelota;
                 if (Number.isFinite(pelota.targetX) && Number.isFinite(pelota.targetY)) {
-                    pelota.x = Number.isFinite(pelota.x) ? pelota.x + (pelota.targetX - pelota.x) * 0.2 : pelota.targetX;
-                    pelota.y = Number.isFinite(pelota.y) ? pelota.y + (pelota.targetY - pelota.y) * 0.2 : pelota.targetY;
+                    pelota.x = Number.isFinite(pelota.x) 
+                        ? pelota.x + (pelota.targetX - pelota.x) * 0.2 
+                        : pelota.targetX;
+
+                    pelota.y = Number.isFinite(pelota.y) 
+                        ? pelota.y + (pelota.targetY - pelota.y) * 0.2 
+                        : pelota.targetY;
                 }
 
                 if (Number.isFinite(pelota.x) && Number.isFinite(pelota.y)) {
@@ -42,20 +47,38 @@ export default function Partido() {
             if (Array.isArray(partidoPosiciones?.jugadores)) {
                 partidoPosiciones.jugadores.forEach((jugador) => {
                     if (Number.isFinite(jugador.targetX) && Number.isFinite(jugador.targetY)) {
-                        jugador.x = Number.isFinite(jugador.x) ? jugador.x + (jugador.targetX - jugador.x) * 0.15 : jugador.targetX;
-                        jugador.y = Number.isFinite(jugador.y) ? jugador.y + (jugador.targetY - jugador.y) * 0.15 : jugador.targetY;
+                        jugador.x = Number.isFinite(jugador.x)
+                            ? jugador.x + (jugador.targetX - jugador.x) * 0.15
+                            : jugador.targetX;
+
+                        jugador.y = Number.isFinite(jugador.y)
+                            ? jugador.y + (jugador.targetY - jugador.y) * 0.15
+                            : jugador.targetY;
                     }
                     if (!Number.isFinite(jugador.x) || !Number.isFinite(jugador.y)) return;
 
+                    const isJugadorClubIzq = clubIzq.jugadoresTitulares.some(
+                        (titular) => String(titular.id) === String(jugador.id)
+                    );
+                    const isJugadorClubDer = clubDer.jugadoresTitulares.some(
+                        (titular) => String(titular.id) === String(jugador.id)
+                    );
+                    // Filtramos a los jugadores que no deban estar en la cancha
+                    if (!isJugadorClubIzq && !isJugadorClubDer) return;
+
                     dibujo.beginPath();
                     dibujo.arc(jugador.x, jugador.y, 12, 0, Math.PI * 2);
-                    dibujo.fillStyle = jugador.team === 'left'
-                        ? '#00A3E0'
-                        : jugador.team === 'right'
-                            ? '#E63946'
-                            : jugador.id < 200 ? '#00A3E0' : '#E63946';
+                    dibujo.fillStyle = isJugadorClubIzq
+                        ? '#ad1f2b'
+                        : isJugadorClubDer
+                            ? '#788f20'
+                            : '#052310';
                     dibujo.fill();
-                    dibujo.strokeStyle = '#FFFFFF';
+                    dibujo.strokeStyle = isJugadorClubIzq
+                        ? '#450b10'
+                        : isJugadorClubDer
+                            ? '#35400d'
+                            : '#052310';
                     dibujo.lineWidth = 2;
                     dibujo.stroke();
 

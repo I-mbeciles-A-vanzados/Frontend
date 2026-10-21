@@ -48,3 +48,37 @@ body {
         margin: 0 auto;
     }
 }
+
+/* =============================================
+   BOTÓN CREAR LIGA — debajo de invitaciones enviadas
+   ============================================= */
+
+.boton-crear-liga {
+    width: 100%;
+    max-width: 313px;
+    margin: 20px auto 0;
+    padding: 14px 0;
+    background-color: #798f2096;
+    color: #f6ffd0;
+    border: 1px solid rgba(0, 255, 102, 0.2);
+    border-radius: 12px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.boton-crear-liga:hover:not(:disabled) {
+    background-color: #798f2096;
+    color: #c6ef21;
+    box-shadow: 0 0 15px #c6ef2188;
+}
+
+.boton-crear-liga:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}

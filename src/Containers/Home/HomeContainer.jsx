@@ -3,19 +3,22 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Imports Services/Contexts
+import { useFutGameWSocket, useUserContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
-import { useUserContext } from '../../Context/createContext';
-import { useFutGameWSocket } from '../../Context/createContext';
 
 // Imports Components
 import InfoClub from "./Components/InfoClub";
-import ModalBehaviors from "./Components/ModalBehaviors";
-import ModalPlayersCreate from "./Components/ModalPlayersCreate";
-import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
-import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
+
 import ClubList from "./Components/ClubList";
 import LeaguesList from "./Components/LeaguesList";
 import ListaInvitaciones from "./Components/InvitationList";
+
+import ModalBehaviors from "./Components/ModalBehaviors";
+import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
+import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
+import ModalLeagueCreate from "./Components/ModalLeagueCreate";
+import ModalPlayersCreate from "./Components/ModalPlayersCreate";
+
 
 // Imports Styles
 import "../../Styles/Home/Home.css";
@@ -44,11 +47,16 @@ export default function HomeContainer() {
     const [selectedComportamiento, setSelectedComportamiento] = useState(null);
     const [isModalComportamientoOpen, setIsModalComportamientoOpen] = useState(false);
     const [isModalCrearJugadorOpen, setIsModalCrearJugadorOpen] = useState(false);
+    const [isModalCrearLigaOpen, setIsModalCrearLigaOpen] = useState(false);
     const [isModalInvitarOpen, setIsModalInvitarOpen] = useState(false);
     const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false);
     const [clubAInvitar, setClubAInvitar] = useState(null);
     const [invitacionAAceptar, setInvitacionAAceptar] = useState(null);
+
     const navigate = useNavigate();
+
+    // Verifica si el usuario tiene al menos 6 para poder crear una liga
+    const puedeCrearLiga = (jugadores?.length ?? 0) >= 6;
 
     /*
         ========== Fetch de datos ==========
@@ -100,6 +108,20 @@ export default function HomeContainer() {
             return nuevoJugador
         } catch (e) {
             console.log("Error al intentar crear un nuevo jugador", e)
+        }
+    }
+
+    // Crea una liga desde el contenedor y deja el modal solo como formulario
+    const handlerCrearLiga = async (datosLiga) => {
+        try {
+            const token = localStorage.getItem("token");
+            const ligaCreada = await HttpService.crearLiga(datosLiga, token);
+
+            setIsModalCrearLigaOpen(false);
+
+            return ligaCreada;
+        } catch (e) {
+            console.log("Error al intentar crear una liga", e);
         }
     }
 
@@ -242,6 +264,18 @@ export default function HomeContainer() {
                     alRechazar={handleRechazarInvitacion}
                     alAceptar={handleAceptarInvitacionClick}
                 />
+
+                {/* Botón para crear una liga (habilitado con 6 o más jugadores) */}
+                <button
+                    type="button"
+                    className="boton-crear-liga"
+                    onClick={() => setIsModalCrearLigaOpen(true)}
+                    disabled={!puedeCrearLiga}
+                    aria-haspopup="dialog"
+                    aria-expanded={isModalCrearLigaOpen}
+                >
+                    Crear Liga
+                </button>
             </div>
 
             {/* Modal para mostrar el detalle de un comportamiento */}
@@ -276,6 +310,20 @@ export default function HomeContainer() {
                 jugadores={jugadores || []}
                 comportamientos={comportamientos || []}
                 onAceptarAmistoso={handleAceptarInvitacionSubmit}
+            />
+            
+            {/* Modal para crear una nueva liga */}
+            <ModalLeagueCreate
+                isOpen={isModalCrearLigaOpen}
+                onClose={() => setIsModalCrearLigaOpen(false)}
+                onCrearLiga={handlerCrearLiga}
+                jugadores={jugadores}
+                comportamientos={comportamientos}
+                /*
+                    usamos '?.' ya que clubInfo puede ser null durante el renderizado o en los tests. 
+                    Esto evita un 'TypeError' al leer 'id' de null.
+                */
+                clubId={clubInfo?.id}
             />
 
             {/* Lista de clubes / Ranking */}
