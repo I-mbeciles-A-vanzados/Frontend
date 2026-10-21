@@ -9,7 +9,7 @@ const LeagueLobbyLayout = ({
                           }) => {
 
   return (
-    <div className="fondo">
+    <div className="fondo-lobby-liga">
       <div className="club">
         {/* avatar y logo*/}
           <>
