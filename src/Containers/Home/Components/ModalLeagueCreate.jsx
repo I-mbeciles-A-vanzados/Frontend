@@ -112,10 +112,21 @@ export default function ModalLeagueCreate({
             datosLiga.contrasena = contraseña;
         }
 
+        const pestanaLobbyLiga = window.open('about:blank', '_blank');
+
         try {
-            await onCrearLiga(datosLiga);
-            handleCerrar();
+            const ligaCreada = await onCrearLiga(datosLiga);
+            const idLiga = ligaCreada.liga_id;
+
+            if (idLiga) {
+                pestanaLobbyLiga.location.href = `/liga/${idLiga}`;
+                handleCerrar();
+            } else {
+                pestanaLobbyLiga.close();
+                console.error("La liga se creó pero no se obtuvo su ID.");
+            }
         } catch (err) {
+            pestanaLobbyLiga.close();
             console.error("Error al crear la liga:", err);
             setMensajeError("Ocurrió un error al crear la liga, inténtalo de nuevo.");
         }
