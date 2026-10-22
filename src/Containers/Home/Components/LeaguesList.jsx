@@ -33,14 +33,23 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick }) {
                                         : [...prevIds, liga.liga_id]
                                 )}
                             >
-
                                 <div className="liga">
-                                    <span className="outfit-font text-sm2 txt-white">
-                                        {liga.nombre_liga}
-                                    </span>
+                                    <div className="liga-header">
+                                        <span className="outfit-font text-sm2 txt-white nombre-liga">
+                                            {liga.nombre_liga}
+                                        </span>
+                                        
+                                        {liga.estado && (
+                                            <span className={(liga.estado == "ABIERTA") 
+                                                ? "liga-estado liga-abierta"
+                                                : "liga-estado liga-en-curso"}>
+                                                {liga.estado}
+                                            </span>
+                                        )}
+                                    </div>
                                     {isSelected && (
                                         <div className="detalles-liga">
-                                            <p><strong>Duración de partidos:</strong> {liga.duracion_partidos} min</p>
+                                            <p><strong>Duración de partidos:</strong> {liga.duracion_partido} min</p>
                                             <p><strong>Equipos:</strong> {liga.min_equipos} minimo ~ {liga.max_equipos} máximo</p>
                                             <p>
 												<strong>Tipo:</strong>

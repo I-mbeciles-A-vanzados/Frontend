@@ -13,7 +13,8 @@ describe('LeaguesList', () => {
       min_equipos: 4,
       max_equipos: 10,
       es_privada: false,
-      creador_club_id: 10
+      creador_club_id: 10,
+      estado: 'ABIERTA'
     },
     {
       liga_id: 2,
@@ -22,7 +23,8 @@ describe('LeaguesList', () => {
       min_equipos: 2,
       max_equipos: 6,
       es_privada: true,
-      creador_club_id: 99
+      creador_club_id: 99,
+      estado: 'EN CURSO',
     },
   ];
 
@@ -36,11 +38,13 @@ describe('LeaguesList', () => {
     expect(screen.getByText(/No hay ligas disponibles/i)).toBeInTheDocument();
   });
 
-  it('2. Renderiza la lista de ligas correctamente', () => {
+  it('2. Renderiza la lista de ligas correctamente con su respectivo estado', () => {
     render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
 
     expect(screen.getByText('Liga Pub')).toBeInTheDocument();
+    expect(screen.getByText('ABIERTA').closest('.liga-header')).toHaveTextContent('Liga Pub');
     expect(screen.getByText('Liga Priv')).toBeInTheDocument();
+    expect(screen.getByText('EN CURSO').closest('.liga-header')).toHaveTextContent('Liga Priv');
     expect(screen.queryByText(/No hay ligas disponibles/i)).not.toBeInTheDocument();
   });
 

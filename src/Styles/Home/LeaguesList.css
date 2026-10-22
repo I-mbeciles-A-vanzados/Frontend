@@ -45,7 +45,7 @@
     padding-right: 4px;
 }
 
-/* Cajitas de ligaes */
+/* Cajitas de ligas */
 .sett-liga-card {
     position: relative;
     width: 100%;
@@ -59,7 +59,6 @@
     box-sizing: border-box;
 
     background-color: #798f206a;
-    color: #d6fee6;
     transition: all 0.2s ease;
 }
 
@@ -72,7 +71,7 @@
 .sett-liga-card[data-tooltip]::after {
     content: attr(data-tooltip);
     position: absolute;
-    bottom: 6px;
+    bottom: 4px;
     left: 18px;
     font-size: 0.72rem;
     font-weight: 500;
@@ -86,21 +85,41 @@
     opacity: 1;
 }
 
-/* Botón de Invitar */
-.sett-liga-card .sett-liga-unirse {
-    margin-left: auto;
-    opacity: 0;
-}
-
-.sett-liga-card:hover .sett-liga-unirse {
-    opacity: 1;
-}
-
 .liga {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
+
+.liga-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Estados de la liga */
+.liga-estado {
+    font-size: 0.70rem;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+    border: 1px solid #a3e6354d;
+}
+
+.liga-abierta{
+    background-color: #22c55e33;
+    color: #4ade80;
+    border-color: #22c55e;
+}
+
+.liga-en-curso {
+    background-color: #1ea5c633;
+    color: #28e0d7;
+    border-color: #148caa;
+}
+
+/* ///Estados de la liga/// */
 
 .detalles-liga {
     font-size: 0.95rem;
@@ -116,6 +135,16 @@
 .txt-publica {
   color: #011c48;
   padding: 0px 10px;
+}
+
+/* Botón de unirse */
+.sett-liga-card .sett-liga-unirse {
+    margin-left: auto;
+    opacity: 0;
+}
+
+.sett-liga-card:hover .sett-liga-unirse {
+    opacity: 1;
 }
 
 .btn-unirse {
@@ -134,3 +163,5 @@
     background-color: #8cfc03;
     box-shadow: 0 0 20px #cccc12;
 }
+
+/* ///Botón unirse/// */
