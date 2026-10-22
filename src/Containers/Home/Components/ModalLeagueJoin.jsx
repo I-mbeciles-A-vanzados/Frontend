@@ -1,6 +1,9 @@
 import { useState } from "react";
 import PlayersSelect from "./PlayersSelect";
 
+import "../../../Styles/Home/ModalFriendlyInvite.css";
+import "../../../Styles/Home/ModalLeagueJoin.css";
+
 /*
     Modal para unirse a una liga,
 */
@@ -20,6 +23,7 @@ export default function ModalLeagueJoin({
         isFormValid: false,
     });
     const [contraseña, setContraseña] = useState("");
+    const [mensajeError, setMensajeError] = useState("");
 
     if (!isOpen || !liga) return null;
 
@@ -39,7 +43,7 @@ export default function ModalLeagueJoin({
             seleccion: {
                 titulares: selection.titularesIds.map((id) => ({
                     id_jugador: id,
-                    id_comportamiento: selection.comportaminetosSeleccionados[id],
+                    id_comportamiento: selection.comportamientosSeleccionados[id],
                 })),
                 suplentes: selection.suplentesIds.map((id) => ({ id_jugador: id })),
             },
@@ -51,7 +55,14 @@ export default function ModalLeagueJoin({
             await onUnirse(liga.liga_id, datos)
             handleCerrar()
         } catch (err) {
-            console.error("Error al unirse a la liga:", err);
+            const status = err.response?.status;
+            if (status == 403) {
+                setMensajeError("Contraseña incorrecta. Intenta nuevamente.");
+            } else if (status == 409) {
+                setMensajeError("La liga no está disponible para unirse.");
+            } else {
+                setMensajeError("Ocurrió un error al intentar unirse a la liga. Intenta nuevamente.");
+            }
         }
     }
 
@@ -64,6 +75,7 @@ export default function ModalLeagueJoin({
             isFormValid: false,
         });
         onClose();
+        setMensajeError("");
     }
 
     return (
@@ -90,6 +102,12 @@ export default function ModalLeagueJoin({
                                 value={contraseña}
                                 onChange={(e) => { setContraseña(e.target.value) }}
                             />
+                        </div>
+                    )}
+
+                    {mensajeError && (
+                        <div className="campo-error" role="alert">
+                            {mensajeError}
                         </div>
                     )}
 
