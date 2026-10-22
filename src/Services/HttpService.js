@@ -96,7 +96,7 @@ const unirseLiga = async (ligaId, datos, token) => {
     datos,
     {
       headers: {
-        Autorization: `Bearer ${token}`
+        Authorization: `Bearer ${token}`
       }
     }
   );
