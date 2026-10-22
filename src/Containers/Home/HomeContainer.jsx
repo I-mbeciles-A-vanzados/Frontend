@@ -7,14 +7,18 @@ import { useFutGameWSocket, useUserContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
 
 // Imports Components
-import ClubList from "./Components/ClubList";
 import InfoClub from "./Components/InfoClub";
+
+import ClubList from "./Components/ClubList";
+import LeaguesList from "./Components/LeaguesList";
 import ListaInvitaciones from "./Components/InvitationList";
+
 import ModalBehaviors from "./Components/ModalBehaviors";
 import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
 import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
 import ModalLeagueCreate from "./Components/ModalLeagueCreate";
 import ModalPlayersCreate from "./Components/ModalPlayersCreate";
+
 
 // Imports Styles
 import "../../Styles/Home/Home.css";
@@ -23,18 +27,13 @@ export default function HomeContainer() {
 
     // Datos globales del usuario y del club activo.
     const { token,
-        clubInfo,
-        setClubInfo,
-        comportamientos,
-        setComportamientos,
-        jugadores,
-        setJugadores,
-        listaClubes,
-        setListaClubes,
-        listaClubesInvitados,
-        setListaClubesInvitados,
-        listaInvitacionesRecibidas,
-        setListaInvitacionesRecibidas
+        clubInfo, setClubInfo,
+        comportamientos, setComportamientos,
+        jugadores, setJugadores,
+        listaClubes, setListaClubes,
+        listaClubesInvitados, setListaClubesInvitados,
+        listaInvitacionesRecibidas, setListaInvitacionesRecibidas,
+        listaLigas, setListaLigas
     } = useUserContext();
 
     // Conexión WebSocket del partido
@@ -228,6 +227,9 @@ export default function HomeContainer() {
                 // Obtiene la lista de clubes para mostrarla en el panel lateral.
                 const dataListaClubes = await HttpService.obtenerListaClubes(token);
                 setListaClubes(dataListaClubes.clubs);
+
+                const dataListaLigas = await HttpService.obtenerLigas(token);
+                setListaLigas(dataListaLigas);
             } catch (e) {
                 console.error("Error al cargar datos iniciales", e)
             }
@@ -309,21 +311,7 @@ export default function HomeContainer() {
                 comportamientos={comportamientos || []}
                 onAceptarAmistoso={handleAceptarInvitacionSubmit}
             />
-
-            {/* Lista de clubes / Ranking */}
-            <div className="home-center-column">
-                <ClubList
-                    clubes={listaClubes}
-                    clubSeleccionadoId={clubInfo?.id}
-                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
-                    cantidadJugadores={jugadores ? jugadores.length : 0}
-                    onInviteClick={(club) => {
-                        setClubAInvitar(club);
-                        setIsModalInvitarOpen(true);
-                    }}
-                />
-            </div>
-
+            
             {/* Modal para crear una nueva liga */}
             <ModalLeagueCreate
                 isOpen={isModalCrearLigaOpen}
@@ -337,6 +325,28 @@ export default function HomeContainer() {
                 */
                 clubId={clubInfo?.id}
             />
+
+            {/* Lista de clubes / Ranking */}
+            <div className="home-center-column">
+                <ClubList
+                    clubes={listaClubes}
+                    clubSeleccionadoId={clubInfo?.id}
+                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
+                    onInviteClick={(club) => {
+                        setClubAInvitar(club);
+                        setIsModalInvitarOpen(true);
+                    }}
+                />
+
+                <LeaguesList
+                    ligas={listaLigas}
+                    currentClubId={clubInfo?.id}
+                    onUnirseClick={() => {
+                        skip();
+                    }}
+                />
+            </div>
         </div>
     );
 }

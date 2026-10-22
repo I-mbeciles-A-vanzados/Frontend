@@ -11,7 +11,7 @@ body {
     min-height: 100vh;
     box-sizing: border-box;
     background-color: #052310;
-    padding: 32px;
+    padding: 60px;
 
     /* Layout Flex / Grid para centrado exacto */
     display: grid;
@@ -25,6 +25,11 @@ body {
     display: flex;
     flex-direction: column;
     align-self: stretch; /* Estira la columna a todo el alto del grid */
+}
+
+.home-center-column {
+    display: grid;
+    gap: 80px;
 }
 
 /* Fuerza al contenedor del medio a ocupar el centro total */
