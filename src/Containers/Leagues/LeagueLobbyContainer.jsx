@@ -8,9 +8,8 @@ const LeagueLobbyContainer = () => {
   const {
     clubInfo,
     comportamientos,
-    jugadores,
   } = useUserContext();
-
+  
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
 
   // Abre o cierra la lista de comportamientos
@@ -22,7 +21,6 @@ const LeagueLobbyContainer = () => {
     <LeagueLobbyLayout
       clubInfo={clubInfo}
       comportamientos={comportamientos}
-      jugadores={jugadores}
       dropdownAbierto={dropdownAbierto}
       handlerDropdownComportamientos={handlerDropdownComportamientos}
     /> 

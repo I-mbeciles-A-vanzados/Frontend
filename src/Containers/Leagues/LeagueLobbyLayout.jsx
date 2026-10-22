@@ -1,9 +1,10 @@
-import "./../../Styles/LeagueLobby/LeagueLobby.css"
+import "./../../Styles/LeagueLobby/ClubCard.css"
+import TeamLineup from "./Components/TeamLineup";
+
 
 const LeagueLobbyLayout = ({
                             clubInfo,
                             comportamientos,
-                            jugadores,
                             dropdownAbierto,
                             handlerDropdownComportamientos,
                           }) => {
@@ -21,31 +22,31 @@ const LeagueLobbyLayout = ({
           </>
         {/*abrir comportamientos*/}
         <div className="dropdown-contenedor">
-            <button
-              className="btn-comportamientos"
-              onClick={handlerDropdownComportamientos}
-            >
-              Comportamientos
-            </button>  
-            {/*lista de comportamientos abierta*/}
-            {dropdownAbierto && (
-              <ul className="dropdown-list">
-                {comportamientos && (
-                  //mapeamos y mostramos los comportamientos
-                  comportamientos.map((item) => (
-                    <li
-                      key={item.comportamiento_id}
-                      className="lista-item"
-                    >
-                      {item.nombre}
-                    </li>
-                  ))
-                )}
-              </ul>
-            )}
-          </div>
+          <button
+            className="btn-comportamientos"
+            onClick={handlerDropdownComportamientos}
+          >
+            Comportamientos
+          </button>  
+          {/*lista de comportamientos abierta*/}
+          {dropdownAbierto && (
+            <ul className="dropdown-list">
+              {comportamientos && (
+                //mapeamos y mostramos los comportamientos
+                comportamientos.map((item) => (
+                  <li
+                    key={item.comportamiento_id}
+                    className="lista-item"
+                  >
+                    {item.nombre}
+                  </li>
+                ))
+              )}
+            </ul>
+          )}
         </div>
       </div>
+    </div>
     );
 };
 
