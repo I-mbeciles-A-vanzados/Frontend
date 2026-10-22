@@ -1,0 +1,167 @@
+/* =============
+   LISTAR LIGAS
+   =============*/
+
+/* Contenedor principal */
+.sett-liga-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    background-color: #798f2057;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    padding: 32px;
+    min-height: 80vh;
+
+    width: 100%;
+    max-width: 500px;
+
+    box-sizing: border-box;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Título */
+.sett-liga-list-container .title-list {
+    color: #FFFFFF;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px 0;
+}
+
+/* Lista interna */
+.sett-liga-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Cajitas de ligas */
+.sett-liga-card {
+    position: relative;
+    width: 100%;
+    min-height: 60px;
+    height: auto;
+    padding: 14px 18px;
+    border: 1px solid #798f20c5;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    box-sizing: border-box;
+
+    background-color: #798f206a;
+    transition: all 0.2s ease;
+}
+
+.sett-liga-card:hover {
+    background-color: #5e7307c8;
+    color: #FFFFFF;
+}
+
+/* Tooltip personalizado */
+.sett-liga-card[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 4px;
+    left: 18px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #a3e635;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* Mostrar tooltip mediante hover */
+.sett-liga-card[data-tooltip]:hover::after {
+    opacity: 1;
+}
+
+.liga {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.liga-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Estados de la liga */
+.liga-estado {
+    font-size: 0.70rem;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+    border: 1px solid #a3e6354d;
+}
+
+.liga-abierta{
+    background-color: #22c55e33;
+    color: #4ade80;
+    border-color: #22c55e;
+}
+
+.liga-en-curso {
+    background-color: #1ea5c633;
+    color: #28e0d7;
+    border-color: #148caa;
+}
+
+/* ///Estados de la liga/// */
+
+.detalles-liga {
+    font-size: 0.95rem;
+    color: #a3e635;
+    padding: 0px 10px;
+}
+
+.txt-privada {
+  color: #840808;
+  padding: 0px 10px;
+}
+
+.txt-publica {
+  color: #011c48;
+  padding: 0px 10px;
+}
+
+/* Botón de unirse */
+.sett-liga-card .sett-liga-unirse {
+    margin-left: auto;
+    opacity: 0;
+}
+
+.sett-liga-card:hover .sett-liga-unirse {
+    opacity: 1;
+}
+
+.btn-unirse {
+    background-color: #92eb25;
+    color: #2f3f05;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-unirse:hover {
+    background-color: #8cfc03;
+    box-shadow: 0 0 20px #cccc12;
+}
+
+/* ///Botón unirse/// */

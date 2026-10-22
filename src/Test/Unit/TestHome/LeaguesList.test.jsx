@@ -1,0 +1,113 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import LeaguesList from '../../../Containers/Home/Components/LeaguesList';
+
+describe('LeaguesList', () => {
+  const mockOnUnirseClick = vi.fn();
+
+  const mockLigas = [
+    {
+      liga_id: 1,
+      nombre_liga: 'Liga Pub',
+      duracion_partidos: 10,
+      min_equipos: 4,
+      max_equipos: 10,
+      es_privada: false,
+      creador_id: 10,
+      estado: 'ABIERTA'
+    },
+    {
+      liga_id: 2,
+      nombre_liga: 'Liga Priv',
+      duracion_partidos: 15,
+      min_equipos: 2,
+      max_equipos: 6,
+      es_privada: true,
+      creador_id: 99,
+      estado: 'EN CURSO',
+    },
+  ];
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('1. Renderiza el mensaje de estado vacío cuando la lista de ligas está vacía', () => {
+    render(<LeaguesList ligas={[]} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    expect(screen.getByText(/No hay ligas disponibles/i)).toBeInTheDocument();
+  });
+
+  it('2. Renderiza la lista de ligas correctamente con su respectivo estado', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    expect(screen.getByText('Liga Pub')).toBeInTheDocument();
+    expect(screen.getByText('ABIERTA').closest('.liga-header')).toHaveTextContent('Liga Pub');
+    expect(screen.getByText('Liga Priv')).toBeInTheDocument();
+    expect(screen.getByText('EN CURSO').closest('.liga-header')).toHaveTextContent('Liga Priv');
+    expect(screen.queryByText(/No hay ligas disponibles/i)).not.toBeInTheDocument();
+  });
+
+  it('3. Muestra y oculta los detalles de la liga al hacer click en la card de la liga', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    const cardLigaPub = screen.getByText('Liga Pub').closest('.sett-liga-card');
+
+    // Inicialmente los detalles no deben estar visibles
+    expect(screen.queryByText(/Duración de partidos:/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Equipos:')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tipo:/i)).not.toBeInTheDocument();
+
+    fireEvent.click(cardLigaPub);
+
+    // Se muestran los detalles
+    expect(screen.getByText(/Duración de partidos:/i)).toBeInTheDocument();
+    expect(screen.getByText('Equipos:')).toBeInTheDocument();
+    expect(screen.getByText(/Tipo:/i)).toBeInTheDocument();
+
+    fireEvent.click(cardLigaPub);
+
+    expect(screen.queryByText(/Duración de partidos:/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Equipos:')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tipo:/i)).not.toBeInTheDocument();
+  });
+
+  it('4. Evalúa el renderizado correcto del texto para ligas privadas y públicas', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    const cardLigaPriv = screen.getByText('Liga Priv').closest('.sett-liga-card');
+    // Hacemos click en la card de LigaPriv
+    fireEvent.click(cardLigaPriv);
+    expect(screen.getByText(/Privada/i)).toBeInTheDocument();
+
+    const cardLigaPub = screen.getByText('Liga Pub').closest('.sett-liga-card');
+    // Hacemos click en la card de LigaPub
+    fireEvent.click(cardLigaPub);
+    expect(screen.getByText(/Pública/i)).toBeInTheDocument();
+  });
+
+  it('5. Muestra el botón "Unirse" sólo si el club actual NO es el creador de la liga', () => {
+    // currentClubId = 99 (Coincide con el creador de la Liga Priv)
+    render(<LeaguesList ligas={mockLigas} currentClubId={99} onUnirseClick={mockOnUnirseClick} />);
+
+    const botonesUnirse = screen.getAllByRole('button', { name: /Unirse/i });
+
+    // Sólo debe haber 1 botón (para la Liga Pub) ya que el usuario es creador de la Liga Priv
+    expect(botonesUnirse).toHaveLength(1);
+  });
+
+  it('6. Llama a onUnirseClick pasando la liga correspondiente', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    const botonUnirse = screen.getAllByRole('button', { name: /Unirse/i })[0];
+
+    fireEvent.click(botonUnirse);
+
+    // Debe ejecutar el callback pasando la primera liga
+    expect(mockOnUnirseClick).toHaveBeenCalledTimes(1);
+    expect(mockOnUnirseClick).toHaveBeenCalledWith(mockLigas[0]);
+
+    // Verificamos que clickear el botón NO expandió la card
+    expect(screen.queryByText(/Duración de partidos:/i)).not.toBeInTheDocument();
+  });
+});
