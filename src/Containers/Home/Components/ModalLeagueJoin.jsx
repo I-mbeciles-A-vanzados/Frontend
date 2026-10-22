@@ -1,3 +1,6 @@
+import { useState } from "react";
+import PlayersSelect from "./PlayersSelect";
+
 /*
     Modal para unirse a una liga,
 */
@@ -7,6 +10,8 @@ export default function ModalLeagueJoin({
     liga = null,
     clubId = null,
     onUnirse = () => {},
+    jugadores = [],
+    comportamientos = [],
 }) {
     const [selection, setSelection] = useState({
         titularesIds: [],
@@ -62,7 +67,50 @@ export default function ModalLeagueJoin({
     }
 
     return (
-        <>
-        </>
+        <div className="div-modalInvitar">
+            <div className="div-form">
+                <h2>Unirse a {liga.nombre_liga}</h2>
+
+                <form onSubmit={handleSubmit}>
+                    <PlayersSelect
+                        jugadores={jugadores}
+                        comportamientos={comportamientos}
+                        onSelectionChange={setSelection}
+                    />
+
+                    {esPrivada && (
+                        <div className="campo-grupo">
+                            <label className="campo-label" htmlFor="contraseña-liga">Contraseña de la Liga</label>
+                            <input
+                                id="contraseña-liga"
+                                type="password"
+                                maxLength={30}
+                                className="campo-input"
+                                placeholder="Ingrese la contraseña"
+                                value={contraseña}
+                                onChange={(e) => { setContraseña(e.target.value) }}
+                            />
+                        </div>
+                    )}
+
+                    <div className="div-acciones">
+                        <button
+                            type="submit"
+                            className="btn-crear"
+                            disabled={!formCompleto}
+                        >
+                            Aceptar
+                        </button>
+                        <button
+                            type="button"
+                            className="btn-cancelar"
+                            onClick={handleCerrar}
+                        >
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     )
 }
