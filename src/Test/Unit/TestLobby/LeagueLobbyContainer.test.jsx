@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import LeagueLobbyContainer from './LeagueLobbyContainer';
+import { render, screen, fireEvent } from '@testing-library/react';
+import LeagueLobbyContainer from './../../../Containers/Leagues/LeagueLobbyContainer';
 
-vi.mock('../../Context/createContext', () => ({
+// Mock del context
+vi.mock('../../../Context/createContext', () => ({
   useUserContext: vi.fn(),
 }));
 
-vi.mock('./LeagueLobbyLayout', () => ({
+// Mock del componente hijo
+vi.mock('./../../../Containers/Leagues/LeagueLobbyLayout', () => ({
   default: ({ clubInfo, dropdownAbierto, handlerDropdownComportamientos }) => (
     <div>
       <span data-testid="club-name">{clubInfo.nombre}</span>
@@ -19,7 +20,7 @@ vi.mock('./LeagueLobbyLayout', () => ({
   ),
 }));
 
-import { useUserContext } from '../../Context/createContext';
+import { useUserContext } from '../../../Context/createContext';
 
 describe('LeagueLobbyContainer', () => {
   it('obtiene los datos del contexto y los pasa al layout con el estado inicial del dropdown en false', () => {
@@ -34,23 +35,25 @@ describe('LeagueLobbyContainer', () => {
     expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Cerrado');
   });
 
-  it('cambia el estado de dropdownAbierto al ejecutar el handler', async () => {
+  it('cambia el estado de dropdownAbierto al ejecutar el handler', () => {
     useUserContext.mockReturnValue({
       clubInfo: { nombre: 'FC Barcelona', logo: 'barca.png' },
       comportamientos: [],
     });
 
-    const user = userEvent.setup();
     render(<LeagueLobbyContainer />);
 
     const boton = screen.getByRole('button', { name: /toggle dropdown/i });
 
+    // Estado inicial
     expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Cerrado');
 
-    await user.click(boton);
+    // Primer clic -> abre
+    fireEvent.click(boton);
     expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Abierto');
 
-    await user.click(boton);
+    // Segundo clic -> cierra
+    fireEvent.click(boton);
     expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Cerrado');
   });
 });

@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import LeagueLobbyLayout from './LeagueLobbyLayout';
+import { render, screen, fireEvent } from '@testing-library/react';
+import LeagueLobbyLayout from './../../../Containers/Leagues/LeagueLobbyLayout';
 
 describe('LeagueLobbyLayout', () => {
   const clubInfoMock = {
@@ -31,9 +30,8 @@ describe('LeagueLobbyLayout', () => {
     expect(logoImg).toHaveAttribute('src', 'real_madrid_logo.png');
   });
 
-  it('llama a handlerDropdownComportamientos al hacer clic en el botón', async () => {
+  it('llama a handlerDropdownComportamientos al hacer clic en el botón', () => {
     const handlerMock = vi.fn();
-    const user = userEvent.setup();
 
     render(
       <LeagueLobbyLayout
@@ -45,7 +43,7 @@ describe('LeagueLobbyLayout', () => {
     );
 
     const boton = screen.getByRole('button', { name: /comportamientos/i });
-    await user.click(boton);
+    fireEvent.click(boton);
 
     expect(handlerMock).toHaveBeenCalledTimes(1);
   });
