@@ -1,6 +1,10 @@
 import ClubInfo from "./ClubInfo";
+import ModalFinPartido from "./FinishedGame";
 
-export default function FutGameLayout({clubDer, clubIzq, golesPorClub = {}, comportamientos, currentClubId, canvasRef}) {
+export default function FutGameLayout({clubDer, clubIzq, 
+                                      golesPorClub = {}, comportamientos, 
+                                      currentClubId, canvasRef, 
+                                      datosFinPartido, onCerrarModalFP}) {
   if (!clubDer || !clubIzq) {
     return (
       <div className="sett-container body-font" style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
@@ -122,6 +126,11 @@ export default function FutGameLayout({clubDer, clubIzq, golesPorClub = {}, comp
       {/* FOOTER */}
       <footer className="sett-footer">
       </footer>
+
+      <ModalFinPartido
+        datosFinPartido = {datosFinPartido}
+        onClose = { onCerrarModalFP }
+      />
     </div>
   );
 }
