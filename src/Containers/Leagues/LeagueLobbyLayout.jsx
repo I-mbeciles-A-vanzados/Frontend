@@ -1,6 +1,4 @@
 import "./../../Styles/LeagueLobby/ClubCard.css"
-import TeamLineup from "./Components/TeamLineup";
-
 
 const LeagueLobbyLayout = ({
                             clubInfo,
