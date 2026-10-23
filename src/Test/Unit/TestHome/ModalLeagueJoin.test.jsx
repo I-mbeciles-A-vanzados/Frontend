@@ -6,7 +6,7 @@ import ModalLeagueJoin from '../../../Containers/Home/Components/ModalLeagueJoin
 /*
     Mockeamos PLayersSelect
 */
-const state = vi.hoinest(() => ({ formValido: true }))
+const state = vi.hoisted(() => ({ formValido: true }))
 
 vi.mock('../../../Containers/Home/Components/PlayersSelect', () => ({
     default: ({ onSelectionChange }) => {
