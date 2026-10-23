@@ -36,8 +36,8 @@ const ligaPrivada = { liga_id: 2, nombre_liga: 'Chiqui Tapia Boton shh', es_priv
 // Funcion para generar los datos esperados para unirse a una liga
 const datosEsperados = (clubId, data = {}) => ({
     club_id: clubId,
-    selecccion: {
-        titualres: [
+    seleccion: {
+        titulares: [
             {id_jugador: 1, id_comportamiento: 101},
             {id_jugador: 2, id_comportamiento: 102},
             {id_jugador: 3, id_comportamiento: 103},
@@ -87,7 +87,7 @@ describe('ModalLeagueJoin', () => {
         renderModal();
 
         // Verificamos que se renderice el título con el nombre de la liga
-        expect(screen.getByText('Unirse a Liga Abierta')).toBeInTheDocument()
+        expect(screen.getByText('Unirse a Chiqui Tapia Boton')).toBeInTheDocument()
         // Verificamos que se renderice el selector de jugadores
         expect(screen.getByTestId('players-select')).toBeInTheDocument()
     })
@@ -121,7 +121,7 @@ describe('ModalLeagueJoin', () => {
         // Esperamos que se haya llamado a la función onUnirse con los datos correctos
         await waitFor(() => expect(onUnirseMock).toHaveBeenCalledTimes(1));
         // verificamos con que argumento fue llamado onUnirseMock
-        expect(onUnirseMock).tooHaveBeenCalledWith(5, datosEsperados(7));
+        expect(onUnirseMock).toHaveBeenCalledWith(1, datosEsperados(7));
 
         // Esperamos que se haya llamado a la función onClose para cerrar el modal
         await waitFor(() => expect(onCloseMock).toHaveBeenCalledTimes(1))
@@ -145,7 +145,7 @@ describe('ModalLeagueJoin', () => {
 
         // Esperamos que se haya llamado a la función onUnirse con los datos correctos, incluyendo la contraseña
         await waitFor(() =>
-            expect(onUnirseMock).toHaveBeenCalledWith(8, datosEsperados(7, { contrasena: 'pepito' }))
+            expect(onUnirseMock).toHaveBeenCalledWith(2, datosEsperados(7, { contrasena: 'pepito' }))
         );
     });
 
