@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LeaguesList from '../../../Containers/Home/Components/LeaguesList';
 
 describe('LeaguesList', () => {
@@ -110,4 +110,40 @@ describe('LeaguesList', () => {
     // Verificamos que clickear el botón NO expandió la card
     expect(screen.queryByText(/Duración de partidos:/i)).not.toBeInTheDocument();
   });
+
+  it('7. Deshabilita el botón "Unirse" si el club tiene menos de 6 jugadores', () => {
+    render(
+        <LeaguesList 
+          ligas={mockLigas} 
+          currentClubId={1}
+          onUnirseClick={mockOnUnirseClick}
+          cantidadJugadores={5}
+        />
+    );
+
+    const botonesUnirse = screen.getAllByRole('button', { name: /Unirse/i });
+    expect(botonesUnirse.length).toBeGreaterThan(0);
+    botonesUnirse.forEach(boton => expect(boton).toBeDisabled());
+
+    // Al estar deshabilitado, el click no dispara el callback
+    fireEvent.click(botonesUnirse[0]);
+    expect(mockOnUnirseClick).not.toHaveBeenCalled();
+});
+
+it('8. Habilita el botón "Unirse" si el club tiene 6 o más jugadores', () => {
+    render(
+        <LeaguesList
+          ligas={mockLigas}
+          currentClubId={1}
+          onUnirseClick={mockOnUnirseClick}
+          cantidadJugadores={6}
+        />
+    );
+
+    const botonUnirse = screen.getAllByRole('button', { name: /Unirse/i })[0];
+    expect(botonUnirse).toBeEnabled();
+
+    fireEvent.click(botonUnirse);
+    expect(mockOnUnirseClick).toHaveBeenCalledWith(mockLigas[0]);
+});
 });
