@@ -51,10 +51,20 @@ export default function ModalLeagueJoin({
 
         if (esPrivada) datos.contrasena = contraseña;
 
+        /*
+            Abrimos la pestaña de forma síncrona (antes del await) para que el
+            navegador no la bloquee como popup, mismo patrón que ModalLeagueCreate.
+        */
+        const pestanaLobbyLiga = window.open('about:blank', '_blank');
+
         try {
             await onUnirse(liga.liga_id, datos)
+            // Al unirse con éxito, navegamos la pestaña abierta al lobby de la liga
+            pestanaLobbyLiga.location.href = `/liga/${liga.liga_id}`;
             handleCerrar()
         } catch (err) {
+            // Si falla la solicitud, cerramos la pestaña abierta y mostramos el error
+            pestanaLobbyLiga.close();
             const status = err.response?.status;
             if (status == 403) {
                 setMensajeError("Contraseña incorrecta. Intenta nuevamente.");
