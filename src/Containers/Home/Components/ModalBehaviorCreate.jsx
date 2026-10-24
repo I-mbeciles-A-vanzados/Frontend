@@ -40,6 +40,39 @@ export default function ModalBehaviorCreate({
     onCrearComportamiento = () => {},
     comportamientosExistentes = [],
 }) {
+
+    const [nombre, setNombre] = useState("");
+    const [codigo, setCodigo] = useState("");
+    const [mensajeError, setMensajeError] = useState("");
+
+    const cantidadLineasCodigo = codigo.length  == 0 ? 0 : codigo.split("\n").length;
+    const cantidadLineasValidas = cantidadLineasCodigo <= MAX_LINEAS_CODIGO;
+
+    // Función para obtener los errores del formulario
+    const obtenerErroresForm = () => {
+        const errores =[]
+
+        if (!nombre || !codigo) {
+            errores.push("El nombre y el código son obligatorios")
+        }
+
+        if (!cantidadLineasValidas) {
+            errores.push(`El código no puede superar las ${MAX_LINEAS_CODIGO} líneas`)
+        }
+
+        // some() devuelve true si al menos un elemento cumple la condicion
+        const nombreRepetido = (comportamientosExistentes || []).some(
+            (c) => (c.nombre || "").toLowerCase() == nombre.toLowerCase()
+        )
+
+        if (nombreRepetido) {
+            errores.push("Ya existe un comportamiento con ese nombre")
+        }
+
+        return errores;
+    }
+
+
     return (
         <>
         </>
