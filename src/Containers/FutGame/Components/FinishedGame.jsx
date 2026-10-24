@@ -9,11 +9,6 @@ export default function ModalFinPartido({ datosFinPartido, onClose }) {
 
   const { resultado, goles_club_izq, goles_club_der, ganador } = datosFinPartido;
 
-  const handleVolverHome = () => {
-    onClose();
-    navigate("/home");
-  };
-
   // Determina el mensaje y color principal según el resultado
   const obtenerInfoResultado = () => {
     switch (resultado) {
@@ -64,7 +59,10 @@ const infoResultado = obtenerInfoResultado();
           <button
             type="button"
             className="btn-volver-home"
-            onClick={handleVolverHome}
+            onClick={() => {
+                  onClose();
+                  navigate("/home");
+            }}
             title="Volver al inicio"
           >
             <span className="outfit-font btn-text"> ⤺ Volver a Home</span>
