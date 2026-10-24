@@ -203,15 +203,16 @@ export default function HomeContainer() {
         setIsModalUnirseLigaOpen(true);
     }
 
-    // Se encarga de enviar la solicitud de unirse a la liga y actualizar la lista de ligas
+    /*
+        Se encarga de enviar la solicitud de unirse a la liga.
+        La redireccion al lobby la va a hacer ModalLeagueJoin abriendo una pestaña nueva.
+    */
     const handleUnirseLiga = async (ligaId, datos) => {
         const token = localStorage.getItem("token");
         await HttpService.unirseLiga(ligaId, datos, token);
 
         setIsModalUnirseLigaOpen(false);
         setLigaAUnirse(null);
-
-        navigate(`/liga/${ligaId}`);
     }
 
     /*
