@@ -23,8 +23,11 @@ vi.mock('../../../Services/HttpService.js', () => ({
     },
 }));
 
+// Mock compartido de navigate para poder verificar las redirecciones
+const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
+
 vi.mock('react-router-dom', () => ({
-    useNavigate: () => vi.fn(),
+    useNavigate: () => mockNavigate,
 }));
 
 const renderHome = () => render(
@@ -56,6 +59,7 @@ beforeEach(() => {
     HttpService.crearLiga.mockReset();
     HttpService.obtenerLigas.mockReset();
     HttpService.unirseLiga.mockReset();
+    mockNavigate.mockReset();
     /*
         Default seguro: si obtenerLigas devuelve undefined, setListaLigas(undefined)
         rompe LeaguesList (hace ligas.length sin null-check) y React desmonta todo el árbol.
@@ -657,6 +661,23 @@ describe('HomeContainer', () => {
             await waitFor(() => expect(screen.queryByText('Unirse a Liga Ajena')).not.toBeInTheDocument());
         });
 
+        it('redirige al lobby de la liga (/liga/{liga_id}) tras unirse con éxito', async () => {
+            mockearHomeConLiga();
+            HttpService.unirseLiga.mockResolvedValue({ ok: true });
+
+            renderHome();
+            await abrirModalUnirse();
+            llenarSeleccionJugadores();
+
+            const aceptar = screen.getByRole('button', { name: /Aceptar/i });
+            await waitFor(() => expect(aceptar).not.toBeDisabled());
+            fireEvent.click(aceptar);
+
+            // Se envió la solicitud y luego redirigió al lobby de la liga 5
+            await waitFor(() => expect(HttpService.unirseLiga).toHaveBeenCalledTimes(1));
+            await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/liga/5'));
+        });
+
         it('mantiene el modal abierto y muestra el error si unirseLiga falla (409)', async () => {
             mockearHomeConLiga();
             HttpService.unirseLiga.mockRejectedValue({ response: { status: 409 } });
@@ -674,6 +695,9 @@ describe('HomeContainer', () => {
                 .toHaveTextContent(/La liga no está disponible para unirse/i);
             // El modal sigue abierto
             expect(screen.getByText('Unirse a Liga Ajena')).toBeInTheDocument();
+
+            // No debe redirigir al lobby si la solicitud falla
+            expect(mockNavigate).not.toHaveBeenCalled();
         });
 
         it('deshabilita el botón Unirse cuando el club tiene menos de 6 jugadores', async () => {
