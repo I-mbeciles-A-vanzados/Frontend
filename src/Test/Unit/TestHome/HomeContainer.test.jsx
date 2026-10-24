@@ -41,6 +41,12 @@ beforeEach(() => {
         if (key === 'token') return 'mock-token';
         return null;
     });
+
+    vi.spyOn(window, 'open').mockReturnValue({
+        location: { href: '' },
+        close: vi.fn(),
+    });
+
     HttpService.obtenerClub.mockReset();
     HttpService.obtenerComportamientos.mockReset();
     HttpService.obtenerJugadores.mockReset();
