@@ -251,7 +251,7 @@ const HttpService = {
   obtenerJugadores,
   crearPartidoAmistoso,
   crearJugador,
-  //crearComportamiento,
+  crearComportamiento,
   rechazarInvitacion,
   aceptarInvitacion,
   obtenerListaClubes,
