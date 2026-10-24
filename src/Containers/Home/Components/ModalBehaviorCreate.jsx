@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const MAX_LINEAS_CODIGO = 50;
 
 const PRIMITIVAS = [
@@ -72,6 +74,43 @@ export default function ModalBehaviorCreate({
         return errores;
     }
 
+    /*
+        ========== Handlers ==========
+    */
+    // Valida los campos y envía los datos a HomeContainer
+    async function handlerCrear(e) {
+        e.preventDefault();
+
+        const errores = obtenerErroresForm();
+
+        if (errores.length > 0) {
+            setMensajeError(errores[0]);
+            return;
+        }
+
+        setMensajeError("");
+
+        try {
+            await onCrearComportamiento({
+                nombre_comportamiento: nombre,
+                codigo_python: codigo
+            });
+
+            handleCerrar();
+        } catch (error) {
+            console.error("Error al crear el comportamiento:", error);
+            setMensajeError(error.message);
+        }
+    }
+
+    function handleCerrar() {
+        setNombre("");
+        setCodigo("");
+        setMensajeError("");
+        onClose();
+    }
+
+    if (!isOpen) return null;
 
     return (
         <>
