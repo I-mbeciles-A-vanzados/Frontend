@@ -211,7 +211,7 @@ export default function HomeContainer() {
         setIsModalUnirseLigaOpen(false);
         setLigaAUnirse(null);
 
-        // navigate(`/liga/${ligaId}`);
+        navigate(`/liga/${ligaId}`);
     }
 
     /*
