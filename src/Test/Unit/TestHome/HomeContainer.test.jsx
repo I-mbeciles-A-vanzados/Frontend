@@ -18,11 +18,16 @@ vi.mock('../../../Services/HttpService.js', () => ({
         crearJugador: vi.fn(),
         crearPartidoAmistoso: vi.fn(),
         crearLiga: vi.fn(),
+        obtenerLigas: vi.fn(),
+        unirseLiga: vi.fn(),
     },
 }));
 
+// Mock compartido de navigate para poder verificar las redirecciones
+const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
+
 vi.mock('react-router-dom', () => ({
-    useNavigate: () => vi.fn(),
+    useNavigate: () => mockNavigate,
 }));
 
 const renderHome = () => render(
@@ -33,6 +38,9 @@ const renderHome = () => render(
     </UserContextProv>
 );
 
+// Referencia al objeto retornado por el mock de window.open para verificar la redirección
+let mockWindowOpen;
+
 // Reseteamos el mock para que cada test no afecte al siguiente.
 beforeEach(() => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
@@ -40,10 +48,11 @@ beforeEach(() => {
         return null;
     });
 
-    vi.spyOn(window, 'open').mockReturnValue({
+    mockWindowOpen = {
         location: { href: '' },
         close: vi.fn(),
-    });
+    };
+    vi.spyOn(window, 'open').mockReturnValue(mockWindowOpen);
 
     HttpService.obtenerClub.mockReset();
     HttpService.obtenerComportamientos.mockReset();
@@ -52,6 +61,15 @@ beforeEach(() => {
     HttpService.crearJugador.mockReset();
     HttpService.crearPartidoAmistoso.mockReset();
     HttpService.crearLiga.mockReset();
+    HttpService.obtenerLigas.mockReset();
+    HttpService.unirseLiga.mockReset();
+    mockNavigate.mockReset();
+    /*
+        Default seguro: si obtenerLigas devuelve undefined, setListaLigas(undefined)
+        rompe LeaguesList (hace ligas.length sin null-check) y React desmonta todo el árbol.
+        Los tests que necesiten ligas hacen override con mockResolvedValue([...]).
+    */
+    HttpService.obtenerLigas.mockResolvedValue([]);
 });
 
 /*
@@ -559,6 +577,151 @@ describe('HomeContainer', () => {
             expect(consoleSpy).toHaveBeenCalledWith("Error al intentar crear una liga", expect.any(Error));
         });
         consoleSpy.mockRestore();
+    });
+
+    /*
+      ========== TEST: UNIRSE A UNA LIGA ==========
+    */
+    describe('Unirse a una liga', () => {
+        // Liga que no pertenece al club actual (creador_id != club_id) para que se muestre el botón "Unirse"
+        const mockLigaAjena = {
+            liga_id: 5,
+            nombre_liga: 'Liga Ajena',
+            duracion_partido: 10,
+            min_equipos: 4,
+            max_equipos: 10,
+            es_privada: false,
+            creador_id: 99,
+            estado: 'ABIERTA',
+        };
+
+        const seisJugadores = [
+            { id: 1, nombre: 'J1' }, { id: 2, nombre: 'J2' }, { id: 3, nombre: 'J3' },
+            { id: 4, nombre: 'J4' }, { id: 5, nombre: 'J5' }, { id: 6, nombre: 'J6' },
+        ];
+
+        // Mockea las respuestas del Home incluyendo una lista de ligas cargada
+        const mockearHomeConLiga = (jugadores = seisJugadores) => {
+            HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
+            HttpService.obtenerJugadores.mockResolvedValue(jugadores);
+            HttpService.obtenerComportamientos.mockResolvedValue([{ id: 1, nombre: 'C1' }]);
+            HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
+            HttpService.obtenerLigas.mockResolvedValue([mockLigaAjena]);
+        };
+
+        // Selecciona 3 titulares con comportamiento y 3 suplentes (mismo patrón que los tests de amistoso)
+        const llenarSeleccionJugadores = () => {
+            fireEvent.click(screen.getByText('J1'));
+            fireEvent.click(screen.getByText('J2'));
+            fireEvent.click(screen.getByText('J3'));
+
+            const selects = screen.getAllByRole('combobox');
+            fireEvent.change(selects[0], { target: { value: '1' } });
+            fireEvent.change(selects[1], { target: { value: '1' } });
+            fireEvent.change(selects[2], { target: { value: '1' } });
+
+            fireEvent.click(screen.getByRole('button', { name: /Suplentes/i }));
+            fireEvent.click(screen.getByText('J4'));
+            fireEvent.click(screen.getByText('J5'));
+            fireEvent.click(screen.getByText('J6'));
+        };
+
+        // Abre el modal de unirse a la liga desde el botón de la lista
+        const abrirModalUnirse = async () => {
+            await waitFor(() => expect(screen.getByText('Liga Ajena')).toBeInTheDocument());
+
+            fireEvent.click(screen.getByRole('button', { name: /Unirse/i }));
+            await waitFor(() => expect(screen.getByText('Unirse a Liga Ajena')).toBeInTheDocument());
+        };
+
+        it('abre el modal de unirse y envía la solicitud con el token del localStorage', async () => {
+            mockearHomeConLiga();
+            HttpService.unirseLiga.mockResolvedValue({ ok: true });
+
+            renderHome();
+            await abrirModalUnirse();
+
+            llenarSeleccionJugadores();
+
+            const aceptar = screen.getByRole('button', { name: /Aceptar/i });
+            await waitFor(() => expect(aceptar).not.toBeDisabled());
+            fireEvent.click(aceptar);
+
+            await waitFor(() => expect(HttpService.unirseLiga).toHaveBeenCalledTimes(1));
+            const [ligaId, datos, token] = HttpService.unirseLiga.mock.calls[0];
+            expect(ligaId).toBe(5);
+            expect(token).toBe('mock-token');
+            expect(datos.club_id).toBe(1);
+            expect(datos.seleccion.titulares).toEqual([
+                { id_jugador: 1, id_comportamiento: '1' },
+                { id_jugador: 2, id_comportamiento: '1' },
+                { id_jugador: 3, id_comportamiento: '1' },
+            ]);
+            expect(datos.seleccion.suplentes).toEqual([
+                { id_jugador: 4 }, { id_jugador: 5 }, { id_jugador: 6 },
+            ]);
+
+            // El modal se cierra tras el éxito
+            await waitFor(() => expect(screen.queryByText('Unirse a Liga Ajena')).not.toBeInTheDocument());
+        });
+
+        it('abre el lobby de la liga (/liga/{liga_id}) en una pestaña nueva tras unirse con éxito', async () => {
+            mockearHomeConLiga();
+            HttpService.unirseLiga.mockResolvedValue({ ok: true });
+
+            renderHome();
+            await abrirModalUnirse();
+            llenarSeleccionJugadores();
+
+            const aceptar = screen.getByRole('button', { name: /Aceptar/i });
+            await waitFor(() => expect(aceptar).not.toBeDisabled());
+            fireEvent.click(aceptar);
+
+            // Se envió la solicitud y luego se abrió el lobby de la liga 5 en una pestaña nueva
+            await waitFor(() => expect(HttpService.unirseLiga).toHaveBeenCalledTimes(1));
+            await waitFor(() => expect(mockWindowOpen.location.href).toBe('/liga/5'));
+            expect(mockNavigate).not.toHaveBeenCalled();
+        });
+
+        it('mantiene el modal abierto y muestra el error si unirseLiga falla (409)', async () => {
+            mockearHomeConLiga();
+            HttpService.unirseLiga.mockRejectedValue({ response: { status: 409 } });
+
+            renderHome();
+            await abrirModalUnirse();
+
+            llenarSeleccionJugadores();
+
+            const aceptar = screen.getByRole('button', { name: /Aceptar/i });
+            await waitFor(() => expect(aceptar).not.toBeDisabled());
+            fireEvent.click(aceptar);
+
+            expect(await screen.findByRole('alert'))
+                .toHaveTextContent(/La liga no está disponible para unirse/i);
+            // El modal sigue abierto
+            expect(screen.getByText('Unirse a Liga Ajena')).toBeInTheDocument();
+
+            // No debe abrir el lobby si la solicitud falla: se cierra la pestaña abierta
+            expect(mockWindowOpen.location.href).toBe('');
+            expect(mockWindowOpen.close).toHaveBeenCalledTimes(1);
+            expect(mockNavigate).not.toHaveBeenCalled();
+        });
+
+        it('deshabilita el botón Unirse cuando el club tiene menos de 6 jugadores', async () => {
+            mockearHomeConLiga([
+                { id: 1, nombre: 'J1' }, { id: 2, nombre: 'J2' }, { id: 3, nombre: 'J3' },
+            ]);
+
+            renderHome();
+            await waitFor(() => expect(screen.getByText('Liga Ajena')).toBeInTheDocument());
+
+            const botonUnirse = screen.getByRole('button', { name: /Unirse/i });
+            expect(botonUnirse).toBeDisabled();
+
+            // Al estar deshabilitado, el click no abre el modal
+            fireEvent.click(botonUnirse);
+            expect(screen.queryByText('Unirse a Liga Ajena')).not.toBeInTheDocument();
+        });
     });
 });
 

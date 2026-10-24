@@ -159,9 +159,16 @@
     cursor: pointer;
 }
 
-.btn-unirse:hover {
+.btn-unirse:hover:not(:disabled) {
     background-color: #8cfc03;
     box-shadow: 0 0 20px #cccc12;
+}
+
+.btn-unirse:disabled {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.35);
+    cursor: not-allowed;
+    box-shadow: none;
 }
 
 /* ///Botón unirse/// */
