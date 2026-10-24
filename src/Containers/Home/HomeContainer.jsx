@@ -10,8 +10,8 @@ import HttpService from "../../Services/HttpService";
 import InfoClub from "./Components/InfoClub";
 
 import ClubList from "./Components/ClubList";
-import LeaguesList from "./Components/LeaguesList";
 import ListaInvitaciones from "./Components/InvitationList";
+import LeaguesList from "./Components/LeaguesList";
 
 import ModalBehaviors from "./Components/ModalBehaviors";
 import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
@@ -193,6 +193,29 @@ export default function HomeContainer() {
             console.error("Error al aceptar la invitación:", error);
         }
     };
+
+    // Función para crear un comportamiento y agregarlo a la lista de comportamientos
+    const handlerCrearComportamiento = async (datosComportamiento) => {
+        try {
+            const token = localStorage.getItem("token")
+            const comportamiento = await HttpService.crearComportamiento(
+                datosComportamiento.nombre_comportamiento,
+                datosComportamiento.codigo_python,
+                token
+            )
+
+            const nuevoComportamiento = {
+                comportamiento_id: comportamiento.id,
+                nombre: comportamiento.nombre,
+                codigo: comportamiento.codigo_python
+            };
+
+            setComportamientos((prev) => [...(prev || []), nuevoComportamiento]);
+            return nuevoComportamiento;
+        } catch (error) {
+            console.error("Error al crear el comportamiento:", error);
+        }
+    }
 
     /*
         Carga inicial de datos
