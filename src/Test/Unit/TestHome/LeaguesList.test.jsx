@@ -13,7 +13,7 @@ describe('LeaguesList', () => {
       min_equipos: 4,
       max_equipos: 10,
       es_privada: false,
-      creador_club_id: 10,
+      creador_id: 10,
       estado: 'ABIERTA'
     },
     {
@@ -23,7 +23,7 @@ describe('LeaguesList', () => {
       min_equipos: 2,
       max_equipos: 6,
       es_privada: true,
-      creador_club_id: 99,
+      creador_id: 99,
       estado: 'EN CURSO',
     },
   ];
