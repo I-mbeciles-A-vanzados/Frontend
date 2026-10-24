@@ -38,6 +38,9 @@ const renderHome = () => render(
     </UserContextProv>
 );
 
+// Referencia al objeto retornado por el mock de window.open para verificar la redirección
+let mockWindowOpen;
+
 // Reseteamos el mock para que cada test no afecte al siguiente.
 beforeEach(() => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
@@ -45,10 +48,11 @@ beforeEach(() => {
         return null;
     });
 
-    vi.spyOn(window, 'open').mockReturnValue({
+    mockWindowOpen = {
         location: { href: '' },
         close: vi.fn(),
-    });
+    };
+    vi.spyOn(window, 'open').mockReturnValue(mockWindowOpen);
 
     HttpService.obtenerClub.mockReset();
     HttpService.obtenerComportamientos.mockReset();
@@ -661,7 +665,7 @@ describe('HomeContainer', () => {
             await waitFor(() => expect(screen.queryByText('Unirse a Liga Ajena')).not.toBeInTheDocument());
         });
 
-        it('redirige al lobby de la liga (/liga/{liga_id}) tras unirse con éxito', async () => {
+        it('abre el lobby de la liga (/liga/{liga_id}) en una pestaña nueva tras unirse con éxito', async () => {
             mockearHomeConLiga();
             HttpService.unirseLiga.mockResolvedValue({ ok: true });
 
@@ -673,9 +677,10 @@ describe('HomeContainer', () => {
             await waitFor(() => expect(aceptar).not.toBeDisabled());
             fireEvent.click(aceptar);
 
-            // Se envió la solicitud y luego redirigió al lobby de la liga 5
+            // Se envió la solicitud y luego se abrió el lobby de la liga 5 en una pestaña nueva
             await waitFor(() => expect(HttpService.unirseLiga).toHaveBeenCalledTimes(1));
-            await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/liga/5'));
+            await waitFor(() => expect(mockWindowOpen.location.href).toBe('/liga/5'));
+            expect(mockNavigate).not.toHaveBeenCalled();
         });
 
         it('mantiene el modal abierto y muestra el error si unirseLiga falla (409)', async () => {
@@ -696,7 +701,9 @@ describe('HomeContainer', () => {
             // El modal sigue abierto
             expect(screen.getByText('Unirse a Liga Ajena')).toBeInTheDocument();
 
-            // No debe redirigir al lobby si la solicitud falla
+            // No debe abrir el lobby si la solicitud falla: se cierra la pestaña abierta
+            expect(mockWindowOpen.location.href).toBe('');
+            expect(mockWindowOpen.close).toHaveBeenCalledTimes(1);
             expect(mockNavigate).not.toHaveBeenCalled();
         });
 
