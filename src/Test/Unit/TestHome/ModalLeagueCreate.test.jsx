@@ -41,8 +41,27 @@ describe('ModalLeagueCreate', () => {
         Limpiamos los mocks antes de cada test
         Esto hace que cada test sea independiente
     */
+    let mockWindowOpen;
+
     beforeEach(() => {
         vi.clearAllMocks();
+        mockWindowOpen = {
+            location: { href: '' },
+            close: vi.fn(),
+        };
+        vi.spyOn(window, 'open').mockReturnValue(mockWindowOpen);
+    });
+
+    it('no renderiza nada cuando isOpen es false', () => {
+        const { container } = render(
+            <ModalLeagueCreate
+                isOpen={false}
+                onClose={vi.fn()}
+                onCrearLiga={vi.fn()}
+            />
+        );
+
+        expect(container.firstChild).toBeNull();
     });
 
     it('muestra el campo de contraseña cuando la liga es privada y lo pide al enviar', async () => {
@@ -153,6 +172,31 @@ describe('ModalLeagueCreate', () => {
 
         expect(handleClose).toHaveBeenCalledTimes(1);
         expect(handleCreate).not.toHaveBeenCalled();
+    });
+
+    it('redirecciona a la liga creada cuando onCrearLiga se resuelve correctamente', async () => {
+        const handleCreate = vi.fn().mockResolvedValue({ liga_id: 123 });
+
+        render(
+            <ModalLeagueCreate
+                isOpen={true}
+                onClose={vi.fn()}
+                onCrearLiga={handleCreate}
+                jugadores={[]}
+                comportamientos={[]}
+                clubId={7}
+            />
+        );
+
+        fillValidForm();
+        fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
+
+        expect(handleCreate).toHaveBeenCalledTimes(1);
+
+        // Espera la resolución de la promesa
+        await vi.waitFor(() => {
+            expect(mockWindowOpen.location.href).toBe('/liga/123');
+        });
     });
 
     it('mantiene el popup abierto y muestra el error si la creación falla', async () => {
