@@ -136,6 +136,43 @@ describe('HttpService.obtenerComportamientos', () => {
   });
 });
 
+describe('HttpService.crearComportamiento', () => {
+  it('llama a POST /usuario/comportamientos con nombre, código y token', async () => {
+    const token = 'fake-token-comportamiento';
+    const respuestaMock = {
+      id_comportamiento: 7,
+      nombre_comportamiento: 'Presión alta',
+      codigo_python: 'def comportamiento():\n    pass',
+    };
+    mockPost.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.crearComportamiento(
+      'Presión alta',
+      'def comportamiento():\n    pass',
+      token
+    );
+
+    expect(mockPost).toHaveBeenCalledWith(
+      '/usuario/comportamientos',
+      {
+        nombre_comportamiento: 'Presión alta',
+        codigo_python: 'def comportamiento():\n    pass',
+      },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    const token = 'fake-token-comportamiento';
+    mockPost.mockRejectedValue(new Error('Network Error'));
+
+    await expect(
+      HttpService.crearComportamiento('Presión alta', 'x', token)
+    ).rejects.toThrow('Network Error');
+  });
+});
+
 describe('HttpService.obtenerJugadores', () => {
   it('llama a GET /club/:id/jugadores y retorna la lista enviando el token', async () => {
     const jugadoresEsperados = [
