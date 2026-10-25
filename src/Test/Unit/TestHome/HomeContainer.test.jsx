@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
 import { FutGameProvider } from '../../../Context/futGameContext.jsx';
@@ -18,6 +18,7 @@ vi.mock('../../../Services/HttpService.js', () => ({
         crearJugador: vi.fn(),
         crearPartidoAmistoso: vi.fn(),
         crearLiga: vi.fn(),
+        crearComportamiento: vi.fn(),
     },
 }));
 
@@ -52,6 +53,7 @@ beforeEach(() => {
     HttpService.crearJugador.mockReset();
     HttpService.crearPartidoAmistoso.mockReset();
     HttpService.crearLiga.mockReset();
+    HttpService.crearComportamiento.mockReset();
 });
 
 /*
@@ -159,8 +161,9 @@ describe('HomeContainer', () => {
 
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
 
-        // Abrir modal
-        const crearJugadorBtn = screen.getByText('+');
+        // Abrir modal (botón "+" del dropdown Jugadores)
+        const jugadoresHeader = screen.getByText('Jugadores').closest('.dropdown-header');
+        const crearJugadorBtn = within(jugadoresHeader).getByRole('button', { name: '+' });
         fireEvent.click(crearJugadorBtn);
 
         await waitFor(() => {
@@ -324,7 +327,10 @@ describe('HomeContainer', () => {
 
         await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
 
-        fireEvent.click(screen.getByText('+'));
+        // Abrir modal (botón "+" del dropdown Jugadores)
+        fireEvent.click(
+            within(screen.getByText('Jugadores').closest('.dropdown-header')).getByRole('button', { name: '+' })
+        );
 
         await waitFor(() => expect(screen.getByText('Crear Jugador')).toBeInTheDocument());
 
@@ -557,6 +563,107 @@ describe('HomeContainer', () => {
         // Esperamos a que la función crearLiga sea llamada y que el error sea registrado en console.log
         await waitFor(() => {
             expect(consoleSpy).toHaveBeenCalledWith("Error al intentar crear una liga", expect.any(Error));
+        });
+        consoleSpy.mockRestore();
+    });
+
+    it('crea un comportamiento y lo agrega a la lista', async () => {
+        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
+        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
+        HttpService.obtenerJugadores.mockResolvedValue([]);
+        HttpService.obtenerComportamientos.mockResolvedValue([]);
+        HttpService.crearComportamiento.mockResolvedValue({
+            id_comportamiento: 9,
+            id_usuario: 1,
+            nombre_comportamiento: 'Presión alta',
+            codigo_python: 'def comportamiento():\n    pass',
+        });
+
+        renderHome();
+
+        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+
+        // Abrimos el modal de crear comportamiento con el "+" del dropdown Comportamientos
+        const header = screen.getByText('Comportamientos').closest('.dropdown-header');
+        fireEvent.click(within(header).getByRole('button', { name: '+' }));
+
+        await waitFor(() => expect(screen.getByText('Crear Comportamiento')).toBeInTheDocument());
+
+        fireEvent.change(screen.getByLabelText(/Nombre del Comportamiento/i), { target: { value: 'Presión alta' } });
+        fireEvent.change(screen.getByLabelText(/Código Python/i), { target: { value: 'def comportamiento():\n    pass' } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => {
+            expect(HttpService.crearComportamiento).toHaveBeenCalledWith(
+                'Presión alta',
+                'def comportamiento():\n    pass',
+                'mock-token'
+            );
+        });
+
+        // El modal se cierra tras crear con éxito
+        await waitFor(() => expect(screen.queryByText('Crear Comportamiento')).not.toBeInTheDocument());
+
+        // Reabrimos el dropdown y verificamos que el nuevo comportamiento aparezca
+        fireEvent.click(screen.getByText('Comportamientos'));
+        await waitFor(() => expect(screen.getByText('Presión alta')).toBeInTheDocument());
+    });
+
+    it('no crea un comportamiento con nombre duplicado (insensible a mayúsculas)', async () => {
+        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
+        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
+        HttpService.obtenerJugadores.mockResolvedValue([]);
+        HttpService.obtenerComportamientos.mockResolvedValue([
+            { comportamiento_id: 1, nombre: 'Presión Alta', codigo: 'x' },
+        ]);
+
+        renderHome();
+
+        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+
+        const header = screen.getByText('Comportamientos').closest('.dropdown-header');
+        fireEvent.click(within(header).getByRole('button', { name: '+' }));
+
+        await waitFor(() => expect(screen.getByText('Crear Comportamiento')).toBeInTheDocument());
+
+        fireEvent.change(screen.getByLabelText(/Nombre del Comportamiento/i), { target: { value: 'presión alta' } });
+        fireEvent.change(screen.getByLabelText(/Código Python/i), { target: { value: 'def comportamiento():\n    pass' } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => {
+            expect(screen.getByText('Ya existe un comportamiento con ese nombre')).toBeInTheDocument();
+        });
+
+        expect(HttpService.crearComportamiento).not.toHaveBeenCalled();
+    });
+
+    it('muestra el error del backend al crear un comportamiento', async () => {
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
+        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
+        HttpService.obtenerJugadores.mockResolvedValue([]);
+        HttpService.obtenerComportamientos.mockResolvedValue([]);
+        HttpService.crearComportamiento.mockRejectedValue({
+            response: { status: 400, data: { detail: ['Error de sintaxis: algo (línea 1)'] } },
+        });
+
+        renderHome();
+
+        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+
+        const header = screen.getByText('Comportamientos').closest('.dropdown-header');
+        fireEvent.click(within(header).getByRole('button', { name: '+' }));
+
+        await waitFor(() => expect(screen.getByText('Crear Comportamiento')).toBeInTheDocument());
+
+        fireEvent.change(screen.getByLabelText(/Nombre del Comportamiento/i), { target: { value: 'X' } });
+        fireEvent.change(screen.getByLabelText(/Código Python/i), { target: { value: 'y' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => {
+            expect(screen.getByRole('alert')).toHaveTextContent('Error de sintaxis: algo (línea 1)');
         });
         consoleSpy.mockRestore();
     });
