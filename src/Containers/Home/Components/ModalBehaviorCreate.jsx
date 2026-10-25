@@ -18,14 +18,21 @@ const PRIMITIVAS = [
 ];
 
 function obtenerMensajeError(error) {
-    // status es el código de error HTTP (400, 409, etc.)
-    const status = error.response.status;
+    /*
+        status es el código de error HTTP (400, 409, etc.)
+        Usamos el ?. porque error.response puede ser undefined si el error no proviene de la API
+        o sea si proviene del homeContainer (nombreRepetido)
+    */
+    const status = error.response?.status;
 
     if (!status) {
         return error.message || "Ocurrió un error al crear el comportamiento. Intentá de nuevo";
     }
 
-    const detalle = error.response.data.detail;
+    /*
+        detail es el mensaje de error que devuelve la API
+    */
+    const detalle = error.response?.data?.detail;
 
     // cubre datos vacíos/fuera de límite y errores de sintaxis del código
     if (status == 400) {
