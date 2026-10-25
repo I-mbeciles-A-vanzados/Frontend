@@ -7,9 +7,8 @@ import { useUserContext, useFutGameWSocket, ClubSocketContext} from './createCon
 export const ClubWSProv = ({ children }) => {
     const { 
         clubInfo, 
-        setListaClubes, 
+        setListaClubes, listaClubes, 
         setListaClubesInvitados, 
-        listaClubes, 
         setListaInvitacionesRecibidas 
     } = useUserContext();
     const { conectarPartido } = useFutGameWSocket();
@@ -17,6 +16,7 @@ export const ClubWSProv = ({ children }) => {
 
     const [clubWSocketService] = useState(() => createWSService());
     const navigate = useNavigate();
+    const location = useLocation();
 
     // 1. Usamos useRef para mantener listaClubes actualizada sin forzar la reconexión del WebSocket
     const listaClubesRef = useRef(listaClubes);
@@ -26,7 +26,7 @@ export const ClubWSProv = ({ children }) => {
     }, [listaClubes]);
 
     useEffect(() => {
-        if (!clubId || useLocation().pathname.startsWith('/liga/')) return;
+        if (!clubId || location.pathname.startsWith('/liga')) return;
 
         const handleNuevoClub = (payload) => {
             const nuevoClubRaw = payload?.datos;

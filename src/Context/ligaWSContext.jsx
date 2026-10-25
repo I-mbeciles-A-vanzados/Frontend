@@ -11,7 +11,7 @@ export const LigaWSProv = ({ children }) => {
         if (!ligaId) return;
 
         // Conectamos el WebSocket
-        ligaWSocketService.connect(`ws/liga/${ligaId}`);
+        ligaWSocketService.connect(`ws/ligas/${ligaId}`);
 
         // Suscripción a eventos si es necesario
 
