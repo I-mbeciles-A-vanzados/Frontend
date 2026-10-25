@@ -59,7 +59,6 @@ const actualizarPosiciones = (posActuales, posNuevas) => {
 
 export const FutGameProvider = ({ children }) => {
   const [futGameWSocketService] = useState(() => createWSService());
-  const [isConnected, setIsConnected] = useState(false);
   const [partidoId, setPartidoId] = useState(null);
   const partidoIdRef = useRef(null);
 
@@ -70,9 +69,6 @@ export const FutGameProvider = ({ children }) => {
 
   useEffect(() => {
     if (!partidoId) return;
-
-    const handleConnected = () => setIsConnected(true);
-    const handleDisconnected = () => setIsConnected(false);
 
     const handleInicioPartido = (data) => {
       const nuevoClubDer = data.club_derecha;
@@ -98,15 +94,11 @@ export const FutGameProvider = ({ children }) => {
       }));
     };
 
-    futGameWSocketService.on('connected', handleConnected);
-    futGameWSocketService.on('disconnected', handleDisconnected);
     futGameWSocketService.on('inicio_partido', handleInicioPartido);
     futGameWSocketService.on('tick', handleTick);
     futGameWSocketService.on('gol', handleGol);
 
     return () => {
-      futGameWSocketService.off('connected', handleConnected);
-      futGameWSocketService.off('disconnected', handleDisconnected);
       futGameWSocketService.off('inicio_partido', handleInicioPartido);
       futGameWSocketService.off('tick', handleTick);
       futGameWSocketService.off('gol', handleGol);
@@ -117,7 +109,7 @@ export const FutGameProvider = ({ children }) => {
   const conectarPartido = useCallback((idPartido) => {
     // Verificacion si no tenemos partidoId, o si ya existe una conexion.
     if (!idPartido) return Promise.reject(new Error('Falta el id del partido'));
-    if (String(partidoIdRef.current) === String(idPartido) && futGameWSocketService.isConnected) {
+    if (String(partidoIdRef.current) === String(idPartido)) {
       return Promise.resolve();
     }
 
@@ -146,7 +138,6 @@ export const FutGameProvider = ({ children }) => {
 
   return (
     <FutGameContext.Provider value={{ 
-      isConnected, 
       socket: futGameWSocketService, 
       partidoId,
       clubDer,
