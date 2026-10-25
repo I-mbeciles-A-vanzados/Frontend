@@ -17,9 +17,11 @@ const PRIMITIVAS = [
 ];
 
 function obtenerMensajeError(error) {
+    // status es el código de error HTTP (400, 409, etc.)
     const status = error.response ? error.response.status : null;
 
-    const detalle = error?.response?.data?.detail
+    // detalle es el mensaje de error enviado por el backend
+    const detalle = error.response.data.detail
 
     // cubre datos vacíos/fuera de límite y errores de sintaxis del código
     if (status == 400) {
@@ -40,7 +42,6 @@ export default function ModalBehaviorCreate({
     isOpen = false,
     onClose = () => {},
     onCrearComportamiento = () => {},
-    comportamientosExistentes = [],
 }) {
 
     const [nombre, setNombre] = useState("");
@@ -61,11 +62,6 @@ export default function ModalBehaviorCreate({
         if (!cantidadLineasValidas) {
             errores.push(`El código no puede superar las ${MAX_LINEAS_CODIGO} líneas`)
         }
-
-        // some() devuelve true si al menos un elemento cumple la condicion
-        const nombreRepetido = (comportamientosExistentes || []).some(
-            (c) => (c.nombre || "").toLowerCase() == nombre.toLowerCase()
-        )
 
         if (nombreRepetido) {
             errores.push("Ya existe un comportamiento con ese nombre")

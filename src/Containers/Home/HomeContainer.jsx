@@ -196,25 +196,34 @@ export default function HomeContainer() {
 
     // Función para crear un comportamiento y agregarlo a la lista de comportamientos
     const handlerCrearComportamiento = async (datosComportamiento) => {
-        try {
-            const token = localStorage.getItem("token")
-            const comportamiento = await HttpService.crearComportamiento(
-                datosComportamiento.nombre_comportamiento,
-                datosComportamiento.codigo_python,
-                token
-            )
+        // some() devuelve true si al menos un elemento cumple la condicion
+        const nombreRepetido = (comportamientos || []).some(
+            (c) => (c.nombre || "").toLowerCase() == datosComportamiento.nombre_comportamiento.toLowerCase()
+        )
 
-            const nuevoComportamiento = {
-                comportamiento_id: comportamiento.id,
-                nombre: comportamiento.nombre,
-                codigo: comportamiento.codigo_python
-            };
+        // Error es lanzado para que el modal lo capture y muestre el mensaje de error
+        if (nombreRepetido) {
+            /*
+                Error es una clase, new Error("...") crea un objeto de tipo Error
+            */
+            throw new Error("Ya existe un comportamiento con ese nombre");
+        }
+
+        const token = localStorage.getItem("token")
+        const comportamiento = await HttpService.crearComportamiento(
+            datosComportamiento.nombre_comportamiento,
+            datosComportamiento.codigo_python,
+            token
+        )
+
+        const nuevoComportamiento = {
+            comportamiento_id: comportamiento.id,
+            nombre: comportamiento.nombre,
+            codigo: comportamiento.codigo_python
+        };
 
             setComportamientos((prev) => [...(prev || []), nuevoComportamiento]);
             return nuevoComportamiento;
-        } catch (error) {
-            console.error("Error al crear el comportamiento:", error);
-        }
     }
 
     /*
