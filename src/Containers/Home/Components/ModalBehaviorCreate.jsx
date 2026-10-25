@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../../../Styles/Home/ModalBehaviorCreate.css";
 
 const MAX_LINEAS_CODIGO = 50;
 
@@ -18,10 +19,13 @@ const PRIMITIVAS = [
 
 function obtenerMensajeError(error) {
     // status es el código de error HTTP (400, 409, etc.)
-    const status = error.response ? error.response.status : null;
+    const status = error.response.status;
 
-    // detalle es el mensaje de error enviado por el backend
-    const detalle = error.response.data.detail
+    if (!status) {
+        return error.message || "Ocurrió un error al crear el comportamiento. Intentá de nuevo";
+    }
+
+    const detalle = error.response.data.detail;
 
     // cubre datos vacíos/fuera de límite y errores de sintaxis del código
     if (status == 400) {
@@ -48,7 +52,7 @@ export default function ModalBehaviorCreate({
     const [codigo, setCodigo] = useState("");
     const [mensajeError, setMensajeError] = useState("");
 
-    const cantidadLineasCodigo = codigo.length  == 0 ? 0 : codigo.split("\n").length;
+    const cantidadLineasCodigo = codigo.length == 0 ? 0 : codigo.split("\n").length;
     const cantidadLineasValidas = cantidadLineasCodigo <= MAX_LINEAS_CODIGO;
 
     // Función para obtener los errores del formulario
@@ -61,10 +65,6 @@ export default function ModalBehaviorCreate({
 
         if (!cantidadLineasValidas) {
             errores.push(`El código no puede superar las ${MAX_LINEAS_CODIGO} líneas`)
-        }
-
-        if (nombreRepetido) {
-            errores.push("Ya existe un comportamiento con ese nombre")
         }
 
         return errores;
@@ -95,7 +95,7 @@ export default function ModalBehaviorCreate({
             handleCerrar();
         } catch (error) {
             console.error("Error al crear el comportamiento:", error);
-            setMensajeError(error.message);
+            setMensajeError(obtenerMensajeError(error));
         }
     }
 
@@ -109,7 +109,105 @@ export default function ModalBehaviorCreate({
     if (!isOpen) return null;
 
     return (
-        <>
-        </>
+        <div className="div-modalCrearComportamiento">
+            <div className="div-formCrearComportamiento">
+
+                <button
+                    type="button"
+                    className="btn-cerrarComportamiento"
+                    onClick={handleCerrar}
+                >
+                    Cerrar
+                </button>
+
+                <h2 className="modal-titulo">
+                    Crear Comportamiento
+                </h2>
+
+                {/* novalidate evita la validación automática del navegador */}
+                <form onSubmit={handlerCrear} noValidate>
+
+                    {/* Nombre del Comportamiento */}
+                    <div className="campo-grupo">
+                        <label className="campo-label" htmlFor="nombre-comportamiento">
+                            Nombre del Comportamiento
+                        </label>
+
+                        <input
+                            id="nombre-comportamiento"
+                            type="text"
+                            className="campo-input"
+                            maxLength={50}
+                            placeholder="Nombre del comportamiento"
+                            value={nombre}
+                            onChange={(e) => {
+                                setNombre(e.target.value);
+                                setMensajeError("");
+                            }}
+                        />
+                    </div>
+
+                    {/* Código Python con contador de líneas */}
+                    <div className="campo-grupo">
+                        <div className="codigo-header">
+                            <label className="campo-label" htmlFor="codigo-python">
+                                Código Python
+                            </label>
+
+                            <span className={`contador-lineas ${!cantidadLineasValidas ? "contador-error" : ""}`}>
+                                {cantidadLineasCodigo} / {MAX_LINEAS_CODIGO} líneas
+                            </span>
+                        </div>
+
+                        <p className="codigo-hint">
+                            El código debe definir una función llamada <code>comportamiento</code>.
+                        </p>
+
+                        <textarea
+                            id="codigo-python"
+                            className={`codigo-textarea ${!cantidadLineasValidas ? "campo-input-error" : ""}`}
+                            rows={10}
+                            spellCheck={false}
+                            placeholder={'def comportamiento():\n    if puedo_patear_pelota():\n        patear_pelota(100, "adelante")\n    else:\n        moverse_hacia("adelante", 80)'}
+                            value={codigo}
+                            onChange={(e) => {
+                                setCodigo(e.target.value);
+                                setMensajeError("");
+                            }}
+                        />
+                    </div>
+
+                    {/* Primitivas disponibles */}
+                    <div className="primitivas-seccion">
+                        <span className="campo-label">Primitivas disponibles</span>
+                        <ul className="primitivas-lista">
+                            {PRIMITIVAS.map((primitiva) => (
+                                <li key={primitiva.nombre} className="primitiva-item">
+                                    <code className="primitiva-nombre">{primitiva.nombre}</code>
+                                    <span className="primitiva-desc">{primitiva.descripcion}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Mensaje de error */}
+                    {mensajeError && (
+                        <div className="campo-error" role="alert">
+                            {mensajeError}
+                        </div>
+                    )}
+
+                    {/* Botón Guardar en la esquina inferior derecha */}
+                    <div className="modal-acciones">
+                        <button
+                            type="submit"
+                            className="btn-guardarComportamiento"
+                        >
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     )
 }
