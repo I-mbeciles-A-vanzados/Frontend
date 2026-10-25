@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import HttpService from '../../../Services/HttpService.js';
 
 // Se hizo este bloque para resolver el problema de que se ejecuta primero el vi.mock
-const { mockPost, mockGet, mockDelete } = vi.hoisted(() => ({
+const { mockPost, mockGet, mockDelete, mockPut } = vi.hoisted(() => ({
   mockPost: vi.fn(),
   mockGet: vi.fn(),
   mockDelete: vi.fn(),
+  mockPut: vi.fn(),
 }));
 
 /* 
@@ -17,7 +18,7 @@ const { mockPost, mockGet, mockDelete } = vi.hoisted(() => ({
 
 vi.mock('axios', () => ({
   default: {
-    create: vi.fn(() => ({ post: mockPost, get: mockGet, delete: mockDelete })),
+    create: vi.fn(() => ({ post: mockPost, get: mockGet, delete: mockDelete, put: mockPut })),
   },
 }));
 
@@ -26,6 +27,7 @@ beforeEach(() => {
   mockPost.mockReset();
   mockGet.mockReset();
   mockDelete.mockReset();
+  mockPut.mockReset();
   localStorage.clear();
 });
 
@@ -216,10 +218,10 @@ describe('HttpService.crearJugador', () => {
     const jugadorData = { nombre_jugador: 'Otro Jugador', dorsal: 7 };
     const jugadorCreado = { id: 2, ...jugadorData };
     const clubId = 5;
-    
+
     // Configuramos el token en localStorage
     localStorage.setItem('token', 'token-del-storage');
-    
+
     mockPost.mockResolvedValue({ data: jugadorCreado });
 
     const result = await HttpService.crearJugador(clubId, jugadorData);
@@ -230,7 +232,7 @@ describe('HttpService.crearJugador', () => {
       { headers: { Authorization: `Bearer token-del-storage` } }
     );
     expect(result).toEqual(jugadorCreado);
-    
+
     // Limpieza
     localStorage.removeItem('token');
   });
@@ -321,6 +323,40 @@ describe('HttpService.crearLiga', () => {
 
     // Verificamos que la función crearLiga lance un error al fallar la petición
     await expect(HttpService.crearLiga(ligaData, token)).rejects.toThrow('Error al crear liga');
+  });
+});
+
+describe('HttpService.unirseLiga', () => {
+  it('envía PUT a /Liga/{id}/unirse con los datos y el header Authorization', async () => {
+    const respuestaMock = { mensaje: 'Club unido a la liga' };
+    mockPut.mockResolvedValue({ data: respuestaMock });
+
+    const datos = {
+      club_id: 7,
+      seleccion: 
+        {
+          titulares: [
+            { id_jugador: 1, id_comportamiento: 101 }
+          ],
+          suplentes: [] 
+        },
+    };
+    const result = await HttpService.unirseLiga(5, datos, 'fake-token');
+
+    // Verificamos que se haya llamado a axios.put con la URL correcta, los datos y el header Authorization
+    expect(mockPut).toHaveBeenCalledWith(
+      '/Liga/5/unirse',
+      datos,
+      { headers: { Authorization: 'Bearer fake-token' } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error del backend cuando la solicitud falla', async () => {
+    const errorMock = { response: { status: 403 } };
+    mockPut.mockRejectedValue(errorMock);
+
+    await expect(HttpService.unirseLiga(5, {}, 'fake-token')).rejects.toEqual(errorMock);
   });
 });
 
