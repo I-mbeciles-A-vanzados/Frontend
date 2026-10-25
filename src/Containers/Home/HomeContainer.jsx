@@ -198,8 +198,8 @@ export default function HomeContainer() {
     // Función para crear un comportamiento y agregarlo a la lista de comportamientos
     const handlerCrearComportamiento = async (datosComportamiento) => {
         // some() devuelve true si al menos un elemento cumple la condicion
-        const nombreRepetido = (comportamientos || []).some(
-            (c) => (c.nombre || "").toLowerCase() == datosComportamiento.nombre_comportamiento.toLowerCase()
+        const nombreRepetido = (comportamientos).some(
+            (c) => (c.nombre).toLowerCase() == datosComportamiento.nombre_comportamiento.toLowerCase()
         )
 
         // Error es lanzado para que el modal lo capture y muestre el mensaje de error
