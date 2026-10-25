@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "../../../Styles/Home/ModalBehaviorCreate.css";
 
-const MAX_LINEAS_CODIGO = 50;
+const MAX_LINEAS_CODIGO = 100;
 
 const PRIMITIVAS = [
     { nombre: "obtener_posicion_pelota()", descripcion: "Devuelve la posición (x, y) de la pelota." },
@@ -36,6 +36,17 @@ function obtenerMensajeError(error) {
 
     // cubre datos vacíos/fuera de límite y errores de sintaxis del código
     if (status == 400) {
+        /*
+            El backend devuelve `detail` como lista de errores (ValidadorComportamiento)
+            Array.isArray(detalle) devuelve true si detalle es un array, false si es un string
+        */
+        if (Array.isArray(detalle)) {
+            const mensajes = detalle.length > 0
+                ? detalle.join("; ")
+                : "Datos invalidos";
+            return `Error de Validacion: ${mensajes}`;
+        }
+
         return detalle
             ? `Error de Validacion: ${detalle}`
             : "Error de Validacion: Datos invalidos";
