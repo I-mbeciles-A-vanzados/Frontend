@@ -1,0 +1,138 @@
+/*
+    Estilos del ModalLeagueJoin (modal para unirse a una liga).
+
+    El overlay (.div-modalInvitar) y el selector de jugadores (PlayersSelect)
+    reutilizan los estilos de ModalFriendlyInvite.css, que el componente
+    también importa.
+
+    Todo lo demás está scopeado bajo .div-form para no pisar otros modales.
+*/
+
+/* ===== CONTENEDOR DEL FORMULARIO ===== */
+.div-form {
+    background-color: #093314;
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    border-radius: 16px;
+    padding: 32px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ===== TITULO ===== */
+.div-form h2 {
+    font-family: 'Inter', 'Outfit', sans-serif;
+    color: #FFFFFF;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0;
+    text-align: center;
+}
+
+/* ===== CAMPO CONTRASEÑA (ligas privadas) ===== */
+.div-form .campo-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.div-form .campo-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: #a0d4b4;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.div-form .campo-input {
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.div-form .campo-input:focus {
+    border-color: #00FF66;
+    box-shadow: 0 0 0 3px rgba(0, 255, 102, 0.18);
+}
+
+.div-form .campo-input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+/* ===== MENSAJE DE ERROR (respuesta del backend) ===== */
+.div-form .campo-error {
+    margin: 0 0 16px 0;
+    padding: 10px 14px;
+    background-color: rgba(248, 113, 113, 0.12);
+    border: 1px solid #f8717160;
+    border-radius: 8px;
+    color: #f87171;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ===== BOTONES ACEPTAR / CANCELAR ===== */
+.div-form .div-acciones {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+}
+
+.div-form .btn-crear {
+    background-color: #00FF66;
+    color: #093314;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.div-form .btn-crear:hover:not(:disabled) {
+    background-color: #00cc52;
+    transform: scale(1.05);
+}
+
+.div-form .btn-crear:disabled {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3);
+    cursor: not-allowed;
+    transform: none;
+}
+
+.div-form .btn-cancelar {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.div-form .btn-cancelar:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: #FFFFFF;
+}

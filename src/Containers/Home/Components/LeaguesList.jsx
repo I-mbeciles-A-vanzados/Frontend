@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import "../../../Styles/Home/LeaguesList.css"
+import "../../../Styles/Home/LeaguesList.css";
 /*
     Componente que renderiza la lista de ligas existentes.
 */
-export default function LeaguesList({ ligas, currentClubId, onUnirseClick }) {
+export default function LeaguesList({ ligas, currentClubId, onUnirseClick, cantidadJugadores }) {
 
     const [ligasSeleccionadasIds, setLigasSeleccionadasIds] = useState([]);
 
@@ -38,7 +38,7 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick }) {
                                         <span className="outfit-font text-sm2 txt-white nombre-liga">
                                             {liga.nombre_liga}
                                         </span>
-                                        
+
                                         {liga.estado && (
                                             <span className={(liga.estado == "ABIERTA") 
                                                 ? "liga-estado liga-abierta"
@@ -66,6 +66,7 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick }) {
                                         <button
                                             type="button"
                                             className="btn-unirse"
+                                            disabled={cantidadJugadores < 6}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onUnirseClick(liga);

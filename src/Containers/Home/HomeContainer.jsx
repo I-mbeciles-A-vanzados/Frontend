@@ -10,13 +10,14 @@ import HttpService from "../../Services/HttpService";
 import InfoClub from "./Components/InfoClub";
 
 import ClubList from "./Components/ClubList";
-import LeaguesList from "./Components/LeaguesList";
 import ListaInvitaciones from "./Components/InvitationList";
+import LeaguesList from "./Components/LeaguesList";
 
 import ModalBehaviors from "./Components/ModalBehaviors";
 import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
 import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
 import ModalLeagueCreate from "./Components/ModalLeagueCreate";
+import ModalLeagueJoin from "./Components/ModalLeagueJoin";
 import ModalPlayersCreate from "./Components/ModalPlayersCreate";
 
 
@@ -53,6 +54,8 @@ export default function HomeContainer() {
     const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false);
     const [clubAInvitar, setClubAInvitar] = useState(null);
     const [invitacionAAceptar, setInvitacionAAceptar] = useState(null);
+    const [isModalUnirseLigaOpen, setIsModalUnirseLigaOpen] = useState(false);
+    const [ligaAUnirse, setLigaAUnirse] = useState(null);
 
     const navigate = useNavigate();
 
@@ -208,6 +211,24 @@ export default function HomeContainer() {
         }
     };
 
+    // Abre el modal de unirse a una liga con la liga seleccionada
+    const handleUnirseLigaClick = (liga) => {
+        setLigaAUnirse(liga);
+        setIsModalUnirseLigaOpen(true);
+    }
+
+    /*
+        Se encarga de enviar la solicitud de unirse a la liga.
+        La redireccion al lobby la va a hacer ModalLeagueJoin abriendo una pestaña nueva.
+    */
+    const handleUnirseLiga = async (ligaId, datos) => {
+        const token = localStorage.getItem("token");
+        await HttpService.unirseLiga(ligaId, datos, token);
+
+        setIsModalUnirseLigaOpen(false);
+        setLigaAUnirse(null);
+    }
+
     /*
         Carga inicial de datos
     */
@@ -325,7 +346,7 @@ export default function HomeContainer() {
                 comportamientos={comportamientos || []}
                 onAceptarAmistoso={handleAceptarInvitacionSubmit}
             />
-            
+
             {/* Modal para crear una nueva liga */}
             <ModalLeagueCreate
                 isOpen={isModalCrearLigaOpen}
@@ -339,6 +360,16 @@ export default function HomeContainer() {
                     Esto evita un 'TypeError' al leer 'id' de null.
                 */
                 clubId={clubInfo?.id}
+            />
+
+            <ModalLeagueJoin
+                isOpen={isModalUnirseLigaOpen}
+                onClose={() => { setIsModalUnirseLigaOpen(false); setLigaAUnirse(null); }}
+                liga={ligaAUnirse}
+                clubId={clubInfo?.id}
+                onUnirse={handleUnirseLiga}
+                jugadores={jugadores}
+                comportamientos={comportamientos}
             />
 
             {/* Lista de clubes / Ranking */}
@@ -357,9 +388,8 @@ export default function HomeContainer() {
                 <LeaguesList
                     ligas={listaLigas}
                     currentClubId={clubInfo?.id}
-                    onUnirseClick={() => {
-                        skip();
-                    }}
+                    onUnirseClick={handleUnirseLigaClick}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
                 />
             </div>
         </div>
