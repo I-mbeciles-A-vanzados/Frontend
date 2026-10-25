@@ -31,7 +31,7 @@ export const LigaWSProv = ({ children }) => {
 
         return () => {
             // Limpieza al desmontar o cambiar de liga
-            ligaWSocketService.on('union', handleClubUnido);
+            ligaWSocketService.off('union', handleClubUnido);
             ligaWSocketService.disconnect();
         };
     }, [ligaId, ligaWSocketService]);
