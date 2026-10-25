@@ -108,7 +108,7 @@ export default function ModalLeagueCreate({
                 })),
             },
         };
-        setAlineacion(datosLiga.seleccion);
+        setAlineacion(datosLiga.seleccion.titulares, datosLiga.seleccion.suplentes);
 
         if (privada) {
             datosLiga.contrasena = contraseña;
