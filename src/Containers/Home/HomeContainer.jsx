@@ -128,7 +128,7 @@ export default function HomeContainer() {
                 setIsModalCrearLigaOpen(false);
 
                 setLigaClubes([{ 
-                    clubId: clubInfo.id,
+                    id: clubInfo.id,
                     nombre: clubInfo.nombre,
                     avatar: clubInfo.logo
                 }]);
