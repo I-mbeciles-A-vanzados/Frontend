@@ -1,10 +1,16 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import LeagueLobbyContainer from './../../../Containers/Leagues/LeagueLobbyContainer';
+
+// Mock de react-router-dom para useParams
+vi.mock('react-router-dom', () => ({
+  useParams: () => ({ ligaId: '123' }),
+}));
 
 // Mock del context
 vi.mock('../../../Context/createContext', () => ({
   useUserContext: vi.fn(),
+  useLigaWSContext: vi.fn(),
 }));
 
 // Mock del componente hijo
@@ -20,9 +26,18 @@ vi.mock('./../../../Containers/Leagues/LeagueLobbyLayout', () => ({
   ),
 }));
 
-import { useUserContext } from '../../../Context/createContext';
+import { useUserContext, useLigaWSContext } from '../../../Context/createContext';
 
 describe('LeagueLobbyContainer', () => {
+  const mockConectarLiga = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useLigaWSContext.mockReturnValue({
+      conectarLiga: mockConectarLiga,
+    });
+  });
+
   it('obtiene los datos del contexto y los pasa al layout con el estado inicial del dropdown en false', () => {
     useUserContext.mockReturnValue({
       clubInfo: { nombre: 'FC Barcelona', logo: 'barca.png' },
@@ -33,6 +48,7 @@ describe('LeagueLobbyContainer', () => {
 
     expect(screen.getByTestId('club-name')).toHaveTextContent('FC Barcelona');
     expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Cerrado');
+    expect(mockConectarLiga).toHaveBeenCalledWith('123');
   });
 
   it('cambia el estado de dropdownAbierto al ejecutar el handler', () => {

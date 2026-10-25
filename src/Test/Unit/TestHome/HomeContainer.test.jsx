@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
 import { FutGameProvider } from '../../../Context/futGameContext.jsx';
+import { LigaContextProv } from '../../../Context/ligaContext.jsx';
 import { UserContextProv } from '../../../Context/userContext.jsx';
 import HttpService from '../../../Services/HttpService.js';
 
@@ -32,9 +33,11 @@ vi.mock('react-router-dom', () => ({
 
 const renderHome = () => render(
     <UserContextProv>
-        <FutGameProvider>
-            <HomeContainer />
-        </FutGameProvider>
+        <LigaContextProv>
+            <FutGameProvider>
+                <HomeContainer />
+            </FutGameProvider>
+        </LigaContextProv>
     </UserContextProv>
 );
 
@@ -513,7 +516,7 @@ describe('HomeContainer', () => {
 
     it('maneja error al crear liga y lo registra en console.log', async () => {
         // Mockeamos console.log para verificar que se llame con el error
-        const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
         // Mockeamos las respuestas de la API
         HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
         HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
