@@ -13,12 +13,12 @@ import ClubList from "./Components/ClubList";
 import ListaInvitaciones from "./Components/InvitationList";
 import LeaguesList from "./Components/LeaguesList";
 
+import ModalBehaviorCreate from "./Components/ModalBehaviorCreate";
 import ModalBehaviors from "./Components/ModalBehaviors";
 import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
 import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
 import ModalLeagueCreate from "./Components/ModalLeagueCreate";
 import ModalPlayersCreate from "./Components/ModalPlayersCreate";
-
 
 // Imports Styles
 import "../../Styles/Home/Home.css";
@@ -52,6 +52,7 @@ export default function HomeContainer() {
     const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false);
     const [clubAInvitar, setClubAInvitar] = useState(null);
     const [invitacionAAceptar, setInvitacionAAceptar] = useState(null);
+    const [isModalCrearComportamientoOpen, setIsModalCrearComportamientoOpen] = useState(false);
 
     const navigate = useNavigate();
 
@@ -217,13 +218,13 @@ export default function HomeContainer() {
         )
 
         const nuevoComportamiento = {
-            comportamiento_id: comportamiento.id,
-            nombre: comportamiento.nombre,
+            comportamiento_id: comportamiento.id_comportamiento,
+            nombre: comportamiento.nombre_comportamiento,
             codigo: comportamiento.codigo_python
         };
 
-            setComportamientos((prev) => [...(prev || []), nuevoComportamiento]);
-            return nuevoComportamiento;
+        setComportamientos((prev) => [...(prev || []), nuevoComportamiento]);
+        return nuevoComportamiento;
     }
 
     /*
@@ -287,6 +288,7 @@ export default function HomeContainer() {
                     // Handlers para abrir los modales
                     onComportamientoClick={handlerComportamientoClick}
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
+                    onCrearComportamientoClick={() => setIsModalCrearComportamientoOpen(true)}
                 />
 
                 {/* Lista de invitaciones recibidas y enviadas. */}
@@ -315,6 +317,13 @@ export default function HomeContainer() {
                 isOpen={isModalComportamientoOpen}
                 onClose={() => setIsModalComportamientoOpen(false)}
                 comportamiento={selectedComportamiento}
+            />
+
+            {/* Modal con un formulario para crear un nuevo comportamiento */}
+            <ModalBehaviorCreate
+                isOpen={isModalCrearComportamientoOpen}
+                onClose={() => setIsModalCrearComportamientoOpen(false)}
+                onCrearComportamiento={handlerCrearComportamiento}
             />
 
             {/* Modal con un formulario para crear un nuevo jugador */}
