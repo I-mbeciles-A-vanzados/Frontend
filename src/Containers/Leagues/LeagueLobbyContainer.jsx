@@ -30,15 +30,14 @@ const LeagueLobbyContainer = () => {
       const token = localStorage.getItem("token");
       const clubId = clubInfo?.id
 
-      const response = await HttpService.abandonarLiga(ligaId, clubId, token);
+      await HttpService.abandonarLiga(ligaId, clubId, token);
 
-      setModalAbierto(false);
+      setModalAbandonarAbierto(false);
       window.close();
 
     } catch (error) {
         const mensajeServidor =
           error.response?.data?.detail ||
-          error.response?.data?.message ||
           "Error al intentar abandonar la liga";
 
         console.error("Detalle de error:", mensajeServidor);
