@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { useUserContext } from '../../Context/createContext';
 import LeagueLobbyLayout from "./LeagueLobbyLayout";
+import HttpService from "../../Services/HttpService";
 
 const LeagueLobbyContainer = () => {
+
+  const { ligaId } = useParams();
 
   // Datos del usuario y del club activo.
   const {
@@ -11,11 +15,35 @@ const LeagueLobbyContainer = () => {
   } = useUserContext();
   
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
+  const [modalAbandonarAbierto, setModalAbandonarAbierto] = useState(false);
+  const handleAbrirModal = () => setModalAbandonarAbierto(true);
+  const handleCerrarModal = () => setModalAbandonarAbierto(false);
 
   // Abre o cierra la lista de comportamientos
   const handlerDropdownComportamientos = async () => {
       setDropdownAbierto(!dropdownAbierto)
   }
+
+  const handleConfirmarAbandonar = async () => {
+
+    try {
+      const token = localStorage.getItem("token");
+      const clubId = clubInfo?.id
+
+      const response = await HttpService.abandonarLiga(ligaId, clubId, token);
+
+      setModalAbierto(false);
+      window.close();
+
+    } catch (error) {
+        const mensajeServidor =
+          error.response?.data?.detail ||
+          error.response?.data?.message ||
+          "Error al intentar abandonar la liga";
+
+        console.error("Detalle de error:", mensajeServidor);
+      }
+  };
 
   return (
     <LeagueLobbyLayout
@@ -23,6 +51,10 @@ const LeagueLobbyContainer = () => {
       comportamientos={comportamientos}
       dropdownAbierto={dropdownAbierto}
       handlerDropdownComportamientos={handlerDropdownComportamientos}
+      abandonarLigaClick={handleAbrirModal}
+      modalAbandonarAbierto={modalAbandonarAbierto}
+      cerrarModalAbandonar={handleCerrarModal}
+      confirmarAbandonar={handleConfirmarAbandonar}
     /> 
   );
 }
