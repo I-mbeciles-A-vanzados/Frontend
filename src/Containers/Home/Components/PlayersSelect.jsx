@@ -31,7 +31,7 @@ export default function PlayersSelect({
             // Verificamos que todos los titulares tengan comportamiento seleccionado
             titularesIds.every((id) => 
                 comportamientosSeleccionados[id] && 
-                JSON.parse(comportamientosSeleccionados[id])?.comportamiento_id != null
+                comportamientosSeleccionados[id]?.comportamiento_id != null
             );
 
         if (onSelectionChange) {
@@ -167,15 +167,27 @@ export default function PlayersSelect({
                             {isTitular && (
                                 <div className="jugador-comportamiento" onClick={(e) => e.stopPropagation()}>
                                     <select
-                                        value={comportamientosSeleccionados[jId] || ""}
-                                        onChange={(e) => setComportamientosSeleccionados({ ...comportamientosSeleccionados, [jId]: e.target.value })}
+                                        value={comportamientosSeleccionados[jId]?.comportamiento_id || ""}
+                                        onChange={(e) => {
+                                            const comp_id = e.target.value;
+                                            const compSelec = comportamientos.find(c => String(c.comportamiento_id) === comp_id);
+                                            
+                                            setComportamientosSeleccionados({ 
+                                                ...comportamientosSeleccionados, 
+                                                [jId]: { 
+                                                    comportamiento_id: compSelec.comportamiento_id,
+                                                    nombre: compSelec.nombre
+                                                }
+                                            });
+                                        }}
                                         className="select-comportamiento"
                                     >
-                                        <option key={"comportamiento-default"} value="" disabled>Comportamiento</option>
-                                        {comportamientos.map(c => {
-                                            const nuevoComportamiento = { comportamiento_id: c.comportamiento_id, nombre: c.nombre };
-                                            return <option key={nuevoComportamiento.comportamiento_id} value={JSON.stringify(nuevoComportamiento)}>{c.nombre}</option>;
-                                        })}
+                                        <option key="comportamiento-default" value="" disabled>Comportamiento</option>
+                                        {comportamientos.map(c => (
+                                            <option key={c.comportamiento_id} value={c.comportamiento_id}>
+                                                {c.nombre}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             )}

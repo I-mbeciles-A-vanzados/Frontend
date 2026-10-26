@@ -16,9 +16,9 @@ vi.mock('../../../Containers/Home/Components/PlayersSelect', () => ({
                     titularesIds: [1, 2, 3],
                     suplentesIds: [4, 5, 6],
                     comportamientosSeleccionados: { 
-                        1: JSON.stringify({ comportamiento_id: 101, nombre: 'Ataque' }), 
-                        2: JSON.stringify({ comportamiento_id: 102, nombre: 'Defensivo' }), 
-                        3: JSON.stringify({ comportamiento_id: 103, nombre: 'Equilibrado' }) 
+                        1: { comportamiento_id: 101, nombre: 'Ataque' }, 
+                        2: { comportamiento_id: 102, nombre: 'Defensivo' }, 
+                        3: { comportamiento_id: 103, nombre: 'Equilibrado' } 
                     },
                     isFormValid: true,
                 } : {

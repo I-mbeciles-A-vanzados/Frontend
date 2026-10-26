@@ -29,7 +29,7 @@ export default function ModalFriendlyInvite({
 
         const titularesData = selection.titularesIds.map(id => ({
             id_jugador: id,
-            id_comportamiento: JSON.parse(selection.comportamientosSeleccionados[id])?.comportamiento_id
+            id_comportamiento: selection.comportamientosSeleccionados[id]?.comportamiento_id
         }));
 
         const suplentesData = selection.suplentesIds.map(id => ({

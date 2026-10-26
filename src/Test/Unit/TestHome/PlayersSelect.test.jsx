@@ -49,13 +49,13 @@ describe('PlayersSelect', () => {
         expect(screen.queryByText(/Paso 2: Selecciona 3 jugadores SUPLENTES/i)).not.toBeInTheDocument();
 
         // Asignamos comportamientos a los 3 titulares
-        const comp1 = JSON.stringify(mockComportamientos[0]);
-        const comp2 = JSON.stringify(mockComportamientos[1]);
+        const comp1 = mockComportamientos[0];
+        const comp2 = mockComportamientos[1];
 
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: comp1 } });
-        fireEvent.change(selects[1], { target: { value: comp2 } });
-        fireEvent.change(selects[2], { target: { value: comp1 } });
+        fireEvent.change(selects[0], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[1], { target: { value: comp2.comportamiento_id } });
+        fireEvent.change(selects[2], { target: { value: comp1.comportamiento_id } });
 
         // Debe pasar automáticamente al paso 2
         expect(screen.getByText(/Paso 2: Selecciona 3 jugadores SUPLENTES/i)).toBeInTheDocument();
@@ -113,13 +113,13 @@ describe('PlayersSelect', () => {
         fireEvent.click(screen.getByText('Carlos López').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Martín Gómez').closest('.jugador-item'));
 
-        const comp1 = JSON.stringify(mockComportamientos[0]);
-        const comp2 = JSON.stringify(mockComportamientos[1]);
+        const comp1 = mockComportamientos[0];
+        const comp2 = mockComportamientos[1];
         // Asignamos comportamientos a los titulares
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: comp1} });
-        fireEvent.change(selects[1], { target: { value: comp2 } });
-        fireEvent.change(selects[2], { target: { value: comp1 }});
+        fireEvent.change(selects[0], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[1], { target: { value: comp2.comportamiento_id } });
+        fireEvent.change(selects[2], { target: { value: comp1.comportamiento_id }});
 
         // Seleccionamos 3 suplentes
         fireEvent.click(screen.getByText('Diego Torres').closest('.jugador-item'));

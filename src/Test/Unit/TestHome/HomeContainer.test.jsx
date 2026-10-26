@@ -240,11 +240,11 @@ describe('HomeContainer', () => {
         fireEvent.click(screen.getByText('J3'));
 
         // Seleccionamos comportamiento
-        const comp1 = JSON.stringify({ comportamiento_id: 101, nombre: 'Ataque' });
+        const comp1 = { comportamiento_id: 101, nombre: 'Ataque' };
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: comp1 } });
-        fireEvent.change(selects[1], { target: { value: comp1 } });
-        fireEvent.change(selects[2], { target: { value: comp1 } });
+        fireEvent.change(selects[0], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[1], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[2], { target: { value: comp1.comportamiento_id } });
 
         // Cambiamos a suplentes
         fireEvent.click(screen.getByRole('button', { name: /Suplentes/i }));
@@ -300,11 +300,11 @@ describe('HomeContainer', () => {
         fireEvent.click(screen.getByText('J3'));
 
         // Seleccionamos comportamiento
-        const comp1 = JSON.stringify({ comportamiento_id: 101, nombre: 'Ataque' });
+        const comp1 = { comportamiento_id: 101, nombre: 'Ataque' };
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: comp1 } });
-        fireEvent.change(selects[1], { target: { value: comp1 } });
-        fireEvent.change(selects[2], { target: { value: comp1 } });
+        fireEvent.change(selects[0], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[1], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[2], { target: { value: comp1.comportamiento_id } });
 
         // Cambiamos a suplentes
         fireEvent.click(screen.getByRole('button', { name: /Suplentes/i }));
@@ -470,11 +470,11 @@ describe('HomeContainer', () => {
         });
 
         // Asignar comportamiento 101 a los 3 titulares
-        const comp1 = JSON.stringify({ comportamiento_id: 101, nombre: 'Ataque' });
+        const comp1 = { comportamiento_id: 101, nombre: 'Ataque' };
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: comp1 } });
-        fireEvent.change(selects[1], { target: { value: comp1 } });
-        fireEvent.change(selects[2], { target: { value: comp1 } });
+        fireEvent.change(selects[0], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[1], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[2], { target: { value: comp1.comportamiento_id } });
 
         // Seleccionar 3 suplentes
         fireEvent.click(screen.getByText('J4'));
@@ -535,11 +535,11 @@ describe('HomeContainer', () => {
             expect(selects.length).toBeGreaterThan(0);
         });
 
-        const comp1 = JSON.stringify({ comportamiento_id: 101, nombre: 'Ataque' });
+        const comp1 = { comportamiento_id: 101, nombre: 'Ataque' };
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: comp1 } });
-        fireEvent.change(selects[1], { target: { value: comp1 } });
-        fireEvent.change(selects[2], { target: { value: comp1 } });
+        fireEvent.change(selects[0], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[1], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[2], { target: { value: comp1.comportamiento_id } });
 
         // Seleccionar 3 suplentes
         fireEvent.click(screen.getByText('J4'));
@@ -588,12 +588,12 @@ describe('Unirse a una liga', () => {
         fireEvent.click(screen.getByText('J2'));
         fireEvent.click(screen.getByText('J3'));
 
-        const comp1 = JSON.stringify({ comportamiento_id: 101, nombre: 'Ataque' });
+        const comp1 = { comportamiento_id: 101, nombre: 'Ataque' };
         const selects = screen.getAllByRole('combobox');
 
-        fireEvent.change(selects[0], { target: { value: comp1 } });
-        fireEvent.change(selects[1], { target: { value: comp1 } });
-        fireEvent.change(selects[2], { target: { value: comp1 } });
+        fireEvent.change(selects[0], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[1], { target: { value: comp1.comportamiento_id } });
+        fireEvent.change(selects[2], { target: { value: comp1.comportamiento_id } });
 
         fireEvent.click(screen.getByRole('button', { name: /Suplentes/i }));
         fireEvent.click(screen.getByText('J4'));
