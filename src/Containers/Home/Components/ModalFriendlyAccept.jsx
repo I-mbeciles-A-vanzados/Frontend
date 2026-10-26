@@ -33,7 +33,7 @@ export default function ModalFriendlyAccept({
 
         const titulares = selection.titularesIds.map(id => ({
             id_jugador: id,
-            id_comportamiento: Number(selection.comportamientosSeleccionados[id])
+            id_comportamiento: JSON.parse(selection.comportamientosSeleccionados[id])?.comportamiento_id
         }));
 
         const suplentes = selection.suplentesIds.map(id => ({

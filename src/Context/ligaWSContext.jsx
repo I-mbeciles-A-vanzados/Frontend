@@ -16,11 +16,10 @@ export const LigaWSProv = ({ children }) => {
                 nombre: data.nuevo_club_nombre,
                 avatar: data.avatar
             }
-            setLigaClubes((prevClubes) => ({
-                ...prevClubes,
+            setLigaClubes((prevClubes) => [
+                ...(prevClubes),
                 nuevoClub
-            }))
-
+            ]);
         }
 
         // Suscripción a eventos si es necesario

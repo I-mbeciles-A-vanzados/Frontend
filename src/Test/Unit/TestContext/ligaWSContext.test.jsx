@@ -110,6 +110,9 @@ describe('LigaWSProv y useLigaWSContext', () => {
         }),
         { wrapper }
       );
+      act(() => {
+        result.current.wsContext.conectarLiga('456');
+      });
 
       const mockPayload = {
         nuevo_club_id: 10,
@@ -124,13 +127,13 @@ describe('LigaWSProv y useLigaWSContext', () => {
         }
       });
 
-      expect(result.current.ligaContext.ligaClubes).toEqual({
-        nuevoClub: {
+      expect(result.current.ligaContext.ligaClubes).toEqual([
+        {
           id: 10,
           nombre: 'Hola',
           avatar: 'avatar_hola.png',
         },
-      });
+      ]);
     });
   });
 

@@ -10,7 +10,10 @@ vi.mock('../../../Containers/Home/Components/PlayersSelect', () => ({
                 onClick={() => onSelectionChange({
                     titularesIds: [1, 2],
                     suplentesIds: [3],
-                    comportamientosSeleccionados: { 1: '10', 2: '11' },
+                    comportamientosSeleccionados: { 
+                        1: JSON.stringify({ comportamiento_id: 10, nombre: 'C1' }), 
+                        2: JSON.stringify({ comportamiento_id: 11, nombre: 'C2' }) 
+                    },
                     isFormValid: true
                 })}
             >
@@ -36,8 +39,15 @@ describe('ModalFrendlyAccept', () => {
         isOpen: true,
         onClose: vi.fn(),
         invitacion: { id: 1, partido_id: 1, club_creador_nombre: 'Rival FC' },
-        jugadores: [{ id: 1, nombre: 'J1' }, { id: 2, nombre: 'J2' }, { id: 3, nombre: 'J3' }],
-        comportamientos: [{ id: 10, nombre: 'C1' }, { id: 11, nombre: 'C2' }],
+        jugadores: [
+            { jugador_id: 1, nombre: 'J1', dorsal: 1 }, 
+            { jugador_id: 2, nombre: 'J2', dorsal: 2 }, 
+            { jugador_id: 3, nombre: 'J3', dorsal: 3 }
+        ],
+        comportamientos: [
+            { comportamiento_id: 10, nombre: 'C1' }, 
+            { comportamiento_id: 11, nombre: 'C2' }
+        ],
         onAceptarAmistoso: vi.fn(),
     };
 

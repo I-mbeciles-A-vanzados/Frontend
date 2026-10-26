@@ -20,8 +20,8 @@ describe('LigaContextProv', () => {
             const { result } = renderHook(() => useLigaContext(), { wrapper });
 
             expect(result.current.ligaId).toBeNull();
-            expect(result.current.alineacion).toBeNull();
-            expect(result.current.ligaClubes).toBeNull();
+            expect(result.current.alineacion).toEqual([]);
+            expect(result.current.ligaClubes).toEqual([]);
         });
 
         it('setea ligaId cuando cambia en sessionStorage', () => {

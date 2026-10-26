@@ -71,7 +71,7 @@ export default function HomeContainer() {
         try {
             const token = localStorage.getItem("token");
             const dataComportamiento = await HttpService.obtenerComportamientos(token)
-            setComportamientos(Array.isArray(dataComportamiento) ? dataComportamiento : (dataComportamiento.comportamientos || []))
+            setComportamientos(dataComportamiento.comportamientos || []);
         } catch (e) {
             console.log("Error al intentar obtener los Comportamientos del usuario", e)
         }

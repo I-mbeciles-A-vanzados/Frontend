@@ -14,8 +14,8 @@ const mockJugadores = [
 ];
 
 const mockComportamientos = [
-    { id: 101, nombre: 'Ataque' },
-    { id: 102, nombre: 'Defensa' }
+    { comportamiento_id: 101, nombre: 'Ataque' },
+    { comportamiento_id: 102, nombre: 'Defensa' }
 ];
 
 describe('ModalFriendlyInvite', () => {
@@ -66,10 +66,13 @@ describe('ModalFriendlyInvite', () => {
         fireEvent.click(screen.getByText('Carlos López').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Martín Gómez').closest('.jugador-item'));
 
+        const comp101 = JSON.stringify(mockComportamientos[0]);
+        const comp102 = JSON.stringify(mockComportamientos[1]);
+
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: '101' } });
-        fireEvent.change(selects[1], { target: { value: '102' } });
-        fireEvent.change(selects[2], { target: { value: '101' } });
+        fireEvent.change(selects[0], { target: { value: comp101 } });
+        fireEvent.change(selects[1], { target: { value: comp102 } });
+        fireEvent.change(selects[2], { target: { value: comp101 } });
 
         fireEvent.click(screen.getByText('Diego Torres').closest('.jugador-item'));
         fireEvent.click(screen.getByText('Lucas Sánchez').closest('.jugador-item'));
@@ -98,10 +101,13 @@ describe('ModalFriendlyInvite', () => {
         fireEvent.click(screen.getByText('Martín Gómez').closest('.jugador-item'));
 
         // Asignamos comportamientos a los titulares
+        const comp101 = JSON.stringify(mockComportamientos[0]);
+        const comp102 = JSON.stringify(mockComportamientos[1]);
+
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: '101' } });
-        fireEvent.change(selects[1], { target: { value: '102' } });
-        fireEvent.change(selects[2], { target: { value: '101' } });
+        fireEvent.change(selects[0], { target: { value: comp101 } });
+        fireEvent.change(selects[1], { target: { value: comp102 } });
+        fireEvent.change(selects[2], { target: { value: comp101 } });
 
         // Suplentes: jugadores 4, 5, 6
         fireEvent.click(screen.getByText('Diego Torres').closest('.jugador-item'));

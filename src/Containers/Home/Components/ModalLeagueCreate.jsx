@@ -101,14 +101,21 @@ export default function ModalLeagueCreate({
             seleccion: {
                 titulares: seleccionJugadores.titularesIds.map((id) => ({
                     id_jugador: id,
-                    id_comportamiento: seleccionJugadores.comportamientosSeleccionados[id],
+                    id_comportamiento: JSON.parse(seleccionJugadores.comportamientosSeleccionados[id])?.comportamiento_id
                 })),
                 suplentes: seleccionJugadores.suplentesIds.map((id) => ({
                     id_jugador: id,
                 })),
             },
         };
-        setAlineacion(datosLiga.seleccion.titulares, datosLiga.seleccion.suplentes);
+
+        setAlineacion({
+            titulares: seleccionJugadores.titularesIds.map((id) => ({
+                    id_jugador: id,
+                    comportamiento: seleccionJugadores.comportamientosSeleccionados[id]
+                })),
+            suplentes: datosLiga.seleccion.suplentes
+        });
 
         if (privada) {
             datosLiga.contrasena = contraseña;

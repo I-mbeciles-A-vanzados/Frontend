@@ -12,12 +12,12 @@ export const LigaContextProv = ({ children }) => {
 
     const [alineacion, setAlineacion] = useState(() => {
         const raw = sessionStorage.getItem("alineacion");
-        return raw ? JSON.parse(raw) : null;
+        return raw ? JSON.parse(raw) : [];
     });
 
     const [ligaClubes, setLigaClubes] = useState(() => {
         const raw = sessionStorage.getItem("ligaClubes");
-        return raw ? JSON.parse(raw) : null;
+        return raw ? JSON.parse(raw) : [];
     });
 
     useEffect(() => {

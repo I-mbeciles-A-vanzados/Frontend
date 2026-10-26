@@ -25,10 +25,14 @@ export default function PlayersSelect({
 
     // Validacion del formulario y envio de datos al componente padre
     useEffect(() => {
-        const isFormValid = titularesIds.length === 3 &&
+        const isFormValid = 
+            titularesIds.length === 3 &&
             suplentesIds.length === 3 &&
             // Verificamos que todos los titulares tengan comportamiento seleccionado
-            titularesIds.every(id => comportamientosSeleccionados[id]);
+            titularesIds.every((id) => 
+                comportamientosSeleccionados[id] && 
+                JSON.parse(comportamientosSeleccionados[id])?.comportamiento_id != null
+            );
 
         if (onSelectionChange) {
             onSelectionChange({
@@ -167,10 +171,10 @@ export default function PlayersSelect({
                                         onChange={(e) => setComportamientosSeleccionados({ ...comportamientosSeleccionados, [jId]: e.target.value })}
                                         className="select-comportamiento"
                                     >
-                                        <option value="" disabled>Comportamiento</option>
+                                        <option key={"comportamiento-default"} value="" disabled>Comportamiento</option>
                                         {comportamientos.map(c => {
-                                            const cId = c.comportamiento_id ?? c.id;
-                                            return <option key={cId} value={cId}>{c.nombre}</option>;
+                                            const nuevoComportamiento = { comportamiento_id: c.comportamiento_id, nombre: c.nombre };
+                                            return <option key={nuevoComportamiento.comportamiento_id} value={JSON.stringify(nuevoComportamiento)}>{c.nombre}</option>;
                                         })}
                                     </select>
                                 </div>
