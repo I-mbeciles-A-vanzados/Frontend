@@ -3,11 +3,16 @@ import { useUserContext } from '../../Context/createContext';
 import { useFutGameWSocket } from '../../Context/createContext';
 
 import '../../Styles/FutGame/FutGame.css';
+import '../../Styles/FutGame/FinishedGame.css';
 import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {
     const { clubInfo, comportamientos } = useUserContext();
-    const { clubDer, clubIzq, golesPorClub, posicionesPartido } = useFutGameWSocket();
+    const { clubDer, clubIzq,
+            golesPorClub, posicionesPartido,
+            datosFinPartido, setDatosFinPartido
+    } = useFutGameWSocket();
+
     const canvasRef = useRef(null);
 
     useEffect(() => {
@@ -105,6 +110,8 @@ export default function Partido() {
             golesPorClub = {golesPorClub}
             comportamientos = {comportamientos}
             currentClubId = {clubInfo?.id}
+            datosFinPartido = {datosFinPartido}
+            onCerrarModalFP = {() => { setDatosFinPartido(null) }}
         />
     );
 }

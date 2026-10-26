@@ -1,0 +1,148 @@
+/* Overlay oscuro de fondo */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* Tarjeta principal del modal */
+.modal-fin-partido-container {
+    background-color: #121c0e;
+    border: 1px solid #798f20c5;
+    border-radius: 20px;
+    padding: 32px 40px;
+    width: 90%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    animation: fadeInModal 0.25s ease-out forwards;
+}
+
+/* Ganador con Coronita arriba */
+.ganador-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.nombre-ganador {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: capitalize;
+    letter-spacing: 0.5px;
+}
+
+@keyframes fadeInModal {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Títulos según resultado */
+.modal-fin-partido-container .title-modal {
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    margin: 0;
+    text-align: center;
+}
+
+.resultado-empate {
+    color: #facc15; /* Amarillo brillante */
+}
+
+.resultado-victoria {
+    color: #a3e635; /* Verde lima */
+}
+
+/* Tablero de resultado */
+.marcador-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background-color: rgba(121, 143, 32, 0.15);
+    border: 1px solid rgba(163, 230, 53, 0.2);
+    border-radius: 14px;
+    padding: 16px 28px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.equipo-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.score-num {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.separador-score {
+    font-size: 2rem;
+    color: #a3e635;
+    font-weight: 700;
+}
+
+/* Acciones y Botón de Flecha */
+.modal-actions {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.btn-volver-home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background-color: #92eb25;
+    color: #121c0e;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-volver-home:hover {
+    background-color: #8cfc03;
+    box-shadow: 0 0 15px rgba(140, 252, 3, 0.4);
+    transform: translateY(-1px);
+}
+
+.icon-flecha {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.2s ease;
+}
+
+.btn-volver-home:hover .icon-flecha {
+    transform: translateX(-4px); /* Animación sutil de retorno al pasar el mouse */
+}
+
+.btn-text {
+    font-size: 0.95rem;
+    font-weight: 700;
+}

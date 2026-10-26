@@ -66,6 +66,7 @@ export const FutGameProvider = ({ children }) => {
   const [clubIzq, setClubIzq] = useState();
   const [golesPorClub, setGolesPorClub] = useState({});
   const posicionesPartido = useRef({ pelota: null, jugadores: [] });
+  const [datosFinPartido, setDatosFinPartido] = useState(null);
 
   useEffect(() => {
     if (!partidoId) return;
@@ -94,14 +95,24 @@ export const FutGameProvider = ({ children }) => {
       }));
     };
 
+    const handleFinPartido = (data) => {
+      setDatosFinPartido({ ganador: data.ganador,
+                          goles_club_der: data.goles_club_derecha,
+                          goles_club_izq: data.goles_club_izquierda,
+                          resultado: data.resultado
+       })
+    };
+
     futGameWSocketService.on('inicio_partido', handleInicioPartido);
     futGameWSocketService.on('tick', handleTick);
     futGameWSocketService.on('gol', handleGol);
+    futGameWSocketService.on('partido_finalizado', handleFinPartido);
 
     return () => {
       futGameWSocketService.off('inicio_partido', handleInicioPartido);
       futGameWSocketService.off('tick', handleTick);
       futGameWSocketService.off('gol', handleGol);
+      futGameWSocketService.off('partido_finalizado', handleFinPartido);
       futGameWSocketService.disconnect();
     };
   }, [partidoId, futGameWSocketService]);
@@ -144,6 +155,7 @@ export const FutGameProvider = ({ children }) => {
       clubIzq,
       golesPorClub,
       posicionesPartido,
+      datosFinPartido, setDatosFinPartido,
       conectarPartido, 
       desconectarPartido 
     }}>
