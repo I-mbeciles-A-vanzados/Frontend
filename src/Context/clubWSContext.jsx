@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
 import { useUserContext, useFutGameWSocket, ClubSocketContext} from './createContext';
@@ -7,19 +7,16 @@ import { useUserContext, useFutGameWSocket, ClubSocketContext} from './createCon
 export const ClubWSProv = ({ children }) => {
     const { 
         clubInfo, 
-        setListaClubes, 
+        setListaClubes, listaClubes, 
         setListaClubesInvitados, 
-        listaClubes, 
         setListaInvitacionesRecibidas 
     } = useUserContext();
-
     const { conectarPartido } = useFutGameWSocket();
-
     const clubId = clubInfo?.id;
 
     const [clubWSocketService] = useState(() => createWSService());
-    const [isConnected, setIsConnected] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
 
     // 1. Usamos useRef para mantener listaClubes actualizada sin forzar la reconexión del WebSocket
     const listaClubesRef = useRef(listaClubes);
@@ -29,10 +26,7 @@ export const ClubWSProv = ({ children }) => {
     }, [listaClubes]);
 
     useEffect(() => {
-        if (!clubId) return;
-
-        const handleConnected = () => setIsConnected(true);
-        const handleDisconnected = () => setIsConnected(false);
+        if (!clubId || location.pathname.startsWith('/liga')) return;
 
         const handleNuevoClub = (payload) => {
             const nuevoClubRaw = payload?.datos;
@@ -121,8 +115,6 @@ export const ClubWSProv = ({ children }) => {
         };
 
         // Suscripción a eventos
-        clubWSocketService.on('connected', handleConnected);
-        clubWSocketService.on('disconnected', handleDisconnected);
         clubWSocketService.on('amistoso.aceptado', handleAceptado);
         clubWSocketService.on('amistoso_rechazado', handleRechazado);
         clubWSocketService.on('amistoso.rechazado', handleRechazado);
@@ -134,8 +126,6 @@ export const ClubWSProv = ({ children }) => {
 
         // Limpieza al desmontar o cambiar de club
         return () => {
-        clubWSocketService.off('connected', handleConnected);
-        clubWSocketService.off('disconnected', handleDisconnected);
         clubWSocketService.off('nuevo_club', handleNuevoClub);
         clubWSocketService.off('amistoso_rechazado', handleRechazado);
         clubWSocketService.off('amistoso.rechazado', handleRechazado);
@@ -148,7 +138,6 @@ export const ClubWSProv = ({ children }) => {
 
     return (
         <ClubSocketContext.Provider value={{
-        isConnected,
         socket: clubWSocketService
         }}>
         {children}

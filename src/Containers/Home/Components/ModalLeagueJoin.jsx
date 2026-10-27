@@ -43,7 +43,7 @@ export default function ModalLeagueJoin({
             seleccion: {
                 titulares: selection.titularesIds.map((id) => ({
                     id_jugador: id,
-                    id_comportamiento: selection.comportamientosSeleccionados[id],
+                    id_comportamiento: selection.comportamientosSeleccionados[id]?.comportamiento_id
                 })),
                 suplentes: selection.suplentesIds.map((id) => ({ id_jugador: id })),
             },
