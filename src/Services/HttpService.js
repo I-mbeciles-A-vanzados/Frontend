@@ -139,7 +139,7 @@ const obtenerComportamientos = async (token) => {
 
 const modificarComportamiento = async (comportamientoId, datos, token) => {
   const res = await api.put(
-    `/usuario/comportamientos/${comportamientoID}`,
+    `/usuario/comportamientos/${comportamientoId}`,
     datos,
     {
       headers: {
