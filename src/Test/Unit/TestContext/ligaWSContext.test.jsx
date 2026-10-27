@@ -1,0 +1,151 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+
+import { LigaWSProv } from '../../../Context/ligaWSContext.jsx';
+import { LigaContextProv } from '../../../Context/ligaContext.jsx';
+import { useLigaContext, useLigaWSContext } from '../../../Context/createContext.jsx';
+
+// Mock createWSService
+const { mockCreateWSService } = vi.hoisted(() => ({
+  mockCreateWSService: vi.fn(),
+}));
+
+vi.mock('../../../Services/WSService', () => ({
+  createWSService: mockCreateWSService,
+}));
+
+// Wrapper para envolver renders en contexto y ws
+const wrapper = ({ children }) => (
+  <LigaContextProv>
+    <LigaWSProv>{children}</LigaWSProv>
+  </LigaContextProv>
+);
+
+describe('LigaWSProv y useLigaWSContext', () => {
+  let mockWSService;
+  let eventListeners;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+    eventListeners = {};
+
+    // Mock mockWSService
+    mockWSService = {
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      on: vi.fn((event, callback) => {
+        eventListeners[event] = callback;
+      }),
+      off: vi.fn((event) => {
+        delete eventListeners[event];
+      }),
+    };
+
+    mockCreateWSService.mockReturnValue(mockWSService);
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
+  describe('Conexión y Estado Inicial', () => {
+    it('no intenta conectar el WebSocket si ligaId no existe en el contexto', () => {
+      const { result } = renderHook(() => useLigaWSContext(), { wrapper });
+
+      expect(result.current.socket).toBeDefined();
+      expect(mockWSService.connect).not.toHaveBeenCalled();
+      expect(mockWSService.on).not.toHaveBeenCalled();
+    });
+
+    it('conecta al WebSocket con la URL ws/ligas/{id} cuando ligaId cambia', () => {
+      sessionStorage.setItem('ligaId', '123');
+
+      renderHook(() => useLigaWSContext(), { wrapper });
+
+      expect(mockWSService.connect).toHaveBeenCalledWith('ws/ligas/123');
+      expect(mockWSService.on).toHaveBeenCalledWith('union', expect.any(Function));
+    });
+  });
+
+  describe('Funcion conectarLiga', () => {
+    it('actualiza el ligaId global al ejecutar conectarLiga', () => {
+      const { result } = renderHook(
+        () => ({
+          wsContext: useLigaWSContext(),
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+
+      expect(result.current.ligaContext.ligaId).toBeNull();
+
+      act(() => {
+        result.current.wsContext.conectarLiga('999');
+      });
+
+      expect(result.current.ligaContext.ligaId).toBe('999');
+      expect(mockWSService.connect).toHaveBeenCalledWith('ws/ligas/999');
+    });
+
+    it('ignora la ejecución de conectarLiga si el id provisto es nulo o undefined', () => {
+      const { result } = renderHook(() => useLigaWSContext(), { wrapper });
+
+      act(() => {
+        result.current.conectarLiga(null);
+      });
+
+      expect(mockWSService.connect).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Manejo de Eventos WebSocket', () => {
+    it('actualiza la lista de ligaClubes en el contexto al recibir el evento "union"', () => {
+      sessionStorage.setItem('ligaId', '456');
+
+      const { result } = renderHook(
+        () => ({
+          wsContext: useLigaWSContext(),
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+      act(() => {
+        result.current.wsContext.conectarLiga('456');
+      });
+
+      const mockPayload = {
+        nuevo_club_id: 10,
+        nuevo_club_nombre: 'Hola',
+        avatar: 'avatar_hola.png',
+      };
+
+      // Simula emisión del evento 'union'
+      act(() => {
+        if (eventListeners['union']) {
+          eventListeners['union'](mockPayload);
+        }
+      });
+
+      expect(result.current.ligaContext.ligaClubes).toEqual([
+        {
+          id: 10,
+          nombre: 'Hola',
+          avatar: 'avatar_hola.png',
+        },
+      ]);
+    });
+  });
+
+  describe('Desmontaje', () => {
+    it('limpia los listeners y desconecta el WebSocket al desmontar', () => {
+      sessionStorage.setItem('ligaId', '789');
+
+      const { unmount } = renderHook(() => useLigaWSContext(), { wrapper });
+
+      unmount();
+
+      expect(mockWSService.disconnect).toHaveBeenCalledTimes(1);
+    });
+  });
+});

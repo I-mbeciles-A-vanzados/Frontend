@@ -6,14 +6,20 @@ import HttpService from "../../Services/HttpService";
 
 const LeagueLobbyContainer = () => {
 
-  const { ligaId } = useParams();
-
   // Datos del usuario y del club activo.
   const {
     clubInfo,
     comportamientos,
   } = useUserContext();
-  
+
+  const { ligaId } = useParams();
+  const { conectarLiga } = useLigaWSContext();
+
+  useEffect(() => {
+    if (ligaId) {
+      conectarLiga(ligaId);
+    }
+  }, [ligaId, conectarLiga]);
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [modalAbandonarAbierto, setModalAbandonarAbierto] = useState(false);
   const handleAbrirModal = () => setModalAbandonarAbierto(true);

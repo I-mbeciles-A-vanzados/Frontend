@@ -10,6 +10,7 @@ export default function ModalLeagueCreate({
     isOpen = false,
     onClose = () => {},
     onCrearLiga = () => {},
+    setAlineacion,
     jugadores = [],
     comportamientos = [],
     clubId = null,
@@ -100,7 +101,7 @@ export default function ModalLeagueCreate({
             seleccion: {
                 titulares: seleccionJugadores.titularesIds.map((id) => ({
                     id_jugador: id,
-                    id_comportamiento: seleccionJugadores.comportamientosSeleccionados[id],
+                    id_comportamiento: seleccionJugadores.comportamientosSeleccionados[id]?.comportamiento_id
                 })),
                 suplentes: seleccionJugadores.suplentesIds.map((id) => ({
                     id_jugador: id,
@@ -108,28 +109,19 @@ export default function ModalLeagueCreate({
             },
         };
 
+        setAlineacion({
+            titulares: seleccionJugadores.titularesIds.map((id) => ({
+                    id_jugador: id,
+                    comportamiento: seleccionJugadores.comportamientosSeleccionados[id]
+                })),
+            suplentes: datosLiga.seleccion.suplentes
+        });
+
         if (privada) {
             datosLiga.contrasena = contraseña;
         }
 
-        const pestanaLobbyLiga = window.open('about:blank', '_blank');
-
-        try {
-            const ligaCreada = await onCrearLiga(datosLiga);
-            const idLiga = ligaCreada.liga_id;
-
-            if (idLiga) {
-                pestanaLobbyLiga.location.href = `/liga/${idLiga}`;
-                handleCerrar();
-            } else {
-                pestanaLobbyLiga.close();
-                console.error("La liga se creó pero no se obtuvo su ID.");
-            }
-        } catch (err) {
-            pestanaLobbyLiga.close();
-            console.error("Error al crear la liga:", err);
-            setMensajeError("Ocurrió un error al crear la liga, inténtalo de nuevo.");
-        }
+        onCrearLiga(datosLiga);
     }
 
     function handleCerrar() {

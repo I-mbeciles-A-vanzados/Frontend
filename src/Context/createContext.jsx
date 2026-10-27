@@ -18,3 +18,13 @@ export const useFutGameWSocket = () => {
     const context = useContext(FutGameContext);
     return context;
 };
+
+export const LigaContext = createContext();
+export const useLigaContext = () => {
+    return useContext(LigaContext);
+};
+
+export const LigaWSContext = createContext();
+export const useLigaWSContext = () => {
+    return useContext(LigaWSContext);
+};

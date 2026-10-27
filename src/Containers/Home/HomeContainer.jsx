@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Imports Services/Contexts
-import { useFutGameWSocket, useUserContext } from '../../Context/createContext';
+import { useFutGameWSocket, useUserContext, useLigaContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
 
 // Imports Components
@@ -39,6 +39,7 @@ export default function HomeContainer() {
 
     // Conexión WebSocket del partido
     const { conectarPartido, desconectarPartido } = useFutGameWSocket();
+    const { setAlineacion, setLigaClubes } = useLigaContext();
 
     // Estados para abrir o cerrar los dropdowns
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false);
@@ -70,7 +71,7 @@ export default function HomeContainer() {
         try {
             const token = localStorage.getItem("token");
             const dataComportamiento = await HttpService.obtenerComportamientos(token)
-            setComportamientos(Array.isArray(dataComportamiento) ? dataComportamiento : (dataComportamiento.comportamientos || []))
+            setComportamientos(dataComportamiento.comportamientos || []);
         } catch (e) {
             console.log("Error al intentar obtener los Comportamientos del usuario", e)
         }
@@ -119,12 +120,25 @@ export default function HomeContainer() {
         try {
             const token = localStorage.getItem("token");
             const ligaCreada = await HttpService.crearLiga(datosLiga, token);
+            const idLiga = ligaCreada?.liga_id;
 
-            setIsModalCrearLigaOpen(false);
+            if (idLiga) {
+                // Nueva pestaña de liga
+                window.open(`/liga/${idLiga}`, '_blank');
+                setIsModalCrearLigaOpen(false);
 
-            return ligaCreada;
+                setLigaClubes([{ 
+                    id: clubInfo.id,
+                    nombre: clubInfo.nombre,
+                    avatar: clubInfo.logo
+                }]);
+
+                return ligaCreada;
+            } else {
+                console.error("La liga se creó pero no se obtuvo su ID.");
+            }
         } catch (e) {
-            console.log("Error al intentar crear una liga", e);
+            console.error("Error al intentar crear una liga", e);
         }
     }
 
@@ -338,6 +352,7 @@ export default function HomeContainer() {
                 isOpen={isModalCrearLigaOpen}
                 onClose={() => setIsModalCrearLigaOpen(false)}
                 onCrearLiga={handlerCrearLiga}
+                setAlineacion={setAlineacion}
                 jugadores={jugadores}
                 comportamientos={comportamientos}
                 /*

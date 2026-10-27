@@ -25,10 +25,14 @@ export default function PlayersSelect({
 
     // Validacion del formulario y envio de datos al componente padre
     useEffect(() => {
-        const isFormValid = titularesIds.length === 3 &&
+        const isFormValid = 
+            titularesIds.length === 3 &&
             suplentesIds.length === 3 &&
             // Verificamos que todos los titulares tengan comportamiento seleccionado
-            titularesIds.every(id => comportamientosSeleccionados[id]);
+            titularesIds.every((id) => 
+                comportamientosSeleccionados[id] && 
+                comportamientosSeleccionados[id]?.comportamiento_id != null
+            );
 
         if (onSelectionChange) {
             onSelectionChange({
@@ -163,15 +167,27 @@ export default function PlayersSelect({
                             {isTitular && (
                                 <div className="jugador-comportamiento" onClick={(e) => e.stopPropagation()}>
                                     <select
-                                        value={comportamientosSeleccionados[jId] || ""}
-                                        onChange={(e) => setComportamientosSeleccionados({ ...comportamientosSeleccionados, [jId]: e.target.value })}
+                                        value={comportamientosSeleccionados[jId]?.comportamiento_id || ""}
+                                        onChange={(e) => {
+                                            const comp_id = e.target.value;
+                                            const compSelec = comportamientos.find(c => String(c.comportamiento_id) === comp_id);
+                                            
+                                            setComportamientosSeleccionados({ 
+                                                ...comportamientosSeleccionados, 
+                                                [jId]: { 
+                                                    comportamiento_id: compSelec.comportamiento_id,
+                                                    nombre: compSelec.nombre
+                                                }
+                                            });
+                                        }}
                                         className="select-comportamiento"
                                     >
-                                        <option value="" disabled>Comportamiento</option>
-                                        {comportamientos.map(c => {
-                                            const cId = c.comportamiento_id ?? c.id;
-                                            return <option key={cId} value={cId}>{c.nombre}</option>;
-                                        })}
+                                        <option key="comportamiento-default" value="" disabled>Comportamiento</option>
+                                        {comportamientos.map(c => (
+                                            <option key={c.comportamiento_id} value={c.comportamiento_id}>
+                                                {c.nombre}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             )}
