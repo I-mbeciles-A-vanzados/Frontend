@@ -9,7 +9,8 @@ export default function Dropdown({
     onClickBoton,
     className,
     onItemClick,
-    onCrearClick
+    onCrearClick,
+    onModificarItemClick
 }) {
 
     return (
@@ -50,6 +51,19 @@ export default function Dropdown({
                                 onClick={() => onItemClick && onItemClick(item)}
                             >
                                 {item.nombre || item.nombre_jugador}
+
+                                {/* Botón para modificar un comportamiento */}
+                                {onModificarItemClick && (
+                                    <button
+                                        className="btn-editar-item"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onModificarItemClick(item);
+                                        }}
+                                    >
+                                        Editar
+                                    </button>
+                                )}
                             </li>
                         ))
                     ) : (
