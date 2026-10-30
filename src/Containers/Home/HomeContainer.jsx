@@ -13,13 +13,13 @@ import ClubList from "./Components/ClubList";
 import ListaInvitaciones from "./Components/InvitationList";
 import LeaguesList from "./Components/LeaguesList";
 
+import ModalBehaviorCreate from "./Components/ModalBehaviorCreate";
 import ModalBehaviors from "./Components/ModalBehaviors";
 import ModalFriendlyAccept from "./Components/ModalFriendlyAccept";
 import ModalFriendlyInvite from "./Components/ModalFriendlyInvite";
 import ModalLeagueCreate from "./Components/ModalLeagueCreate";
 import ModalLeagueJoin from "./Components/ModalLeagueJoin";
 import ModalPlayersCreate from "./Components/ModalPlayersCreate";
-
 
 // Imports Styles
 import "../../Styles/Home/Home.css";
@@ -54,6 +54,7 @@ export default function HomeContainer() {
     const [isModalAceptarOpen, setIsModalAceptarOpen] = useState(false);
     const [clubAInvitar, setClubAInvitar] = useState(null);
     const [invitacionAAceptar, setInvitacionAAceptar] = useState(null);
+    const [isModalCrearComportamientoOpen, setIsModalCrearComportamientoOpen] = useState(false);
     const [isModalUnirseLigaOpen, setIsModalUnirseLigaOpen] = useState(false);
     const [ligaAUnirse, setLigaAUnirse] = useState(null);
 
@@ -211,6 +212,38 @@ export default function HomeContainer() {
         }
     };
 
+    // Función para crear un comportamiento y agregarlo a la lista de comportamientos
+    const handlerCrearComportamiento = async (datosComportamiento) => {
+        // some() devuelve true si al menos un elemento cumple la condicion
+        const nombreRepetido = (comportamientos).some(
+            (c) => (c.nombre).toLowerCase() == datosComportamiento.nombre_comportamiento.toLowerCase()
+        )
+
+        // Error es lanzado para que el modal lo capture y muestre el mensaje de error
+        if (nombreRepetido) {
+            /*
+                Error es una clase, new Error("...") crea un objeto de tipo Error
+            */
+            throw new Error("Ya existe un comportamiento con ese nombre");
+        }
+
+        const token = localStorage.getItem("token")
+        const comportamiento = await HttpService.crearComportamiento(
+            datosComportamiento.nombre_comportamiento,
+            datosComportamiento.codigo_python,
+            token
+        )
+
+        const nuevoComportamiento = {
+            comportamiento_id: comportamiento.id_comportamiento,
+            nombre: comportamiento.nombre_comportamiento,
+            codigo: comportamiento.codigo_python
+        };
+
+        setComportamientos((prev) => [...(prev || []), nuevoComportamiento]);
+        return nuevoComportamiento;
+    }
+
     // Abre el modal de unirse a una liga con la liga seleccionada
     const handleUnirseLigaClick = (liga) => {
         setLigaAUnirse(liga);
@@ -290,6 +323,7 @@ export default function HomeContainer() {
                     // Handlers para abrir los modales
                     onComportamientoClick={handlerComportamientoClick}
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
+                    onCrearComportamientoClick={() => setIsModalCrearComportamientoOpen(true)}
                 />
 
                 {/* Lista de invitaciones recibidas y enviadas. */}
@@ -318,6 +352,13 @@ export default function HomeContainer() {
                 isOpen={isModalComportamientoOpen}
                 onClose={() => setIsModalComportamientoOpen(false)}
                 comportamiento={selectedComportamiento}
+            />
+
+            {/* Modal con un formulario para crear un nuevo comportamiento */}
+            <ModalBehaviorCreate
+                isOpen={isModalCrearComportamientoOpen}
+                onClose={() => setIsModalCrearComportamientoOpen(false)}
+                onCrearComportamiento={handlerCrearComportamiento}
             />
 
             {/* Modal con un formulario para crear un nuevo jugador */}

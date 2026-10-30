@@ -15,7 +15,8 @@ export default function InfoClub({
     handlerDropdownJugadores,
     onComportamientoClick,
     onCrearJugadorClick,
-    onModificarComportamientoClick
+    onModificarComportamientoClick,
+    onCrearComportamientoClick
 }) {
 
     return (
@@ -49,6 +50,7 @@ export default function InfoClub({
                 className="btn-comportamientos"
                 onItemClick={onComportamientoClick}
                 onModificarItemClick={onModificarComportamientoClick}
+                onCrearClick={onCrearComportamientoClick}
             />
         </div>
     )
