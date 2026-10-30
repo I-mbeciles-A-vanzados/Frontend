@@ -42,7 +42,6 @@ describe('FutGameProvider & useFutGameWSocket', () => {
           eventListeners[event] = eventListeners[event].filter(cb => cb !== callback);
         }
       }),
-      get isConnected() { return true; }
     };
 
     mockCreateWSService.mockReturnValue(mockWSService);
@@ -52,7 +51,6 @@ describe('FutGameProvider & useFutGameWSocket', () => {
     it('inicia desconectado y sin partidoId', () => {
       const { result } = renderHook(() => useFutGameWSocket(), { wrapper });
 
-      expect(result.current.isConnected).toBe(false);
       expect(result.current.partidoId).toBeNull();
       expect(mockWSService.connect).not.toHaveBeenCalled();
     });

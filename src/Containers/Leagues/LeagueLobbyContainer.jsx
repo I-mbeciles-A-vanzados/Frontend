@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { useUserContext } from '../../Context/createContext';
+import { useState, useEffect } from "react";
+import { useParams } from 'react-router-dom';
+
+import { useUserContext, useLigaWSContext } from '../../Context/createContext';
 import LeagueLobbyLayout from "./LeagueLobbyLayout";
 
 const LeagueLobbyContainer = () => {
@@ -9,7 +11,15 @@ const LeagueLobbyContainer = () => {
     clubInfo,
     comportamientos,
   } = useUserContext();
-  
+
+  const { ligaId } = useParams();
+  const { conectarLiga } = useLigaWSContext();
+
+  useEffect(() => {
+    if (ligaId) {
+      conectarLiga(ligaId);
+    }
+  }, [ligaId, conectarLiga]);
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
 
   // Abre o cierra la lista de comportamientos
