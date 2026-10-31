@@ -129,17 +129,20 @@ export default function HomeContainer() {
             const idLiga = ligaCreada?.liga_id;
 
             if (idLiga) {
-                // Nueva pestaña de liga
-                window.open(`/liga/${idLiga}`, '_blank');
-                setIsModalCrearLigaOpen(false);
+                sessionStorage.setItem("esCreador", "true");
+                sessionStorage.setItem("ligaId", idLiga);
 
+                setEsCreador(true);
+                setIsModalCrearLigaOpen(false);
                 setLigaId(idLiga);
                 setLigaClubes([{ 
                     id: clubInfo.id,
                     nombre: clubInfo.nombre,
                     avatar: clubInfo.logo
                 }]);
-                setEsCreador(true);
+
+                // Nueva pestaña de liga
+                window.open(`/liga/${idLiga}`, '_blank');
                 
                 return ligaCreada;
             } else {
