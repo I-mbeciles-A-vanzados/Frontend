@@ -204,4 +204,86 @@ describe('ModalBehaviorCreate', () => {
 
         expect(onClose).toHaveBeenCalledTimes(1);
     });
+
+    it('en edición precarga los datos del comportamiento y muestra el título de edición', () => {
+        render(
+            <ModalBehaviorCreate
+                isOpen={true}
+                comportamiento={{ comportamiento_id: 5, nombre: 'Presión', codigo: 'def comportamiento():\n    pass' }}
+            />
+        );
+
+        expect(screen.getByRole('heading', { level: 2, name: 'Editar Comportamiento' })).toBeInTheDocument();
+        expect(screen.getByLabelText(/Nombre del Comportamiento/i)).toHaveValue('Presión');
+    });
+
+    it('en edición llama a onModificarComportamiento y cierra al guardar con éxito', async () => {
+        const onModificarComportamiento = vi.fn().mockResolvedValue(undefined);
+        const onClose = vi.fn();
+        render(
+            <ModalBehaviorCreate
+                isOpen={true}
+                onClose={onClose}
+                comportamiento={{ comportamiento_id: 5, nombre: 'Presión', codigo: 'def comportamiento():\n    pass' }}
+                onModificarComportamiento={onModificarComportamiento}
+            />
+        );
+
+        fireEvent.change(screen.getByLabelText(/Código Python/i), { target: { value: 'def comportamiento():\n    return' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => {
+            expect(onModificarComportamiento).toHaveBeenCalledWith({
+                comportamiento_id: 5,
+                nombre_comportamiento: 'Presión',
+                codigo_python: 'def comportamiento():\n    return',
+            });
+        });
+        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    });
+
+    it('en edición descarta los cambios y muestra el error si el backend responde 400', async () => {
+        const onModificarComportamiento = vi.fn().mockRejectedValue({
+            response: { status: 400, data: { detail: 'Los datos o el código del comportamiento son inválidos.' } },
+        });
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const codigoOriginal = 'def comportamiento():\n    pass';
+
+        render(
+            <ModalBehaviorCreate
+                isOpen={true}
+                comportamiento={{ comportamiento_id: 5, nombre: 'Presión', codigo: codigoOriginal }}
+                onModificarComportamiento={onModificarComportamiento}
+            />
+        );
+
+        fireEvent.change(screen.getByLabelText(/Código Python/i), { target: { value: 'def comportamiento(:' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => {
+            expect(screen.getByRole('alert')).toHaveTextContent('Los datos o el código del comportamiento son inválidos.');
+        });
+        expect(screen.getByLabelText(/Código Python/i)).toHaveValue(codigoOriginal);
+    });
+
+    it('en edición muestra el mensaje de 403 para comportamientos por defecto', async () => {
+        const onModificarComportamiento = vi.fn().mockRejectedValue({
+            response: { status: 403, data: { detail: 'No puedes editar este comportamiento.' } },
+        });
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        render(
+            <ModalBehaviorCreate
+                isOpen={true}
+                comportamiento={{ comportamiento_id: 1, nombre: 'Default', codigo: 'def comportamiento():\n    pass' }}
+                onModificarComportamiento={onModificarComportamiento}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        await waitFor(() => {
+            expect(screen.getByRole('alert')).toHaveTextContent('No puedes editar este comportamiento.');
+        });
+    });
 });

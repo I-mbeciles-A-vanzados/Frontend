@@ -567,7 +567,7 @@ describe('HomeContainer', () => {
         HttpService.obtenerJugadores.mockResolvedValue([]);
         HttpService.obtenerComportamientos.mockResolvedValue([]);
         HttpService.crearComportamiento.mockResolvedValue({
-            id_comportamiento: 9,
+            comportamiento_id: 9,
             id_usuario: 1,
             nombre_comportamiento: 'Presión alta',
             codigo_python: 'def comportamiento():\n    pass',
