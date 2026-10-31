@@ -2,7 +2,7 @@
     Componente que renderiza la lista de clubes en una liga, pasados por parametro como una lista de objetos
 */
 export default function ClubsLigaList({ clubesLiga }) {
-    if(!clubesLiga){ return; };
+    if (!clubesLiga) return null;
 
     return (
         <div className="clubs-liga-list-container">
