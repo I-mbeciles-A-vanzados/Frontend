@@ -1,7 +1,15 @@
 import { useState } from "react";
 import "../../../Styles/Home/ModalBehaviorCreate.css";
 
+import SimpleEditor from "react-simple-code-editor";
+import Prism from "prismjs";
+import "prismjs/components/prism-python";
+import "prismjs/themes/prism-dark.css";
+
+const Editor = SimpleEditor.default || SimpleEditor;
+
 const MAX_LINEAS_CODIGO = 100;
+const FIRMA_INICIAL = "def comportamiento():\n    ";
 
 const PRIMITIVAS = [
     { nombre: "obtener_posicion_pelota()", descripcion: "Devuelve la posición (x, y) de la pelota." },
@@ -67,7 +75,7 @@ export default function ModalBehaviorCreate({
 }) {
 
     const [nombre, setNombre] = useState("");
-    const [codigo, setCodigo] = useState("");
+    const [codigo, setCodigo] = useState(FIRMA_INICIAL);
     const [mensajeError, setMensajeError] = useState("");
 
     const cantidadLineasCodigo = codigo.length == 0 ? 0 : codigo.split("\n").length;
@@ -119,10 +127,19 @@ export default function ModalBehaviorCreate({
 
     function handleCerrar() {
         setNombre("");
-        setCodigo("");
+        setCodigo(FIRMA_INICIAL);
         setMensajeError("");
         onClose();
     }
+
+    const handleChangeCodigo = (nuevoCodigo) => {
+        if (!nuevoCodigo.startsWith("def comportamiento():")) {
+            setCodigo(FIRMA_INICIAL);
+        } else {
+            setCodigo(nuevoCodigo);
+        }
+        setMensajeError("");
+    };
 
     if (!isOpen) return null;
 
@@ -181,18 +198,24 @@ export default function ModalBehaviorCreate({
                             El código debe definir una función llamada <code>comportamiento</code>.
                         </p>
 
-                        <textarea
-                            id="codigo-python"
-                            className={`codigo-textarea ${!cantidadLineasValidas ? "campo-input-error" : ""}`}
-                            rows={10}
-                            spellCheck={false}
-                            placeholder={'def comportamiento():\n    if puedo_patear_pelota():\n        patear_pelota(100, "adelante")\n    else:\n        moverse_hacia("adelante", 80)'}
-                            value={codigo}
-                            onChange={(e) => {
-                                setCodigo(e.target.value);
-                                setMensajeError("");
-                            }}
-                        />
+                        <div className={`codigo-textarea ${!cantidadLineasValidas ? "campo-input-error" : ""}`}>
+                            <Editor
+                                textareaId="codigo-python"
+                                value={codigo}
+                                onValueChange={handleChangeCodigo}
+                                highlight={(code) => Prism.highlight(code, Prism.languages.python, "python")}
+                                padding={12}
+                                tabSize={4}
+                                insertSpaces={true}
+                                style={{
+                                    fontFamily: '"Fira Code", "Fira Mono", monospace',
+                                    fontSize: 14,
+                                    minHeight: "200px",
+                                    backgroundColor: "#1e291e",
+                                    borderRadius: "8px",
+                                }}
+                            />
+                        </div>
                     </div>
 
                     {/* Primitivas disponibles */}
