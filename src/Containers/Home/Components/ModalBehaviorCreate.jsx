@@ -75,6 +75,7 @@ function obtenerMensajeError(error) {
 // Valores con los que arranca el formulario: vacíos para crear, los del comportamiento para editar
 function obtenerValoresIniciales(comportamiento) {
     return {
+        // si comportamiento es null (crear), usamos valores vacíos, si no (editar) usamos los del comportamiento
         nombre: comportamiento?.nombre ?? "",
         codigo: comportamiento?.codigo ?? FIRMA_INICIAL,
     };
@@ -88,6 +89,7 @@ function FormularioComportamiento({
     onModificarComportamiento = () => {},
 }) {
 
+    // Si comportamiento es null, estamos creando uno nuevo, si no, estamos editando uno existente
     const esEdicion = comportamiento !== null;
 
     const [nombre, setNombre] = useState(() => obtenerValoresIniciales(comportamiento).nombre);
