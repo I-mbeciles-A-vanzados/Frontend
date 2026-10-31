@@ -562,10 +562,6 @@ describe('HomeContainer', () => {
         consoleSpy.mockRestore();
     });
     it('crea un comportamiento y lo agrega a la lista', async () => {
-        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
-        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
-        HttpService.obtenerJugadores.mockResolvedValue([]);
-        HttpService.obtenerComportamientos.mockResolvedValue([]);
         HttpService.crearComportamiento.mockResolvedValue({
             comportamiento_id: 9,
             id_usuario: 1,
@@ -605,9 +601,6 @@ describe('HomeContainer', () => {
     });
 
     it('no crea un comportamiento con nombre duplicado (insensible a mayúsculas)', async () => {
-        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
-        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
-        HttpService.obtenerJugadores.mockResolvedValue([]);
         HttpService.obtenerComportamientos.mockResolvedValue({
             comportamientos: [{ comportamiento_id: 1, nombre: 'Presión Alta', codigo: 'x' }],
         });
@@ -635,10 +628,6 @@ describe('HomeContainer', () => {
 
     it('muestra el error del backend al crear un comportamiento', async () => {
         const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-        HttpService.obtenerClub.mockResolvedValue({ clubs: [{ club_id: 1, nombre: 'Belgrano' }] });
-        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [] });
-        HttpService.obtenerJugadores.mockResolvedValue([]);
-        HttpService.obtenerComportamientos.mockResolvedValue([]);
         HttpService.crearComportamiento.mockRejectedValue({
             response: { status: 400, data: { detail: ['Error de sintaxis: algo (línea 1)'] } },
         });
