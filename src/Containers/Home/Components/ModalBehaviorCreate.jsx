@@ -1,10 +1,10 @@
 import { useState } from "react";
 import "../../../Styles/Home/ModalBehaviorCreate.css";
 
-import SimpleEditor from "react-simple-code-editor";
 import Prism from "prismjs";
 import "prismjs/components/prism-python";
 import "prismjs/themes/prism-dark.css";
+import SimpleEditor from "react-simple-code-editor";
 
 const Editor = SimpleEditor.default || SimpleEditor;
 
@@ -61,21 +61,37 @@ function obtenerMensajeError(error) {
     }
 
     // cubre conflictos de nombre
+    if (status == 403) {
+        return detalle || "No tenés permiso para realizar esta acción";
+    }
+
     if (status == 409) {
         return detalle || "El nombre del comportamiento ya existe o te encontrás en un partido";
     }
 
-    return "Ocurrió un error al crear el comportamiento. Intentá de nuevo";
+    return "Ocurrió un error al guardar el comportamiento. Intentá de nuevo";
 }
 
-export default function ModalBehaviorCreate({
-    isOpen = false,
+// Valores con los que arranca el formulario: vacíos para crear, los del comportamiento para editar
+function obtenerValoresIniciales(comportamiento) {
+    return {
+        nombre: comportamiento?.nombre ?? "",
+        codigo: comportamiento?.codigo ?? FIRMA_INICIAL,
+    };
+}
+
+// Se monta solo mientras el modal está abierto, así cada apertura arranca con sus datos
+function FormularioComportamiento({
     onClose = () => {},
     onCrearComportamiento = () => {},
+    comportamiento = null,
+    onModificarComportamiento = () => {},
 }) {
 
-    const [nombre, setNombre] = useState("");
-    const [codigo, setCodigo] = useState(FIRMA_INICIAL);
+    const esEdicion = comportamiento !== null;
+
+    const [nombre, setNombre] = useState(() => obtenerValoresIniciales(comportamiento).nombre);
+    const [codigo, setCodigo] = useState(() => obtenerValoresIniciales(comportamiento).codigo);
     const [mensajeError, setMensajeError] = useState("");
 
     const cantidadLineasCodigo = codigo.length == 0 ? 0 : codigo.split("\n").length;
@@ -99,49 +115,68 @@ export default function ModalBehaviorCreate({
     /*
         ========== Handlers ==========
     */
+    // Vuelve el formulario a los valores iniciales (descarta los cambios)
+    function restaurarValoresIniciales() {
+        const valores = obtenerValoresIniciales(comportamiento);
+        setNombre(valores.nombre);
+        setCodigo(valores.codigo);
+    }
+
+    // En edición, un error descarta los cambios y muestra el mensaje
+    function mostrarErrorGuardado(mensaje) {
+        if (esEdicion) restaurarValoresIniciales();
+        setMensajeError(mensaje);
+    }
+
     // Valida los campos y envía los datos a HomeContainer
-    async function handlerCrear(e) {
+    async function handlerGuardar(e) {
         e.preventDefault();
 
         const errores = obtenerErroresForm();
 
         if (errores.length > 0) {
-            setMensajeError(errores[0]);
+            mostrarErrorGuardado(errores[0]);
             return;
         }
 
         setMensajeError("");
 
         try {
-            await onCrearComportamiento({
-                nombre_comportamiento: nombre,
-                codigo_python: codigo
-            });
+            if (esEdicion) {
+                await onModificarComportamiento({
+                    comportamiento_id: comportamiento.comportamiento_id,
+                    nombre_comportamiento: nombre,
+                    codigo_python: codigo
+                });
+            } else {
+                await onCrearComportamiento({
+                    nombre_comportamiento: nombre,
+                    codigo_python: codigo
+                });
+            }
 
             handleCerrar();
         } catch (error) {
-            console.error("Error al crear el comportamiento:", error);
-            setMensajeError(obtenerMensajeError(error));
+            console.error("Error al guardar el comportamiento:", error);
+            mostrarErrorGuardado(obtenerMensajeError(error));
         }
     }
 
     function handleCerrar() {
-        setNombre("");
-        setCodigo(FIRMA_INICIAL);
+        restaurarValoresIniciales();
         setMensajeError("");
         onClose();
     }
 
     const handleChangeCodigo = (nuevoCodigo) => {
-        if (!nuevoCodigo.startsWith("def comportamiento():")) {
+        // Al editar no forzamos la firma: el código existente puede empezar con un docstring
+        if (!esEdicion && !nuevoCodigo.startsWith("def comportamiento():")) {
             setCodigo(FIRMA_INICIAL);
         } else {
             setCodigo(nuevoCodigo);
         }
         setMensajeError("");
     };
-
-    if (!isOpen) return null;
 
     return (
         <div className="div-modalCrearComportamiento">
@@ -151,16 +186,17 @@ export default function ModalBehaviorCreate({
                     type="button"
                     className="btn-cerrarComportamiento"
                     onClick={handleCerrar}
+                    aria-label="Cerrar"
                 >
-                    Cerrar
+                    X
                 </button>
 
                 <h2 className="modal-titulo">
-                    Crear Comportamiento
+                    {esEdicion ? "Editar Comportamiento" : "Crear Comportamiento"}
                 </h2>
 
                 {/* novalidate evita la validación automática del navegador */}
-                <form onSubmit={handlerCrear} noValidate>
+                <form onSubmit={handlerGuardar} noValidate>
 
                     {/* Nombre del Comportamiento */}
                     <div className="campo-grupo">
@@ -251,4 +287,13 @@ export default function ModalBehaviorCreate({
             </div>
         </div>
     )
+}
+
+export default function ModalBehaviorCreate({
+    isOpen = false,
+    ...props
+}) {
+    if (!isOpen) return null;
+
+    return <FormularioComportamiento {...props} />;
 }
