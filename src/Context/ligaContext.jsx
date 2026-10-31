@@ -34,7 +34,7 @@ export const LigaContextProv = ({ children }) => {
     }, [ligaId]);
 
     useEffect(() => {
-        sessionStorage.setItem("esCreador", esCreador ? "true" : "false");
+        sessionStorage.setItem("esCreador", Boolean(esCreador));
     }, [esCreador]);
 
     useEffect(() => {

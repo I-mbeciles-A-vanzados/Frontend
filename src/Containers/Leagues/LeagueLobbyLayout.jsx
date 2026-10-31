@@ -11,6 +11,7 @@ const LeagueLobbyLayout = ({
                             modalAbandonarAbierto,
                             cerrarModalAbandonar,
                             confirmarAbandonar,
+                            esCreador,
                           }) => {
 
   return (
@@ -25,7 +26,7 @@ const LeagueLobbyLayout = ({
               />
               <h1 className="club-nombre">{clubInfo.nombre}</h1>
             </>
-          {/*abrir comportamientos*/}
+          {/* abrir comportamientos */}
           <div className="dropdown-contenedor">
             <button
               className="btn-comportamientos"
@@ -33,11 +34,11 @@ const LeagueLobbyLayout = ({
             >
               Comportamientos
             </button>  
-            {/*lista de comportamientos abierta*/}
+            {/* lista de comportamientos abierta */}
             {dropdownAbierto && (
               <ul className="dropdown-list">
                 {comportamientos && (
-                  //mapeamos y mostramos los comportamientos
+                  // mapeamos y mostramos los comportamientos
                   comportamientos.map((item) => (
                     <li
                       key={item.comportamiento_id}
@@ -51,13 +52,16 @@ const LeagueLobbyLayout = ({
             )}
           </div>
         </div>
-        <button
-            type="button"
-            className="boton-abandonar-liga"
-            onClick={abandonarLigaClick}
-        >
-            Abandonar
-        </button>
+        {/* no muestra el boton al creador */}
+        {!esCreador && (
+          <button
+              type="button"
+              className="boton-abandonar-liga"
+              onClick={abandonarLigaClick}
+          >
+              Abandonar
+          </button>
+        )}
         <ModalConfirmacion
           isOpen={modalAbandonarAbierto}
           onClose={cerrarModalAbandonar}
