@@ -54,7 +54,7 @@ describe('ModalBehaviorCreate', () => {
         );
 
         fireEvent.change(screen.getByLabelText(/Nombre del Comportamiento/i), { target: { value: 'Presión' } });
-        const codigo101Lineas = new Array(101).fill('x').join('\n');
+        const codigo101Lineas = 'def comportamiento():\n' + new Array(100).fill('    x').join('\n');
         fireEvent.change(screen.getByLabelText(/Código Python/i), { target: { value: codigo101Lineas } });
 
         fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
