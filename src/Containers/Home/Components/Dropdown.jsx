@@ -50,10 +50,12 @@ export default function Dropdown({
                                 className="dropdown-item"
                                 onClick={() => onItemClick && onItemClick(item)}
                             >
-                                {item.nombre || item.nombre_jugador}
+                                <span className="dropdown-item-nombre" title={item.nombre || item.nombre_jugador}>
+                                    {item.nombre || item.nombre_jugador}
+                                </span>
 
-                                {/* Botón para modificar un comportamiento */}
-                                {onModificarItemClick && (
+                                {/* Botón para modificar un comportamiento (los por defecto no se editan) */}
+                                {onModificarItemClick && !item.es_default && (
                                     <button
                                         className="btn-editar-item"
                                         onClick={(e) => {
