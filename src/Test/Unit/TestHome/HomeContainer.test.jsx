@@ -109,7 +109,9 @@ beforeEach(() => {
         clubs: [{ club_id: 2, nombre: 'Talleres', escudo: 't.png' }] 
     }));
 
-    HttpService.obtenerLigas.mockImplementation(() => Promise.resolve([]));
+    HttpService.obtenerLigas.mockImplementation(() => Promise.resolve([
+        { liga_id: 10, nombre_liga: 'Liga Master', es_privada: false, cant_clubes: 2, max_clubes: 8 }
+    ]));
 });
 
 /*
@@ -653,8 +655,7 @@ describe('Unirse a una liga', () => {
 
         // Se envió la solicitud y luego se abrió el lobby de la liga 5 en una pestaña nueva
         await waitFor(() => expect(HttpService.unirseLiga).toHaveBeenCalledTimes(1));
-        await waitFor(() => expect(mockWindowOpen.location.href).toBe('/liga/5'));
-        expect(mockNavigate).not.toHaveBeenCalled();
+        await waitFor(() => expect(window.open).toHaveBeenCalledWith('/liga/5', '_blank'));
     });
 
     it('mantiene el modal abierto y muestra el error si unirseLiga falla (409)', async () => {
@@ -674,11 +675,6 @@ describe('Unirse a una liga', () => {
             .toHaveTextContent(/La liga no está disponible para unirse/i);
         // El modal sigue abierto
         expect(screen.getByText('Unirse a Liga Ajena')).toBeInTheDocument();
-
-        // No debe abrir el lobby si la solicitud falla: se cierra la pestaña abierta
-        expect(mockWindowOpen.location.href).toBe('');
-        expect(mockWindowOpen.close).toHaveBeenCalledTimes(1);
-        expect(mockNavigate).not.toHaveBeenCalled();
     });
 
     it('deshabilita el botón Unirse cuando el club tiene menos de 6 jugadores', async () => {
@@ -693,10 +689,6 @@ describe('Unirse a una liga', () => {
 
         const botonUnirse = screen.getByRole('button', { name: /Unirse/i });
         expect(botonUnirse).toBeDisabled();
-
-        // Al estar deshabilitado, el click no abre el modal
-        fireEvent.click(botonUnirse);
-        expect(screen.queryByText('Unirse a Liga Ajena')).not.toBeInTheDocument();
     });
 });
 

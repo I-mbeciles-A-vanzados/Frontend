@@ -15,7 +15,11 @@ vi.mock('../../../Containers/Home/Components/PlayersSelect.jsx', () => ({
             onSelectionChange({
                 titularesIds: [1, 2, 3],
                 suplentesIds: [4, 5, 6],
-                comportamientosSeleccionados: {1: 101, 2: 102, 3: 103},
+                comportamientosSeleccionados: {
+                    1: { comportamiento_id: 101 },
+                    2: { comportamiento_id: 102 },
+                    3: { comportamiento_id: 103 },
+                },
                 isFormValid: true,
             });
         }, [onSelectionChange]);
@@ -41,15 +45,9 @@ describe('ModalLeagueCreate', () => {
         Limpiamos los mocks antes de cada test
         Esto hace que cada test sea independiente
     */
-    let mockWindowOpen;
 
     beforeEach(() => {
         vi.clearAllMocks();
-        mockWindowOpen = {
-            location: { href: '' },
-            close: vi.fn(),
-        };
-        vi.spyOn(window, 'open').mockReturnValue(mockWindowOpen);
     });
 
     it('no renderiza nada cuando isOpen es false', () => {

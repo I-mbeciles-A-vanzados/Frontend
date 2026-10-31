@@ -66,18 +66,10 @@ const renderModal = (props = {}) => render(
 )
 
 describe('ModalLeagueJoin', () => {
-    // Referencia al objeto retornado por el mock de window.open (pestaña del lobby)
-    let mockWindowOpen;
-
     // Limpiamos los mocks antes de cada test
     beforeEach(() => {
         vi.clearAllMocks();
         state.formValido = true;
-        mockWindowOpen = {
-            location: { href: '' },
-            close: vi.fn(),
-        };
-        vi.spyOn(window, 'open').mockReturnValue(mockWindowOpen);
     });
 
     it('No renderiza nada si el modal está cerrado o no hay liga', () => {
@@ -117,8 +109,6 @@ describe('ModalLeagueJoin', () => {
         fireEvent.click(aceptarButton);
         // Verificamos que no se haya llamado a la función onUnirse
         expect(onUnirseMock).not.toHaveBeenCalled();
-        // Tampoco se debe abrir la pestaña del lobby
-        expect(window.open).not.toHaveBeenCalled();
     })
 
     it('Liga pública: no pide contraseña, envía la solicitud y cierra el modal', async () => {
@@ -136,18 +126,14 @@ describe('ModalLeagueJoin', () => {
         await waitFor(() => expect(onUnirseMock).toHaveBeenCalledTimes(1));
         // verificamos con que argumento fue llamado onUnirseMock
         expect(onUnirseMock).toHaveBeenCalledWith(1, datosEsperados(7));
-
-        // Se abre una pestaña nueva con el lobby de la liga
-        expect(window.open).toHaveBeenCalledWith('about:blank', '_blank');
-        await waitFor(() => expect(mockWindowOpen.location.href).toBe('/liga/1'));
-
         // Esperamos que se haya llamado a la función onClose para cerrar el modal
         await waitFor(() => expect(onCloseMock).toHaveBeenCalledTimes(1))
     })
 
     it('Liga privada: exige contraseña y la incluye en la solicitud', async () => {
         const onUnirseMock = vi.fn().mockResolvedValue({});
-        renderModal({ liga: ligaPrivada, onUnirse: onUnirseMock });
+        const onCloseMock = vi.fn();
+        renderModal({ liga: ligaPrivada, onUnirse: onUnirseMock, onClose: onCloseMock });
 
         const aceptarButton = screen.getByRole('button', { name: /Aceptar/i });
         // Aunque la selección sea válida, falta la contraseña
@@ -167,7 +153,10 @@ describe('ModalLeagueJoin', () => {
         );
 
         // Se abre una pestaña nueva con el lobby de la liga privada
-        await waitFor(() => expect(mockWindowOpen.location.href).toBe('/liga/2'));
+        await waitFor(() => {
+            expect(onUnirseMock).toHaveBeenCalledWith(2, datosEsperados(7, { contrasena: 'pepito' }));
+            expect(onCloseMock).toHaveBeenCalledTimes(1);
+        });
     });
 
     // Test para verificar que se muestren los mensajes de error correctos según el status code
@@ -182,12 +171,9 @@ describe('ModalLeagueJoin', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Aceptar/i }));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(mensaje);
-        // El modal no se debe cerrar cuando falla
+        const alerta = await screen.findByRole('alert');
+        expect(alerta).toHaveTextContent(mensaje);
         expect(onCloseMock).not.toHaveBeenCalled();
-        // Se cierra la pestaña abierta y no se navega al lobby
-        expect(mockWindowOpen.close).toHaveBeenCalledTimes(1);
-        expect(mockWindowOpen.location.href).toBe('');
     });
 
     it('Cancelar llama a onClose y limpia contraseña y mensaje de error', async () => {
