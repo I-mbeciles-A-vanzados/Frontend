@@ -10,6 +10,11 @@ export const LigaContextProv = ({ children }) => {
             return raw;
     });
 
+    const [esCreador, setEsCreador] = useState(() => {
+        const raw = sessionStorage.getItem("esCreador");
+        return raw === "true";
+    });
+
     const [alineacion, setAlineacion] = useState(() => {
         const raw = sessionStorage.getItem("alineacion");
         return raw ? JSON.parse(raw) : [];
@@ -27,6 +32,10 @@ export const LigaContextProv = ({ children }) => {
             sessionStorage.removeItem("ligaId");
         }
     }, [ligaId]);
+
+    useEffect(() => {
+        sessionStorage.setItem("esCreador", String(esCreador));
+    }, [esCreador]);
 
     useEffect(() => {
         if (alineacion) {
@@ -49,6 +58,7 @@ export const LigaContextProv = ({ children }) => {
         <LigaContext.Provider
             value={{
                 ligaId, setLigaId,
+                esCreador, setEsCreador,
                 alineacion, setAlineacion,
                 ligaClubes, setLigaClubes
             }}

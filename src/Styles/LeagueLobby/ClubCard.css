@@ -1,16 +1,3 @@
-.fondo-lobby-liga {
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background-color: #052310;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    align-items: start;
-    justify-items: center;
-}
-
 .club {
     justify-self: start;
     margin-left: 24px;
