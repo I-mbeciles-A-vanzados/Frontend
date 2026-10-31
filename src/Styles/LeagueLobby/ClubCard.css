@@ -1,16 +1,3 @@
-.fondo-lobby-liga {
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background-color: #052310;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    align-items: start;
-    justify-items: center;
-}
-
 .club {
     justify-self: start;
     margin-left: 24px;
@@ -22,14 +9,14 @@
     min-height: 300px;
     min-width: 525px;
 
-    background-color: #798f2057;
+    background-color: var(--yellow2transp);
 
     border-radius: 20px;
     border: 1px solid #ccff00b0;
     padding: 32px;
     width: 280px;
 
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 25px 50px -12px var(--shadow);
 }
 
 /* --- Logo del club --- */
@@ -46,7 +33,7 @@
 
 /* --- Nombre del club --- */
 .club-nombre {
-    color: #e9f3ae;
+    color: var(--yellow-text);
     font-family: 'Inter', 'Outfit', sans-serif;
     font-size: 1.3rem;
     font-weight: 800;

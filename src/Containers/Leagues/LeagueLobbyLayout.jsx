@@ -1,10 +1,17 @@
+// IMPORT CSSs
+import "./../../Styles/LeagueLobby/LeagueLobby.css"
 import "./../../Styles/LeagueLobby/ClubCard.css"
+import "./../../Styles/LeagueLobby/ClubsLigaList.css"
+
+// IMPORT COMPONENTES
+import ClubsLigaList from "./Components/ClubsLigaList";
 
 const LeagueLobbyLayout = ({
                             clubInfo,
                             comportamientos,
                             dropdownAbierto,
                             handlerDropdownComportamientos,
+                            ligaClubes
                           }) => {
 
   return (
@@ -44,6 +51,9 @@ const LeagueLobbyLayout = ({
           )}
         </div>
       </div>
+      <ClubsLigaList
+        clubesLiga = {ligaClubes}
+      />
     </div>
     );
 };

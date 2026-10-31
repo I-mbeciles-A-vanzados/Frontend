@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from 'react-router-dom';
 
-import { useUserContext, useLigaWSContext } from '../../Context/createContext';
+import { useUserContext, useLigaContext, useLigaWSContext } from '../../Context/createContext';
 import LeagueLobbyLayout from "./LeagueLobbyLayout";
 
 const LeagueLobbyContainer = () => {
@@ -14,6 +14,7 @@ const LeagueLobbyContainer = () => {
 
   const { ligaId } = useParams();
   const { conectarLiga } = useLigaWSContext();
+  const { ligaClubes } = useLigaContext();
 
   useEffect(() => {
     if (ligaId) {
@@ -33,6 +34,7 @@ const LeagueLobbyContainer = () => {
       comportamientos={comportamientos}
       dropdownAbierto={dropdownAbierto}
       handlerDropdownComportamientos={handlerDropdownComportamientos}
+      ligaClubes={ligaClubes}
     /> 
   );
 }
