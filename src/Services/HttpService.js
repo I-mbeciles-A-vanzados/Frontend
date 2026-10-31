@@ -137,6 +137,23 @@ const obtenerComportamientos = async (token) => {
   return res.data;
 }
 
+const crearComportamiento = async (nombre, codigo, token) => {
+  const res = await api.post(
+    "/usuario/comportamientos",
+    {
+      nombre_comportamiento: nombre,
+      codigo_python: codigo,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
 /*
     ========== JUGADORES ==========
 */
@@ -207,17 +224,6 @@ const obtenerListaClubes = async (token) => {
   return res.data;
 }
 
-// Endpoint para crear comportamientos
-/*const crearComportamiento = async (comportamientoData) => {
-  const res = await api.post("/usuario/comportamientos", comportamientoData)
-  return res.data
-}*/
-
-/* 
-    * Creamos un objeto para agrupar todas las funciones del servicio, para luego llamarlas mas facilmente.
-    Por ejemplo, importamos HttpService y despues lo usamos HttpService.crearLiga(data).
-*/
-
 /*
     ========== INVITACIONES ==========
 */
@@ -258,7 +264,7 @@ const HttpService = {
   obtenerJugadores,
   crearPartidoAmistoso,
   crearJugador,
-  //crearComportamiento,
+  crearComportamiento,
   rechazarInvitacion,
   aceptarInvitacion,
   obtenerListaClubes,
