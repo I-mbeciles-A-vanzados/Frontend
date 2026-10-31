@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useUserContext } from '../../Context/createContext';
+import { useLigaWSContext, useUserContext, useLigaContext } from '../../Context/createContext';
 import LeagueLobbyLayout from "./LeagueLobbyLayout";
 import HttpService from "../../Services/HttpService";
 
@@ -12,6 +12,8 @@ const LeagueLobbyContainer = () => {
     comportamientos,
   } = useUserContext();
 
+  const { esCreador } = useLigaContext();
+
   const { ligaId } = useParams();
   const { conectarLiga } = useLigaWSContext();
 
@@ -20,6 +22,7 @@ const LeagueLobbyContainer = () => {
       conectarLiga(ligaId);
     }
   }, [ligaId, conectarLiga]);
+
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [modalAbandonarAbierto, setModalAbandonarAbierto] = useState(false);
   const handleAbrirModal = () => setModalAbandonarAbierto(true);
@@ -60,6 +63,7 @@ const LeagueLobbyContainer = () => {
       modalAbandonarAbierto={modalAbandonarAbierto}
       cerrarModalAbandonar={handleCerrarModal}
       confirmarAbandonar={handleConfirmarAbandonar}
+      esCreador={esCreador}
     /> 
   );
 }

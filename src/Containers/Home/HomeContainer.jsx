@@ -39,7 +39,13 @@ export default function HomeContainer() {
 
     // Conexión WebSocket del partido
     const { conectarPartido, desconectarPartido } = useFutGameWSocket();
-    const { setAlineacion, setLigaClubes } = useLigaContext();
+
+    // Datos globales de la liga
+    const { setAlineacion,
+            setLigaClubes,
+            setLigaId,
+            setEsCreador
+    } = useLigaContext();
 
     // Estados para abrir o cerrar los dropdowns
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false);
@@ -127,12 +133,14 @@ export default function HomeContainer() {
                 window.open(`/liga/${idLiga}`, '_blank');
                 setIsModalCrearLigaOpen(false);
 
+                setLigaId(idLiga);
                 setLigaClubes([{ 
                     id: clubInfo.id,
                     nombre: clubInfo.nombre,
                     avatar: clubInfo.logo
                 }]);
-
+                setEsCreador(true);
+                
                 return ligaCreada;
             } else {
                 console.error("La liga se creó pero no se obtuvo su ID.");
@@ -225,8 +233,19 @@ export default function HomeContainer() {
         const token = localStorage.getItem("token");
         await HttpService.unirseLiga(ligaId, datos, token);
 
+        // Nueva pestaña de liga
+        window.open(`/liga/${ligaId}`, '_blank');
         setIsModalUnirseLigaOpen(false);
+
+        setLigaId(idLiga);
+        setLigaClubes([{ 
+            id: clubInfo.id,
+            nombre: clubInfo.nombre,
+            avatar: clubInfo.logo
+        }]);
+        setEsCreador(false);
         setLigaAUnirse(null);
+
     }
 
     /*
