@@ -39,7 +39,7 @@ export default function HomeContainer() {
 
     // Conexión WebSocket del partido
     const { conectarPartido, desconectarPartido } = useFutGameWSocket();
-    const { setAlineacion, setLigaClubes } = useLigaContext();
+    const { setAlineacion } = useLigaContext();
 
     // Estados para abrir o cerrar los dropdowns
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false);
@@ -131,7 +131,6 @@ export default function HomeContainer() {
                 }];
 
                 sessionStorage.setItem("ligaClubes", JSON.stringify(clubCreador));
-                setLigaClubes(clubCreador);    
 
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');
