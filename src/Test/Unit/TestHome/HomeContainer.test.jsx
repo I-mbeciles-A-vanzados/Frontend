@@ -565,7 +565,7 @@ describe('HomeContainer', () => {
     });
     it('crea un comportamiento y lo agrega a la lista', async () => {
         HttpService.crearComportamiento.mockResolvedValue({
-            id_comportamiento: 9,
+            comportamiento_id: 9,
             id_usuario: 1,
             nombre_comportamiento: 'Presión alta',
             codigo_python: 'def comportamiento():\n    pass',

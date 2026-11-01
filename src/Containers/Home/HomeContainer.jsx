@@ -61,6 +61,7 @@ export default function HomeContainer() {
     const [clubAInvitar, setClubAInvitar] = useState(null);
     const [invitacionAAceptar, setInvitacionAAceptar] = useState(null);
     const [isModalCrearComportamientoOpen, setIsModalCrearComportamientoOpen] = useState(false);
+    const [comportamientoAEditar, setComportamientoAEditar] = useState(null);
     const [isModalUnirseLigaOpen, setIsModalUnirseLigaOpen] = useState(false);
     const [ligaAUnirse, setLigaAUnirse] = useState(null);
 
@@ -170,6 +171,18 @@ export default function HomeContainer() {
         setIsModalComportamientoOpen(true)
     }
 
+    // Abre el modal de creación sin comportamiento a editar
+    const handlerCrearComportamientoClick = () => {
+        setComportamientoAEditar(null)
+        setIsModalCrearComportamientoOpen(true)
+    }
+
+    // Abre el mismo modal del formulario, cargado con el comportamiento a editar
+    const handlerModificarComportamientoClick = (comportamiento) => {
+        setComportamientoAEditar(comportamiento)
+        setIsModalCrearComportamientoOpen(true)
+    }
+
     // Envia la invitación de amistoso y la guarda en la lista de enviados
     const handlerCrearAmistoso = async (idInvitado, titulares, suplentes) => {
         try {
@@ -246,13 +259,42 @@ export default function HomeContainer() {
         )
 
         const nuevoComportamiento = {
-            comportamiento_id: comportamiento.id_comportamiento,
+            comportamiento_id: comportamiento.comportamiento_id,
             nombre: comportamiento.nombre_comportamiento,
             codigo: comportamiento.codigo_python
         };
 
         setComportamientos((prev) => [...(prev || []), nuevoComportamiento]);
         return nuevoComportamiento;
+    }
+
+    // Función para modificar un comportamiento y actualizarlo en la lista de comportamientos
+    const handlerModificarComportamiento = async (datosComportamiento) => {
+        const { comportamiento_id, nombre_comportamiento, codigo_python } = datosComportamiento;
+
+        const nombreRepetido = (comportamientos || []).some(
+            (c) => c.comportamiento_id !== comportamiento_id &&
+                c.nombre.toLowerCase() == nombre_comportamiento.toLowerCase()
+        )
+
+        if (nombreRepetido) {
+            throw new Error("Ya existe un comportamiento con ese nombre");
+        }
+
+        const token = localStorage.getItem("token")
+        const comportamientoModificado = await HttpService.modificarComportamiento(
+            comportamiento_id,
+            { nombre: nombre_comportamiento, codigo: codigo_python },
+            token
+        )
+
+        setComportamientos((prev) => (prev || []).map((c) =>
+            c.comportamiento_id === comportamiento_id
+                ? { ...c, nombre: comportamientoModificado.nombre, codigo: comportamientoModificado.codigo }
+                : c
+        ));
+
+        return comportamientoModificado;
     }
 
     // Abre el modal de unirse a una liga con la liga seleccionada
@@ -345,7 +387,8 @@ export default function HomeContainer() {
                     // Handlers para abrir los modales
                     onComportamientoClick={handlerComportamientoClick}
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
-                    onCrearComportamientoClick={() => setIsModalCrearComportamientoOpen(true)}
+                    onModificarComportamientoClick={handlerModificarComportamientoClick}
+                    onCrearComportamientoClick={handlerCrearComportamientoClick}
                 />
 
                 {/* Lista de invitaciones recibidas y enviadas. */}
@@ -381,6 +424,8 @@ export default function HomeContainer() {
                 isOpen={isModalCrearComportamientoOpen}
                 onClose={() => setIsModalCrearComportamientoOpen(false)}
                 onCrearComportamiento={handlerCrearComportamiento}
+                comportamiento={comportamientoAEditar}
+                onModificarComportamiento={handlerModificarComportamiento}
             />
 
             {/* Modal con un formulario para crear un nuevo jugador */}

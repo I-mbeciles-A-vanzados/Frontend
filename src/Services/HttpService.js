@@ -149,6 +149,20 @@ const obtenerComportamientos = async (token) => {
   return res.data;
 }
 
+const modificarComportamiento = async (comportamientoId, datos, token) => {
+  const res = await api.put(
+    `/usuario/comportamientos/${comportamientoId}`,
+    datos,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
 const crearComportamiento = async (nombre, codigo, token) => {
   const res = await api.post(
     "/usuario/comportamientos",
@@ -273,6 +287,7 @@ const HttpService = {
   crearLiga,
   obtenerClub,
   obtenerComportamientos,
+  modificarComportamiento,
   obtenerJugadores,
   crearPartidoAmistoso,
   crearJugador,
