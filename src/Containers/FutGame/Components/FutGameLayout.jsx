@@ -1,10 +1,16 @@
 import ClubInfo from "./ClubInfo";
 import ModalFinPartido from "./FinishedGame";
 
-export default function FutGameLayout({clubDer, clubIzq, 
-                                      golesPorClub = {}, comportamientos, 
-                                      currentClubId, canvasRef, 
-                                      datosFinPartido, onCerrarModalFP}) {
+export default function FutGameLayout({
+  clubDer, clubIzq,
+  golesPorClub = {},
+  comportamientos,
+  onCambiarComportamiento,
+  currentClubId,
+  canvasRef,
+  datosFinPartido,
+  onCerrarModalFP
+}) {
   if (!clubDer || !clubIzq) {
     return (
       <div className="sett-container body-font" style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
@@ -77,6 +83,7 @@ export default function FutGameLayout({clubDer, clubIzq,
           clubId = {clubIzq.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
+          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubIzq.jugadoresTitulares}
           jugadoresSuplentes = {clubIzq.jugadoresSuplentes}
           isClubDerecha = {false}
@@ -118,6 +125,7 @@ export default function FutGameLayout({clubDer, clubIzq,
           clubId = {clubDer.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
+          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubDer.jugadoresTitulares}
           jugadoresSuplentes = {clubDer.jugadoresSuplentes}
           isClubDerecha = {true}
