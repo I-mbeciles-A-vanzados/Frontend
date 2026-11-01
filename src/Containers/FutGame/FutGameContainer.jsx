@@ -1,19 +1,23 @@
 import { useEffect, useRef } from 'react';
-import { useUserContext } from '../../Context/createContext';
-import { useFutGameWSocket } from '../../Context/createContext';
+import { useFutGameWSocket, useUserContext } from '../../Context/createContext';
+import HttpService from '../../Services/HttpService';
 
-import '../../Styles/FutGame/FutGame.css';
 import '../../Styles/FutGame/FinishedGame.css';
+import '../../Styles/FutGame/FutGame.css';
 import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {
     const { clubInfo, comportamientos } = useUserContext();
-    const { clubDer, clubIzq,
-            golesPorClub, posicionesPartido,
-            datosFinPartido, setDatosFinPartido
+    const { clubDer, clubIzq, golesPorClub, posicionesPartido,
+            datosFinPartido, setDatosFinPartido, partidoId
     } = useFutGameWSocket();
 
     const canvasRef = useRef(null);
+
+    const cambiarComportamiento = async (jugadorId, comportamientoId) => {
+        const token = localStorage.getItem("token");
+        await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
+    };
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -109,6 +113,7 @@ export default function Partido() {
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
             comportamientos = {comportamientos}
+            onCambiarComportamiento = {cambiarComportamiento}
             currentClubId = {clubInfo?.id}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
