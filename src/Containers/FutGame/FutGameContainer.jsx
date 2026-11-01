@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useUserContext } from '../../Context/createContext';
-import { useFutGameWSocket } from '../../Context/createContext';
+import { useFutGameContext, useFutGameWSContext } from '../../Context/createContext';
 
 import '../../Styles/FutGame/FutGame.css';
 import '../../Styles/FutGame/FinishedGame.css';
@@ -9,9 +9,12 @@ import FutGameLayout from "./Components/FutGameLayout";
 export default function Partido() {
     const { clubInfo, comportamientos } = useUserContext();
     const { clubDer, clubIzq,
-            golesPorClub, posicionesPartido,
+            golesPorClub,
             datosFinPartido, setDatosFinPartido
-    } = useFutGameWSocket();
+    } = useFutGameContext();
+
+    const { posicionesPartido } = useFutGameWSContext();
+
 
     const canvasRef = useRef(null);
 
@@ -100,7 +103,7 @@ export default function Partido() {
 
         render();
         return () => cancelAnimationFrame(frameAnimacionId);
-    }, [posicionesPartido]);
+    }, [posicionesPartido, clubDer, clubIzq]);
 
     return (
         <FutGameLayout

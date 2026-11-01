@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Imports Services/Contexts
-import { useFutGameWSocket, useUserContext, useLigaContext } from '../../Context/createContext';
+import { useFutGameContext, useUserContext, useLigaContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
 
 // Imports Components
@@ -38,7 +38,7 @@ export default function HomeContainer() {
     } = useUserContext();
 
     // Conexión WebSocket del partido
-    const { conectarPartido, desconectarPartido } = useFutGameWSocket();
+    const { setPartidoId } = useFutGameContext();
 
     // Datos globales de la liga
     const { setAlineacion,
@@ -209,7 +209,7 @@ export default function HomeContainer() {
     const handleAceptarInvitacionSubmit = async (partidoId, titulares, suplentes) => {
         try {
             const token = localStorage.getItem("token");
-            await conectarPartido(partidoId);
+            await setPartidoId(partidoId);
             await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
 
             setListaInvitacionesRecibidas((lista) =>
@@ -218,7 +218,7 @@ export default function HomeContainer() {
 
             navigate(`/partido/${partidoId}`);
         } catch (error) {
-            desconectarPartido();
+            setPartidoId(null);
             console.error("Error al aceptar la invitación:", error);
         }
     };
