@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
-import { FutGameProvider } from '../../../Context/futGameContext.jsx';
+
+import { FutGameWSProv } from '../../../Context/futGameWSContext.jsx';
+import { FutGameContextProv } from '../../../Context/futGameContext.jsx';
 import { LigaContextProv } from '../../../Context/ligaContext.jsx';
 import { UserContextProv } from '../../../Context/userContext.jsx';
-import HttpService from '../../../Services/HttpService.js';
+import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
 
+import HttpService from '../../../Services/HttpService.js';
 /*
     Se mockea HttpService general para los tests.
 */
@@ -42,19 +45,35 @@ vi.mock('../../../Services/HttpService.js', () => ({
     },
 }));
 
+vi.mock('../../../Services/WSService', () => ({
+    createWSService: () => ({
+        connect: vi.fn().mockResolvedValue(true),
+        disconnect: vi.fn(),
+        on: vi.fn(),
+        off: vi.fn(),
+        emit: vi.fn(),
+        isConnected: vi.fn().mockReturnValue(true),
+    }),
+}));
+
 // Mock compartido de navigate para poder verificar las redirecciones
 const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
 
 vi.mock('react-router-dom', () => ({
     useNavigate: () => mockNavigate,
+    useLocation: () => ({ pathname: '/home' })
 }));
 
 const renderHome = () => render(
     <UserContextProv>
         <LigaContextProv>
-            <FutGameProvider>
-                <HomeContainer />
-            </FutGameProvider>
+            <FutGameContextProv>
+                <FutGameWSProv>
+                    <ClubWSProv>
+                        <HomeContainer />
+                    </ClubWSProv>
+                </FutGameWSProv>
+            </FutGameContextProv>
         </LigaContextProv>
     </UserContextProv>
 );

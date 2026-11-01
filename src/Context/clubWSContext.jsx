@@ -28,7 +28,8 @@ export const ClubWSProv = ({ children }) => {
 
     useEffect(() => {
         if (!clubId ||
-            !location.pathname.startsWith('/home')
+            location.pathname.startsWith('/liga') ||
+            location.pathname.startsWith('/partido')
         ) return;
 
         const handleNuevoClub = (payload) => {
