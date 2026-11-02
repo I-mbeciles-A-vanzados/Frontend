@@ -139,7 +139,6 @@ export default function HomeContainer() {
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');
 
-                setLigaId(idLiga);
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');
                 
