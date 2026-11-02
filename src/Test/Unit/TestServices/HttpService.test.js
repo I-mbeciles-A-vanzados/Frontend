@@ -360,6 +360,43 @@ describe('HttpService.unirseLiga', () => {
   });
 });
 
+describe('HttpService.obtenerClubesLiga', () => {
+  it('pega a GET /ligas/{ligaId}/clubes con el token en headers y retorna la lista de clubes', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const respuestaMock = {
+      clubes_liga: [
+        { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
+        { id: 2, nombre: 'River Plate', avatar: 'river.png' },
+      ],
+    };
+
+    // Mockeamos la respuesta de axios.get
+    mockGet.mockResolvedValue({ data: respuestaMock });
+
+    // Llamamos a la función
+    const result = await HttpService.obtenerClubesLiga(token, ligaId);
+
+    // Verificamos URL, headers y resultado
+    expect(mockGet).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/clubes`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si la solicitud al backend falla', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const errorMock = new Error('Error al obtener los clubes de la liga');
+
+    mockGet.mockRejectedValue(errorMock);
+
+    await expect(HttpService.obtenerClubesLiga(token, ligaId)).rejects.toThrow(
+      'Error al obtener los clubes de la liga'
+    );
+  });
+});
 /*
   ========== TEST: PARTIDO AMISTOSO ==========
 */
