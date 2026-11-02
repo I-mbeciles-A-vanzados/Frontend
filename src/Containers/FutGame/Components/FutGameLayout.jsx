@@ -37,6 +37,12 @@ export default function FutGameLayout({clubDer, clubIzq,
       <div className="sett-match">
         <div className="green-lines" style={{ position: 'absolute', inset: 0, opacity: 0.4, pointerEvents: 'none' }} />
         <div className="sett-match-wrapper">
+          {/* CRONÓMETRO */}
+          <div className="contenedor-cronometro">
+            <span className="cronometro">
+              {tiempoFormateado}
+            </span>
+          </div>
           {/* RIGHT CLUB */}
           <div className="sett-team-box sett-team-left">
             <h1 className="outfit-font txt-red text-lg2">{clubIzq.nombre}</h1>
@@ -52,18 +58,10 @@ export default function FutGameLayout({clubDer, clubIzq,
           </div>
 
           {/* SCORE */}
-          <div>
-            <div className="sett-score-box">
+          <div className="sett-score-box">
               <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
               <span className="anton-font text-md txt-green">VS</span>
               <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
-            </div>
-
-            <div className="contenedor-cronometro">
-              <span className="crometro">
-                {tiempoFormateado}
-              </span>
-            </div>
           </div>
 
           {/* LEFT CLUB */}

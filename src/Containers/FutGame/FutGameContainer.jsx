@@ -4,6 +4,7 @@ import { useFutGameContext, useFutGameWSContext } from '../../Context/createCont
 
 import '../../Styles/FutGame/FutGame.css';
 import '../../Styles/FutGame/FinishedGame.css';
+import '../../Styles/FutGame/Header.css';
 import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {

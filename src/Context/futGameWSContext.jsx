@@ -161,7 +161,6 @@ export const FutGameWSProv = ({ children }) => {
                 segundosTranscurridos,
                 tiempoFormateado,
                 estadoPartido,
-                duracionMaximaSegundos
             }
         }}>
             {children}
