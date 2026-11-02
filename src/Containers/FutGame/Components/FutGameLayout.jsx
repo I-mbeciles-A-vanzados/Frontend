@@ -5,10 +5,10 @@ export default function FutGameLayout({clubDer, clubIzq,
                                       golesPorClub = {}, comportamientos, 
                                       currentClubId, canvasRef, 
                                       datosFinPartido, onCerrarModalFP,
-                                      cronometro = {}
+                                      timer = {}
                                       }) {
 
-  const { tiempoFormateado = "00:00", estadoPartido } = cronometro;
+  const { tiempoFormateado = "00:00", estadoPartido } = timer;
 
   if (!clubDer || !clubIzq) {
     return (
@@ -38,8 +38,8 @@ export default function FutGameLayout({clubDer, clubIzq,
         <div className="green-lines" style={{ position: 'absolute', inset: 0, opacity: 0.4, pointerEvents: 'none' }} />
         <div className="sett-match-wrapper">
           {/* CRONÓMETRO */}
-          <div className="contenedor-cronometro">
-            <span className="cronometro">
+          <div className="contenedor-timer">
+            <span className="timer">
               {tiempoFormateado}
             </span>
           </div>

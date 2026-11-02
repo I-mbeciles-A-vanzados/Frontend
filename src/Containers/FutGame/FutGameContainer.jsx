@@ -14,7 +14,7 @@ export default function Partido() {
             datosFinPartido, setDatosFinPartido
     } = useFutGameContext();
 
-    const { posicionesPartido, cronometro } = useFutGameWSContext();
+    const { posicionesPartido, timer } = useFutGameWSContext();
 
 
     const canvasRef = useRef(null);
@@ -116,7 +116,7 @@ export default function Partido() {
             currentClubId = {clubInfo?.id}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
-            cronometro = {cronometro}
+            timer = {timer}
         />
     );
 }

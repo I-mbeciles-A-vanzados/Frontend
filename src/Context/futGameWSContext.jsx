@@ -157,7 +157,7 @@ export const FutGameWSProv = ({ children }) => {
         <FutGameWSContext.Provider value={{ 
             socket: futGameWSocketService,
             posicionesPartido,
-            cronometro: {
+            timer: {
                 segundosTranscurridos,
                 tiempoFormateado,
                 estadoPartido,
