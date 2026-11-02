@@ -54,8 +54,11 @@ export default function ClubInfo({
 
               ?? "" es el operador de fusión nula, que devuelve el valor de la izquierda si no es null o undefined,
               de lo contrario devuelve el valor de la derecha.
+
+              Se agrego jugador.id_comportamiento ?? "" para que si el jugador no tiene un comportamiento asignado,
+              el select muestre un valor vacío.
             */
-            value={comportamientosJugadores[jugador.id] ?? ""}
+            value={comportamientosJugadores[jugador.id] ?? jugador.id_comportamiento ?? ""}
             onChange={(e) => handlerCambioComportamiento(jugador.id, Number(e.target.value))}
           >
             <option value="" disabled>Seleccionar comportamiento</option>
