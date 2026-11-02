@@ -14,8 +14,14 @@ export const useClubWSocket = () => {
 };
 
 export const FutGameContext = createContext();
-export const useFutGameWSocket = () => {
+export const useFutGameContext = () => {
     const context = useContext(FutGameContext);
+    return context;
+};
+
+export const FutGameWSContext = createContext();
+export const useFutGameWSContext = () => {
+    const context = useContext(FutGameWSContext);
     return context;
 };
 

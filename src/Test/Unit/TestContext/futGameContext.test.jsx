@@ -1,129 +1,138 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
-import { FutGameProvider } from '../../../Context/futGameContext.jsx';
-import { UserContextProv } from '../../../Context/userContext.jsx';
-import { useUserContext, useFutGameWSocket } from '../../../Context/createContext.jsx';
-
-// Mocks
-const { mockCreateWSService } = vi.hoisted(() => ({
-  mockCreateWSService: vi.fn(),
-}));
-
-vi.mock('../../../Services/WSService', () => ({
-  createWSService: mockCreateWSService,
-}));
+import { FutGameContextProv } from '../../../Context/futGameContext.jsx';
+import { useFutGameContext } from '../../../Context/createContext.jsx';
 
 const wrapper = ({ children }) => (
-  <UserContextProv>
-    <FutGameProvider>{children}</FutGameProvider>
-  </UserContextProv>
+    <FutGameContextProv>
+        {children}
+    </FutGameContextProv>
 );
 
-describe('FutGameProvider & useFutGameWSocket', () => {
-  let mockWSService;
-  let eventListeners;
-
-  beforeEach(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-    vi.restoreAllMocks();
-    eventListeners = {};
-
-    mockWSService = {
-      connect: vi.fn(),
-      disconnect: vi.fn(),
-      on: vi.fn((event, callback) => {
-        if (!eventListeners[event]) eventListeners[event] = [];
-        eventListeners[event].push(callback);
-      }),
-      off: vi.fn((event, callback) => {
-        if (eventListeners[event]) {
-          eventListeners[event] = eventListeners[event].filter(cb => cb !== callback);
-        }
-      }),
-    };
-
-    mockCreateWSService.mockReturnValue(mockWSService);
-  });
-
-  describe('Conexión y Estado Inicial', () => {
-    it('inicia desconectado y sin partidoId', () => {
-      const { result } = renderHook(() => useFutGameWSocket(), { wrapper });
-
-      expect(result.current.partidoId).toBeNull();
-      expect(mockWSService.connect).not.toHaveBeenCalled();
+describe('FutGameContextProv & useFutGameContext', () => {
+    beforeEach(() => {
+        sessionStorage.clear();
+        vi.restoreAllMocks();
     });
-  });
 
-  describe('Manejo de Eventos WebSocket', () => {
-    it('actualiza los clubes cuando llega el evento inicio_partido', async () => {
-      const { result } = renderHook(() => useFutGameWSocket(), { wrapper });
-
-      let promise;
-      act(() => {
-        promise = result.current.conectarPartido(10);
-      });
-
-      act(() => {
-        if (eventListeners['connected']) {
-          eventListeners['connected'].forEach(cb => cb());
-        }
-      });
-
-      await act(async () => {
-        await promise;
-      });
-
-      expect(result.current.partidoId).toBe(10);
-
-      // Simular mensaje ws inicio_partido
-      const mockPayload = {
-        evento: 'inicio_partido',
-        club_izquierda: { club_id: 1, nombre: 'Club Local', avatar: 'local.png', titulares: [], suplentes: [] },
-        club_derecha: { club_id: 2, nombre: 'Club Visitante', avatar: 'visitante.png', titulares: [], suplentes: [] }
-      };
-
-      act(() => {
-        if (eventListeners['inicio_partido']) {
-          eventListeners['inicio_partido'].forEach(cb => cb(mockPayload));
-        }
-      });
-
-      expect(result.current.clubIzq).toMatchObject({ id: 1, nombre: 'Club Local', avatar: 'local.png' });
-      expect(result.current.clubDer).toMatchObject({ id: 2, nombre: 'Club Visitante', avatar: 'visitante.png' });
+    afterEach(() => {
+        sessionStorage.clear();
     });
-  });
 
-  describe('conectarPartido y desconectarPartido', () => {
-    it('conecta correctamente y desconecta reseteando el estado', async () => {
-      const { result } = renderHook(() => useFutGameWSocket(), { wrapper });
+    describe('Estado Inicial y Lectura de sessionStorage', () => {
+        it('inicializa los estados con valores por defecto si sessionStorage está vacío', () => {
+            const { result } = renderHook(() => useFutGameContext(), { wrapper });
 
-      let promise;
-      act(() => {
-        promise = result.current.conectarPartido(99);
-      });
+            expect(result.current.partidoId).toBeNull();
+            expect(result.current.clubDer).toBeNull();
+            expect(result.current.clubIzq).toBeNull();
+            expect(result.current.golesPorClub).toEqual({});
+            expect(result.current.datosFinPartido).toBeNull();
+        });
 
-      act(() => {
-        if (eventListeners['connected']) {
-          eventListeners['connected'].forEach(cb => cb());
-        }
-      });
+        it('inicializa correctamente los estados desde sessionStorage si existen datos preguardados', () => {
+            const mockClubDer = { id: 1, nombre: 'Belgrano' };
+            const mockClubIzq = { id: 2, nombre: 'Talleres' };
+            const mockGoles = { 1: 2, 2: 0 };
+            const mockFin = { ganador: 1, resultado: 'Victoria Belgrano' };
 
-      await act(async () => {
-        await promise;
-      });
+            sessionStorage.setItem('partidoId', '100');
+            sessionStorage.setItem('clubDer', JSON.stringify(mockClubDer));
+            sessionStorage.setItem('clubIzq', JSON.stringify(mockClubIzq));
+            sessionStorage.setItem('golesPorClub', JSON.stringify(mockGoles));
+            sessionStorage.setItem('datosFinPartido', JSON.stringify(mockFin));
 
-      expect(result.current.partidoId).toBe(99);
-      expect(mockWSService.connect).toHaveBeenCalledWith('ws/partido/99');
+            const { result } = renderHook(() => useFutGameContext(), { wrapper });
 
-      act(() => {
-        result.current.desconectarPartido();
-      });
-
-      expect(result.current.partidoId).toBeNull();
-      expect(result.current.clubDer).toBeUndefined();
-      expect(result.current.clubIzq).toBeUndefined();
+            expect(result.current.partidoId).toBe('100');
+            expect(result.current.clubDer).toEqual(mockClubDer);
+            expect(result.current.clubIzq).toEqual(mockClubIzq);
+            expect(result.current.golesPorClub).toEqual(mockGoles);
+            expect(result.current.datosFinPartido).toEqual(mockFin);
+        });
     });
-  });
+
+    describe('Manejo de sessionStorage', () => {
+        it('actualiza partidoId en el contexto y lo guarda/remueve en sessionStorage', () => {
+            const { result } = renderHook(() => useFutGameContext(), { wrapper });
+
+            act(() => {
+                result.current.setPartidoId('200');
+            });
+
+            expect(result.current.partidoId).toBe('200');
+            expect(sessionStorage.getItem('partidoId')).toBe('200');
+
+            act(() => {
+                result.current.setPartidoId(null);
+            });
+
+            expect(result.current.partidoId).toBeNull();
+            expect(sessionStorage.getItem('partidoId')).toBeNull();
+        });
+
+        it('actualiza clubDer y clubIzq de sessionStorage', () => {
+            const { result } = renderHook(() => useFutGameContext(), { wrapper });
+
+            const club1 = { id: 10, nombre: 'Club A' };
+            const club2 = { id: 20, nombre: 'Club B' };
+
+            act(() => {
+                result.current.setClubDer(club1);
+                result.current.setClubIzq(club2);
+            });
+
+            expect(result.current.clubDer).toEqual(club1);
+            expect(result.current.clubIzq).toEqual(club2);
+            expect(JSON.parse(sessionStorage.getItem('clubDer'))).toEqual(club1);
+            expect(JSON.parse(sessionStorage.getItem('clubIzq'))).toEqual(club2);
+
+            act(() => {
+                result.current.setClubDer(null);
+                result.current.setClubIzq(null);
+            });
+
+            expect(sessionStorage.getItem('clubDer')).toBeNull();
+            expect(sessionStorage.getItem('clubIzq')).toBeNull();
+        });
+
+        it('actualiza golesPorClub y los guarda/remueve de sessionStorage', () => {
+            const { result } = renderHook(() => useFutGameContext(), { wrapper });
+
+            const nuevosGoles = { 10: 3, 20: 1 };
+
+            act(() => {
+                result.current.setGolesPorClub(nuevosGoles);
+            });
+
+            expect(result.current.golesPorClub).toEqual(nuevosGoles);
+            expect(JSON.parse(sessionStorage.getItem('golesPorClub'))).toEqual(nuevosGoles);
+
+            act(() => {
+                result.current.setGolesPorClub(null);
+            });
+
+            expect(sessionStorage.getItem('golesPorClub')).toBeNull();
+        });
+
+        it('actualiza datosFinPartido y los guarda/remueve de sessionStorage', () => {
+            const { result } = renderHook(() => useFutGameContext(), { wrapper });
+
+            const datosFin = { ganador: 10, goles_club_der: 1, goles_club_izq: 3 };
+
+            act(() => {
+                result.current.setDatosFinPartido(datosFin);
+            });
+
+            expect(result.current.datosFinPartido).toEqual(datosFin);
+            expect(JSON.parse(sessionStorage.getItem('datosFinPartido'))).toEqual(datosFin);
+
+            act(() => {
+                result.current.setDatosFinPartido(null);
+            });
+
+            expect(sessionStorage.getItem('datosFinPartido')).toBeNull();
+        });
+    });
 });
