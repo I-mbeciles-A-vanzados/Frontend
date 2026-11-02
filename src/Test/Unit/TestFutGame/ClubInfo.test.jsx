@@ -43,6 +43,22 @@ describe('ClubInfo - cambio de comportamiento', () => {
     expect(container.querySelector('select')).toBeNull();
   });
 
+  it('muestra el comportamiento inicial del titular recibido desde el backend', () => {
+    const { container } = render(
+      <ClubInfo
+        nombreClub="Boca"
+        clubId={1}
+        currentClubId={1}
+        jugadoresTitulares={[{ id: 7, dorsal: 9, nombre: 'Juan', id_comportamiento: 2 }]}
+        jugadoresSuplentes={[]}
+        comportamientos={comportamientos}
+        isClubDerecha={false}
+      />
+    );
+
+    expect(container.querySelector('select').value).toBe('2');
+  });
+
   it('llama a onCambiarComportamiento con el id del jugador y el id numérico elegido', async () => {
     const onCambiarComportamiento = vi.fn().mockResolvedValue({});
     const { container } = renderClubInfo(onCambiarComportamiento);
