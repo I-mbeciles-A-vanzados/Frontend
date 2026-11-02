@@ -3,14 +3,19 @@ import { useFutGameContext, useFutGameWSContext, useUserContext } from '../../Co
 import HttpService from '../../Services/HttpService';
 
 import '../../Styles/FutGame/FinishedGame.css';
+import '../../Styles/FutGame/Header.css';
 import '../../Styles/FutGame/FutGame.css';
 import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {
     const { clubInfo, comportamientos } = useUserContext();
-    const { clubDer, clubIzq, golesPorClub, datosFinPartido, setDatosFinPartido, partidoId } = useFutGameContext();
+    const { clubDer, clubIzq,
+            golesPorClub,
+            datosFinPartido, setDatosFinPartido,
+            partidoId
+    } = useFutGameContext();
 
-    const { posicionesPartido } = useFutGameWSContext();
+    const { posicionesPartido, timer } = useFutGameWSContext();
 
     const canvasRef = useRef(null);
 
@@ -118,6 +123,7 @@ export default function Partido() {
             currentClubId = {clubInfo?.id}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
+            timer = {timer}
         />
     );
 }

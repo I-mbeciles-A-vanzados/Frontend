@@ -229,6 +229,94 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
         });
     });
 
+    describe('Timer del Partido', () => {
+        it('Inicializa el timer en estado ESPERANDO y en 00:00', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            expect(result.current.timer).toEqual({
+                segundosTranscurridos: 0,
+                tiempoFormateado: '00:00',
+                estadoPartido: 'ESPERANDO',
+            });
+        });
+
+        it('Inicia el cronómetro al recibir "inicio_partido" y cambia el estado a EN_JUEGO', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            const mockInicioData = {
+                club_izquierda: { club_id: 1, nombre: 'Belgrano' },
+                club_derecha: { club_id: 2, nombre: 'Talleres' },
+            };
+
+            act(() => {
+                emitEvent('inicio_partido', mockInicioData);
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
+            expect(result.current.timer.tiempoFormateado).toBe('00:00');
+
+            // Avanzamos 5 segundos simulados
+            act(() => {
+                vi.advanceTimersByTime(5000);
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(5);
+            expect(result.current.timer.tiempoFormateado).toBe('00:05');
+
+            // Avanzamos hasta 65 segundos (01:05)
+            act(() => {
+                vi.advanceTimersByTime(60000);
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(65);
+            expect(result.current.timer.tiempoFormateado).toBe('01:05');
+        });
+
+        it('Detiene el timer al recibir "partido_finalizado"', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                });
+            });
+
+            act(() => {
+                vi.advanceTimersByTime(10000); // 10s
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(10);
+
+            act(() => {
+                emitEvent('partido_finalizado', {
+                    ganador: 1,
+                    goles_club_derecha: 0,
+                    goles_club_izquierda: 1,
+                    resultado: 'victoria',
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('FINALIZADO');
+
+            // Verificar que no siga sumando segundos tras haber finalizado
+            act(() => {
+                vi.advanceTimersByTime(5000);
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(10);
+            expect(result.current.timer.tiempoFormateado).toBe('00:10');
+        });
+    });
+
     describe('Desmontaje y Cleanup', () => {
         it('desregistra eventos, desconecta el socket y resetea datosFinPartido al desmontar', () => {
             sessionStorage.setItem('partidoId', '10');

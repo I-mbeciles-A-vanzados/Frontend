@@ -1,16 +1,18 @@
 import ClubInfo from "./ClubInfo";
 import ModalFinPartido from "./FinishedGame";
 
-export default function FutGameLayout({
-  clubDer, clubIzq,
-  golesPorClub = {},
-  comportamientos,
-  onCambiarComportamiento,
-  currentClubId,
-  canvasRef,
-  datosFinPartido,
-  onCerrarModalFP
-}) {
+export default function FutGameLayout({clubDer, clubIzq,
+                                      golesPorClub = {},
+                                      comportamientos, onCambiarComportamiento,
+                                      currentClubId,
+                                      canvasRef,
+                                      datosFinPartido,
+                                      onCerrarModalFP,
+                                      timer = {}
+                                      }) {
+  
+  const { tiempoFormateado = "00:00", estadoPartido } = timer;
+
   if (!clubDer || !clubIzq) {
     return (
       <div className="sett-container body-font" style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
@@ -38,6 +40,12 @@ export default function FutGameLayout({
       <div className="sett-match">
         <div className="green-lines" style={{ position: 'absolute', inset: 0, opacity: 0.4, pointerEvents: 'none' }} />
         <div className="sett-match-wrapper">
+          {/* TIMER */}
+          <div className="contenedor-timer">
+            <span className="timer">
+              {tiempoFormateado}
+            </span>
+          </div>
           {/* RIGHT CLUB */}
           <div className="sett-team-box sett-team-left">
             <h1 className="outfit-font txt-red text-lg2">{clubIzq.nombre}</h1>
@@ -54,9 +62,9 @@ export default function FutGameLayout({
 
           {/* SCORE */}
           <div className="sett-score-box">
-            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
-            <span className="anton-font text-md txt-green">VS</span>
-            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
+              <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
+              <span className="anton-font text-md txt-green">VS</span>
+              <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
           </div>
 
           {/* LEFT CLUB */}
