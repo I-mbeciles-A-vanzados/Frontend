@@ -1,9 +1,10 @@
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import { UserContextProv } from './Context/userContext';
 import { ClubWSProv } from './Context/clubWSContext';
-import { LigaWSProv } from './Context/ligaWSContext';
 import { LigaContextProv } from './Context/ligaContext';
-import { FutGameProvider } from './Context/futGameContext';
+import { LigaWSProv } from './Context/ligaWSContext';
+import { FutGameContextProv } from './Context/futGameContext';
+import { FutGameWSProv } from './Context/futGameWSContext';
 
 //PAGES:
 import Home from "./Pages/Home";
@@ -15,24 +16,55 @@ function App() {
   return (
     <BrowserRouter>
       <UserContextProv>
-        <LigaContextProv>
-          <FutGameProvider>
-            <ClubWSProv>
-              <LigaWSProv>
-                <Routes>
-                  <Route path="/" element={<Navigate to="/authentication" replace />} />
-                  <Route path="/authentication" element={<Authentication />} />
-                  <Route path='/home' element={<Home/>}/>
-                  <Route path="/partido/:partidoId" element={<FutGame />}/>
-                  <Route path = "/liga/:ligaId" element={<LeagueLobby />}/>
-                </Routes>
-              </LigaWSProv>
-            </ClubWSProv>
-          </FutGameProvider>
-        </LigaContextProv>
+        <Routes>
+          <Route path="/" element={<Navigate to="/authentication" replace />} />
+          <Route path="/authentication" element={<Authentication />} />
+
+          {/* Ruta /home */}
+          <Route
+            path="/home"
+            element={
+              <LigaContextProv>
+                <FutGameContextProv>
+                  <FutGameWSProv>
+                    <ClubWSProv>
+                      <Home />
+                    </ClubWSProv>
+                  </FutGameWSProv>
+                </FutGameContextProv>
+              </LigaContextProv>
+            }
+          />
+
+          {/* Ruta /partido */}
+          <Route
+            path="/partido/:partidoId"
+            element={
+              <FutGameContextProv>
+                <FutGameWSProv>
+                  <ClubWSProv>
+                    <FutGame />
+                  </ClubWSProv>
+                </FutGameWSProv>
+              </FutGameContextProv>
+            }
+          />
+
+          {/* Ruta /liga */}
+          <Route
+            path="/liga/:ligaId"
+            element={
+              <LigaContextProv>
+                <LigaWSProv>
+                  <LeagueLobby />
+                </LigaWSProv>
+              </LigaContextProv>
+            }
+          />
+        </Routes>
       </UserContextProv>
     </BrowserRouter>
-  )
+  );
 }
 
 export default App

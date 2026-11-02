@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Imports Services/Contexts
-import { useFutGameWSocket, useUserContext, useLigaContext } from '../../Context/createContext';
+import { useFutGameContext, useUserContext, useLigaContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
 
 // Imports Components
@@ -38,8 +38,14 @@ export default function HomeContainer() {
     } = useUserContext();
 
     // Conexión WebSocket del partido
-    const { conectarPartido, desconectarPartido } = useFutGameWSocket();
-    const { setAlineacion } = useLigaContext();
+    const { setPartidoId } = useFutGameContext();
+
+    // Datos globales de la liga
+    const { setAlineacion,
+            setLigaClubes,
+            setLigaId,
+            setEsCreador
+    } = useLigaContext();
 
     // Estados para abrir o cerrar los dropdowns
     const [dropdownComportamientos, setDropdownComportamientos] = useState(false);
@@ -124,18 +130,19 @@ export default function HomeContainer() {
             const idLiga = ligaCreada?.liga_id;
 
             if (idLiga) {
-                const clubCreador = [{ 
-                    id: clubInfo.id,
-                    nombre: clubInfo.nombre,
-                    avatar: clubInfo.logo
-                }];
+                sessionStorage.setItem("esCreador", "true");
+                sessionStorage.setItem("ligaId", idLiga);
 
-                sessionStorage.setItem("ligaClubes", JSON.stringify(clubCreador));
-
+                setEsCreador(true);
+                setLigaId(idLiga);
+                setIsModalCrearLigaOpen(false);
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');
-                setIsModalCrearLigaOpen(false);
 
+                setLigaId(idLiga);
+                // Nueva pestaña de liga
+                window.open(`/liga/${idLiga}`, '_blank');
+                
                 return ligaCreada;
             } else {
                 console.error("La liga se creó pero no se obtuvo su ID.");
@@ -200,7 +207,7 @@ export default function HomeContainer() {
     const handleAceptarInvitacionSubmit = async (partidoId, titulares, suplentes) => {
         try {
             const token = localStorage.getItem("token");
-            await conectarPartido(partidoId);
+            await setPartidoId(partidoId);
             await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
 
             setListaInvitacionesRecibidas((lista) =>
@@ -209,7 +216,7 @@ export default function HomeContainer() {
 
             navigate(`/partido/${partidoId}`);
         } catch (error) {
-            desconectarPartido();
+            setPartidoId(null);
             console.error("Error al aceptar la invitación:", error);
         }
     };
@@ -260,8 +267,19 @@ export default function HomeContainer() {
         const token = localStorage.getItem("token");
         await HttpService.unirseLiga(ligaId, datos, token);
 
+        // Nueva pestaña de liga
+        window.open(`/liga/${ligaId}`, '_blank');
         setIsModalUnirseLigaOpen(false);
+
+        setLigaId(idLiga);
+        setLigaClubes([{ 
+            id: clubInfo.id,
+            nombre: clubInfo.nombre,
+            avatar: clubInfo.logo
+        }]);
+        setEsCreador(false);
         setLigaAUnirse(null);
+
     }
 
     /*

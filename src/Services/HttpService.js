@@ -103,6 +103,18 @@ const unirseLiga = async (ligaId, datos, token) => {
   return res.data;
 }
 
+const abandonarLiga = async (ligaId, clubId, token) => {
+  const res = await api.delete(
+    `/ligas/${ligaId}/${clubId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+}
+
 const obtenerClubesLiga = async (token, ligaId) => {
   const clubesLiga = await api.get(
     `/ligas/${ligaId}/clubes`,
@@ -281,7 +293,8 @@ const HttpService = {
   obtenerListaClubes,
   obtenerLigas,
   unirseLiga,
-  obtenerClubesLiga
+  obtenerClubesLiga,
+  abandonarLiga
 }
 
 export default HttpService

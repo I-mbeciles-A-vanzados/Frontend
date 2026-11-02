@@ -1,13 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
-import { LigaWSProv } from '../../../Context/ligaWSContext.jsx';
+import { UserContextProv } from '../../../Context/userContext.jsx';
 import { LigaContextProv } from '../../../Context/ligaContext.jsx';
+import { LigaWSProv } from '../../../Context/ligaWSContext.jsx';
+
 import { useLigaContext, useLigaWSContext } from '../../../Context/createContext.jsx';
 
 // Mock createWSService
 const { mockCreateWSService } = vi.hoisted(() => ({
   mockCreateWSService: vi.fn(),
+}));
+
+vi.mock('react-router-dom', () => ({
+    useLocation: () => ({ pathname: '/liga' })
 }));
 
 vi.mock('../../../Services/WSService', () => ({
@@ -16,9 +22,13 @@ vi.mock('../../../Services/WSService', () => ({
 
 // Wrapper para envolver renders en contexto y ws
 const wrapper = ({ children }) => (
-  <LigaContextProv>
-    <LigaWSProv>{children}</LigaWSProv>
-  </LigaContextProv>
+  <UserContextProv>
+      <LigaContextProv>
+          <LigaWSProv>
+            {children}
+          </LigaWSProv>
+      </LigaContextProv>
+  </UserContextProv>
 );
 
 describe('LigaWSProv y useLigaWSContext', () => {

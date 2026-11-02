@@ -12,7 +12,6 @@ describe('LeagueLobbyLayout', () => {
     { comportamiento_id: 1, nombre: 'Ofensivo' },
     { comportamiento_id: 2, nombre: 'Defensivo' },
   ];
-
   const ligaClubesMock = [
     { id: 10, nombre: 'Club1', avatar: 'club1.png' },
     { id: 11, nombre: 'Club2', avatar: 'club2.png' },
@@ -22,9 +21,14 @@ describe('LeagueLobbyLayout', () => {
   const defaultProps = {
     clubInfo: clubInfoMock,
     comportamientos: comportamientosMock,
+    ligaClubes: ligaClubesMock,
     dropdownAbierto: false,
     handlerDropdownComportamientos: vi.fn(),
-    ligaClubes: ligaClubesMock,
+    abandonarLigaClick: vi.fn(),
+    modalAbandonarAbierto: false,
+    cerrarModalAbandonar: vi.fn(),
+    confirmarAbandonar: vi.fn(),
+    esCreador: false
   };
 
   // Render con props default y nuevos
@@ -46,7 +50,7 @@ describe('LeagueLobbyLayout', () => {
     const handlerMock = vi.fn();
     renderComponent({ handlerDropdownComportamientos: handlerMock });
 
-    const boton = screen.getByRole('button', { name: /comportamientos/i });
+    const boton = screen.getByRole('button', { name: /Comportamientos/i });
     fireEvent.click(boton);
 
     expect(handlerMock).toHaveBeenCalledTimes(1);
@@ -65,6 +69,64 @@ describe('LeagueLobbyLayout', () => {
     expect(screen.getByRole('list')).toBeInTheDocument();
     expect(screen.getByText('Ofensivo')).toBeInTheDocument();
     expect(screen.getByText('Defensivo')).toBeInTheDocument();
+  });
+
+  it('oculta el botón Abandonar si esCreador es true', () => {
+      renderComponent({ esCreador: true });
+
+      const botonAbandonar = screen.queryByRole('button', { name: /Abandonar/i });
+      expect(botonAbandonar).not.toBeInTheDocument();
+  });
+
+  it('llama a abandonarLigaClick al hacer clic en el botón Abandonar', () => {
+      const abandonarClickMock = vi.fn();
+
+      renderComponent({ esCreador: false, abandonarLigaClick : abandonarClickMock });
+
+      const botonAbandonar = screen.getByRole('button', { name: /Abandonar/i });
+      fireEvent.click(botonAbandonar);
+
+      expect(abandonarClickMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('renderiza el ModalConfirmacion cuando modalAbandonarAbierto es true', () => {
+    renderComponent({ modalAbandonarAbierto: true });
+
+    expect(
+      screen.getByRole('heading', { name: /Abandonar/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/¿Estás seguro que quieres abandonar la liga\?/i)
+    ).toBeInTheDocument();
+  });
+
+  it('no renderiza los elementos del modal cuando modalAbandonarAbierto es false', () => {
+    renderComponent({ modalAbandonarAbierto: false });
+
+    expect(
+      screen.queryByRole('heading', { name: /Abandonar/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it('ejecuta cerrarModalAbandonar y confirmarAbandonar desde el modal', () => {
+    const cerrarMock = vi.fn();
+    const confirmarMock = vi.fn();
+
+    renderComponent({ 
+      modalAbandonarAbierto: true,
+      cerrarModalAbandonar : cerrarMock,
+      confirmarAbandonar : confirmarMock
+    });
+
+    const modalAcciones = screen.getByRole('heading', { name: /Abandonar/i }).parentElement;
+    const botonConfirmarModal = modalAcciones.querySelector('.boton-confirmar');
+    const botonCancelarModal = modalAcciones.querySelector('.boton-cancelar');
+
+    fireEvent.click(botonConfirmarModal);
+    expect(confirmarMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(botonCancelarModal);
+    expect(cerrarMock).toHaveBeenCalledTimes(1);
   });
 
   it('renderiza correctamente la lista de clubes participantes con sus nombres y logos', () => {

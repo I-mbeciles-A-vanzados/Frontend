@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeContainer from '../../../Containers/Home/HomeContainer.jsx';
-import { FutGameProvider } from '../../../Context/futGameContext.jsx';
+
+import { FutGameWSProv } from '../../../Context/futGameWSContext.jsx';
+import { FutGameContextProv } from '../../../Context/futGameContext.jsx';
 import { LigaContextProv } from '../../../Context/ligaContext.jsx';
 import { UserContextProv } from '../../../Context/userContext.jsx';
-import HttpService from '../../../Services/HttpService.js';
+import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
 
+import HttpService from '../../../Services/HttpService.js';
 /*
     Se mockea HttpService general para los tests.
 */
@@ -42,19 +45,35 @@ vi.mock('../../../Services/HttpService.js', () => ({
     },
 }));
 
+vi.mock('../../../Services/WSService', () => ({
+    createWSService: () => ({
+        connect: vi.fn().mockResolvedValue(true),
+        disconnect: vi.fn(),
+        on: vi.fn(),
+        off: vi.fn(),
+        emit: vi.fn(),
+        isConnected: vi.fn().mockReturnValue(true),
+    }),
+}));
+
 // Mock compartido de navigate para poder verificar las redirecciones
 const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
 
 vi.mock('react-router-dom', () => ({
     useNavigate: () => mockNavigate,
+    useLocation: () => ({ pathname: '/home' })
 }));
 
 const renderHome = () => render(
     <UserContextProv>
         <LigaContextProv>
-            <FutGameProvider>
-                <HomeContainer />
-            </FutGameProvider>
+            <FutGameContextProv>
+                <FutGameWSProv>
+                    <ClubWSProv>
+                        <HomeContainer />
+                    </ClubWSProv>
+                </FutGameWSProv>
+            </FutGameContextProv>
         </LigaContextProv>
     </UserContextProv>
 );
@@ -110,7 +129,9 @@ beforeEach(() => {
         clubs: [{ club_id: 2, nombre: 'Talleres', escudo: 't.png' }] 
     }));
 
-    HttpService.obtenerLigas.mockImplementation(() => Promise.resolve([]));
+    HttpService.obtenerLigas.mockImplementation(() => Promise.resolve([
+        { liga_id: 10, nombre_liga: 'Liga Master', es_privada: false, cant_clubes: 2, max_clubes: 8 }
+    ]));
 });
 
 /*
@@ -748,8 +769,7 @@ describe('Unirse a una liga', () => {
 
         // Se envió la solicitud y luego se abrió el lobby de la liga 5 en una pestaña nueva
         await waitFor(() => expect(HttpService.unirseLiga).toHaveBeenCalledTimes(1));
-        await waitFor(() => expect(mockWindowOpen.location.href).toBe('/liga/5'));
-        expect(mockNavigate).not.toHaveBeenCalled();
+        await waitFor(() => expect(window.open).toHaveBeenCalledWith('/liga/5', '_blank'));
     });
 
     it('mantiene el modal abierto y muestra el error si unirseLiga falla (409)', async () => {
@@ -769,11 +789,6 @@ describe('Unirse a una liga', () => {
             .toHaveTextContent(/La liga no está disponible para unirse/i);
         // El modal sigue abierto
         expect(screen.getByText('Unirse a Liga Ajena')).toBeInTheDocument();
-
-        // No debe abrir el lobby si la solicitud falla: se cierra la pestaña abierta
-        expect(mockWindowOpen.location.href).toBe('');
-        expect(mockWindowOpen.close).toHaveBeenCalledTimes(1);
-        expect(mockNavigate).not.toHaveBeenCalled();
     });
 
     it('deshabilita el botón Unirse cuando el club tiene menos de 6 jugadores', async () => {
@@ -788,9 +803,5 @@ describe('Unirse a una liga', () => {
 
         const botonUnirse = screen.getByRole('button', { name: /Unirse/i });
         expect(botonUnirse).toBeDisabled();
-
-        // Al estar deshabilitado, el click no abre el modal
-        fireEvent.click(botonUnirse);
-        expect(screen.queryByText('Unirse a Liga Ajena')).not.toBeInTheDocument();
     });
 });

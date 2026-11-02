@@ -1,20 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import LeagueLobbyContainer from './../../../Containers/Leagues/LeagueLobbyContainer';
+import HttpService from '../../../Services/HttpService';
 
 const mockConectarLiga = vi.fn();
 
-// Mock de react-router-dom para useParams
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ ligaId: '123' }),
 }));
 
-// Mock del context
 vi.mock('../../../Context/createContext', () => ({
   useUserContext: () => ({
-      clubInfo: { nombre: 'FC Barcelona', logo: 'barca.png' },
+      token: 'token',
+      clubInfo: {  id: 7, nombre: 'FC Barcelona', logo: 'barca.png' },
       comportamientos: [{ comportamiento_id: 1, nombre: 'Posesión' }],
-    }),
+  }),
   useLigaWSContext: () => ({
     conectarLiga: mockConectarLiga,
   }),
@@ -22,8 +22,17 @@ vi.mock('../../../Context/createContext', () => ({
     ligaClubes: [
         { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
         { id: 2, nombre: 'River Plate', avatar: 'river.png' }
-    ]
+    ],
+    setLigaClubes: vi.fn(),
+    esCreador: false
   })
+}));
+
+vi.mock('../../../Services/HttpService', () => ({
+  default: {
+    obtenerClubesLiga: vi.fn().mockResolvedValue({ clubes_liga: [] }),
+    abandonarLiga: vi.fn()
+  },
 }));
 
 // Mock del Layout
@@ -41,9 +50,17 @@ vi.mock('./../../../Containers/Leagues/LeagueLobbyLayout', async () => {
 describe('LeagueLobbyContainer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+
+    HttpService.obtenerClubesLiga.mockResolvedValue({ clubes_liga: [] });
+    vi.spyOn(window, 'close').mockImplementation(() => {});
+    vi.spyOn(localStorage, 'getItem').mockImplementation((key) => {
+      if (key === 'token') return 'token';
+      return null;
+    });
   });
 
   it('obtiene los datos del contexto y los pasa al layout con el estado inicial del dropdown en false', () => {
+
     render(<LeagueLobbyContainer />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'FC Barcelona' })).toBeInTheDocument();
@@ -66,5 +83,69 @@ describe('LeagueLobbyContainer', () => {
     // Segundo clic -> cierra
     fireEvent.click(boton);
     expect(screen.queryByText('Posesión')).not.toBeInTheDocument();
+  });
+
+  it('abre y cierra la modal de abandonar liga mediante sus handlers', () => {
+    render(<LeagueLobbyContainer />);
+
+    const botonAbandonar = screen.getByRole('button', { name: 'Abandonar' });
+    
+    fireEvent.click(botonAbandonar);
+    expect(
+      screen.getByText('¿Estás seguro que quieres abandonar la liga?')
+    ).toBeInTheDocument();
+
+    const botonCancelar = screen.getByRole('button', { name: 'Cancelar' });
+
+    fireEvent.click(botonCancelar);
+    expect(
+      screen.queryByText('¿Estás seguro que quieres abandonar la liga?')
+    ).not.toBeInTheDocument();
+  });
+
+  it('ejecuta abandonarLiga de HttpService y cierra la ventana al confirmar', async () => {
+    HttpService.abandonarLiga.mockResolvedValueOnce({ ok: true });
+
+    render(<LeagueLobbyContainer />);
+
+    const btnAbrirModal = screen.getByRole('button', { name: 'Abandonar' });
+    fireEvent.click(btnAbrirModal);
+
+    const botonesAbandonar = screen.getAllByRole('button', { name: 'Abandonar' })
+    const botonConfirmar = botonesAbandonar[1];
+    fireEvent.click(botonConfirmar);
+
+    await waitFor(() => {
+      expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'token');
+      expect(window.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('captura el error al fallar HttpService.abandonarLiga sin cerrar la ventana', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    HttpService.abandonarLiga.mockRejectedValueOnce({
+      response: { data: { detail: 'No puedes abandonar la liga en este estado' } },
+    });
+
+    render(<LeagueLobbyContainer />);
+
+    const botonAbrir = screen.getByRole('button', { name: 'Abandonar' });
+    fireEvent.click(botonAbrir);
+
+    const botonesAbandonar = screen.getAllByRole('button', { name: 'Abandonar' });
+    const btnConfirmarModal = botonesAbandonar[1];
+    fireEvent.click(btnConfirmarModal);
+
+
+    await waitFor(() => {
+      expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'token');
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Detalle de error:',
+        'No puedes abandonar la liga en este estado'
+      );
+      expect(window.close).not.toHaveBeenCalled();
+    });
+
+    consoleSpy.mockRestore();
   });
 });
