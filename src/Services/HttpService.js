@@ -226,9 +226,10 @@ const crearPartidoAmistoso = async (id_creador, id_invitado, titulares, suplente
 // Endpoint para cambiar el comportamiento de un jugador titular durante el partido
 const modificarComportamientoPartido = async (partidoId, jugadorId, idComportamiento, token) => {
   const res = await api.put(
-    `/partido/${partidoId}/jugador/${jugadorId}/comportamiento`,
+    `/partidos/${partidoId}/cambiar_comportamiento`,
     {
-      id_comportamiento: idComportamiento,
+      jugador: jugadorId,
+      comportamiento: idComportamiento,
     },
     {
       headers: {
