@@ -1,13 +1,16 @@
 import ClubInfo from "./ClubInfo";
 import ModalFinPartido from "./FinishedGame";
 
-export default function FutGameLayout({clubDer, clubIzq, 
-                                      golesPorClub = {}, comportamientos, 
-                                      currentClubId, canvasRef, 
-                                      datosFinPartido, onCerrarModalFP,
+export default function FutGameLayout({clubDer, clubIzq,
+                                      golesPorClub = {},
+                                      comportamientos, onCambiarComportamiento,
+                                      currentClubId,
+                                      canvasRef,
+                                      datosFinPartido,
+                                      onCerrarModalFP,
                                       timer = {}
                                       }) {
-
+  
   const { tiempoFormateado = "00:00", estadoPartido } = timer;
 
   if (!clubDer || !clubIzq) {
@@ -37,7 +40,7 @@ export default function FutGameLayout({clubDer, clubIzq,
       <div className="sett-match">
         <div className="green-lines" style={{ position: 'absolute', inset: 0, opacity: 0.4, pointerEvents: 'none' }} />
         <div className="sett-match-wrapper">
-          {/* CRONÓMETRO */}
+          {/* TIMER */}
           <div className="contenedor-timer">
             <span className="timer">
               {tiempoFormateado}
@@ -88,6 +91,7 @@ export default function FutGameLayout({clubDer, clubIzq,
           clubId = {clubIzq.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
+          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubIzq.jugadoresTitulares}
           jugadoresSuplentes = {clubIzq.jugadoresSuplentes}
           isClubDerecha = {false}
@@ -129,6 +133,7 @@ export default function FutGameLayout({clubDer, clubIzq,
           clubId = {clubDer.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
+          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubDer.jugadoresTitulares}
           jugadoresSuplentes = {clubDer.jugadoresSuplentes}
           isClubDerecha = {true}

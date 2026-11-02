@@ -2,119 +2,105 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import LeagueLobbyContainer from './../../../Containers/Leagues/LeagueLobbyContainer';
 import HttpService from '../../../Services/HttpService';
-import { useUserContext, useLigaWSContext, useLigaContext } from '../../../Context/createContext';
+
+const mockConectarLiga = vi.fn();
 
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ ligaId: '123' }),
 }));
 
 vi.mock('../../../Context/createContext', () => ({
-  useUserContext: vi.fn(),
-  useLigaWSContext: vi.fn(),
-  useLigaContext: vi.fn(),
+  useUserContext: () => ({
+      token: 'token',
+      clubInfo: {  id: 7, nombre: 'FC Barcelona', logo: 'barca.png' },
+      comportamientos: [{ comportamiento_id: 1, nombre: 'Posesión' }],
+  }),
+  useLigaWSContext: () => ({
+    conectarLiga: mockConectarLiga,
+  }),
+  useLigaContext: () => ({
+    ligaClubes: [
+        { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
+        { id: 2, nombre: 'River Plate', avatar: 'river.png' }
+    ],
+    setLigaClubes: vi.fn(),
+    esCreador: false
+  })
 }));
 
 vi.mock('../../../Services/HttpService', () => ({
   default: {
-    abandonarLiga: vi.fn(),
+    obtenerClubesLiga: vi.fn().mockResolvedValue({ clubes_liga: [] }),
+    abandonarLiga: vi.fn()
   },
 }));
 
-vi.mock('./../../../Containers/Leagues/LeagueLobbyLayout', () => ({
-  default: ({
-    clubInfo,
-    dropdownAbierto,
-    handlerDropdownComportamientos,
-    abandonarLigaClick,
-    modalAbandonarAbierto,
-    cerrarModalAbandonar,
-    confirmarAbandonar,
-    esCreador,
-  }) => (
-    <div>
-      <span data-testid="club-name">{clubInfo?.nombre}</span>
-      <span data-testid="dropdown-status">
-        {dropdownAbierto ? 'Abierto' : 'Cerrado'}
-      </span>
-      <span data-testid="modal-status">
-        {modalAbandonarAbierto ? 'Modal Abierta' : 'Modal Cerrada'}
-      </span>
-      <span data-testid="es-creador">
-        {esCreador ? 'Creador' : 'Miembro'}
-      </span>
-
-      <button onClick={handlerDropdownComportamientos}>Toggle Dropdown</button>
-      <button onClick={abandonarLigaClick}>Boton Abrir Modal</button>
-      <button onClick={cerrarModalAbandonar}>Boton Cerrar Modal</button>
-      <button onClick={confirmarAbandonar}>Boton Confirmar Salida</button>
-    </div>
-  ),
-}));
+// Mock del Layout
+vi.mock('./../../../Containers/Leagues/LeagueLobbyLayout', async () => {
+  const actual = await vi.importActual('./../../../Containers/Leagues/LeagueLobbyLayout');
+  return {
+    ...actual,
+    default: (props) => {
+      const LayoutReal = actual.default;
+      return <LayoutReal {...props} />;
+    },
+  };
+});
 
 describe('LeagueLobbyContainer', () => {
-  const mockConectarLiga = vi.fn();
-
   beforeEach(() => {
     vi.clearAllMocks();
 
-    useLigaWSContext.mockReturnValue({
-      conectarLiga: mockConectarLiga,
-    });
-
-    useLigaContext.mockReturnValue({
-      esCreador: false,
-    });
-
-    useUserContext.mockReturnValue({
-      clubInfo: { id: 7, nombre: 'FC Barcelona', logo: 'barca.png' },
-      comportamientos: [{ comportamiento_id: 1, nombre: 'Posesión' }],
-    });
-
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
-      if (key === 'token') return 'mock-token';
+    HttpService.obtenerClubesLiga.mockResolvedValue({ clubes_liga: [] });
+    vi.spyOn(window, 'close').mockImplementation(() => {});
+    vi.spyOn(localStorage, 'getItem').mockImplementation((key) => {
+      if (key === 'token') return 'token';
       return null;
     });
-
-    vi.spyOn(window, 'close').mockImplementation(() => {});
   });
 
-  it('obtiene los datos del contexto y los pasa al layout con el estado inicial en false', () => {
+  it('obtiene los datos del contexto y los pasa al layout con el estado inicial del dropdown en false', () => {
+
     render(<LeagueLobbyContainer />);
 
-    expect(screen.getByTestId('club-name')).toHaveTextContent('FC Barcelona');
-    expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Cerrado');
-    expect(screen.getByTestId('modal-status')).toHaveTextContent('Modal Cerrada');
-    expect(screen.getByTestId('es-creador')).toHaveTextContent('Miembro');
+    expect(screen.getByRole('heading', { level: 1, name: 'FC Barcelona' })).toBeInTheDocument();
+    expect(screen.queryByText('Posesión')).not.toBeInTheDocument();
     expect(mockConectarLiga).toHaveBeenCalledWith('123');
   });
 
   it('cambia el estado de dropdownAbierto al ejecutar el handler', () => {
     render(<LeagueLobbyContainer />);
 
-    const botonToggle = screen.getByRole('button', { name: /toggle dropdown/i });
+    const boton = screen.getByRole('button', { name: /comportamientos/i });
 
-    expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Cerrado');
+    // Estado inicial
+    expect(screen.queryByText('Posesión')).not.toBeInTheDocument();
 
-    fireEvent.click(botonToggle);
-    expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Abierto');
+    // Primer clic -> abre
+    fireEvent.click(boton);
+    expect(screen.getByText('Posesión')).toBeInTheDocument();
 
-    fireEvent.click(botonToggle);
-    expect(screen.getByTestId('dropdown-status')).toHaveTextContent('Cerrado');
+    // Segundo clic -> cierra
+    fireEvent.click(boton);
+    expect(screen.queryByText('Posesión')).not.toBeInTheDocument();
   });
 
   it('abre y cierra la modal de abandonar liga mediante sus handlers', () => {
     render(<LeagueLobbyContainer />);
 
-    const botonAbrir = screen.getByRole('button', { name: 'Boton Abrir Modal' });
-    const botonCerrar = screen.getByRole('button', { name: 'Boton Cerrar Modal' });
+    const botonAbandonar = screen.getByRole('button', { name: 'Abandonar' });
+    
+    fireEvent.click(botonAbandonar);
+    expect(
+      screen.getByText('¿Estás seguro que quieres abandonar la liga?')
+    ).toBeInTheDocument();
 
-    expect(screen.getByTestId('modal-status')).toHaveTextContent('Modal Cerrada');
+    const botonCancelar = screen.getByRole('button', { name: 'Cancelar' });
 
-    fireEvent.click(botonAbrir);
-    expect(screen.getByTestId('modal-status')).toHaveTextContent('Modal Abierta');
-
-    fireEvent.click(botonCerrar);
-    expect(screen.getByTestId('modal-status')).toHaveTextContent('Modal Cerrada');
+    fireEvent.click(botonCancelar);
+    expect(
+      screen.queryByText('¿Estás seguro que quieres abandonar la liga?')
+    ).not.toBeInTheDocument();
   });
 
   it('ejecuta abandonarLiga de HttpService y cierra la ventana al confirmar', async () => {
@@ -122,11 +108,15 @@ describe('LeagueLobbyContainer', () => {
 
     render(<LeagueLobbyContainer />);
 
-    const botonConfirmar = screen.getByRole('button', { name: 'Boton Confirmar Salida' });
+    const btnAbrirModal = screen.getByRole('button', { name: 'Abandonar' });
+    fireEvent.click(btnAbrirModal);
+
+    const botonesAbandonar = screen.getAllByRole('button', { name: 'Abandonar' })
+    const botonConfirmar = botonesAbandonar[1];
     fireEvent.click(botonConfirmar);
 
     await waitFor(() => {
-      expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'mock-token');
+      expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'token');
       expect(window.close).toHaveBeenCalledTimes(1);
     });
   });
@@ -139,11 +129,16 @@ describe('LeagueLobbyContainer', () => {
 
     render(<LeagueLobbyContainer />);
 
-    const botonConfirmar = screen.getByRole('button', { name: 'Boton Confirmar Salida' });
-    fireEvent.click(botonConfirmar);
+    const botonAbrir = screen.getByRole('button', { name: 'Abandonar' });
+    fireEvent.click(botonAbrir);
+
+    const botonesAbandonar = screen.getAllByRole('button', { name: 'Abandonar' });
+    const btnConfirmarModal = botonesAbandonar[1];
+    fireEvent.click(btnConfirmarModal);
+
 
     await waitFor(() => {
-      expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'mock-token');
+      expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'token');
       expect(consoleSpy).toHaveBeenCalledWith(
         'Detalle de error:',
         'No puedes abandonar la liga en este estado'
