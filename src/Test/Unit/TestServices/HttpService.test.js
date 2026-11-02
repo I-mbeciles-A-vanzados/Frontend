@@ -469,3 +469,27 @@ describe('HttpService.aceptarInvitacion', () => {
     expect(result).toEqual(respuestaMock);
   });
 });
+
+describe('HttpService.modificarComportamientoPartido', () => {
+  it('hace PUT a /partidos/{id}/cambiar_comportamiento con jugador y comportamiento', async () => {
+    const respuestaMock = { jugador_id: 5, comportamiento_id: 3 };
+    mockPut.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.modificarComportamientoPartido(10, 5, 3, 'token123');
+
+    expect(mockPut).toHaveBeenCalledWith(
+      '/partidos/10/cambiar_comportamiento',
+      { jugador: 5, comportamiento: 3 },
+      { headers: { Authorization: 'Bearer token123' } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si el backend rechaza el cambio', async () => {
+    mockPut.mockRejectedValue(new Error('409'));
+
+    await expect(
+      HttpService.modificarComportamientoPartido(10, 5, 3, 'token123')
+    ).rejects.toThrow('409');
+  });
+});

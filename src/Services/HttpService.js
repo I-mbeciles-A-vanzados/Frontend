@@ -209,7 +209,7 @@ const obtenerJugadores = async (club_id, token) => {
 }
 
 /*
-    ========== PARTIDO AMISTOSO ==========
+    ========== PARTIDO ==========
 */
 
 // Endpoint para crear un partido amistoso
@@ -231,6 +231,23 @@ const crearPartidoAmistoso = async (id_creador, id_invitado, titulares, suplente
     }
   );
 
+  return res.data;
+}
+
+// Endpoint para cambiar el comportamiento de un jugador titular durante el partido
+const modificarComportamientoPartido = async (partidoId, jugadorId, idComportamiento, token) => {
+  const res = await api.put(
+    `/partidos/${partidoId}/cambiar_comportamiento`,
+    {
+      jugador: jugadorId,
+      comportamiento: idComportamiento,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
   return res.data;
 }
 
@@ -303,6 +320,7 @@ const HttpService = {
   crearPartidoAmistoso,
   crearJugador,
   crearComportamiento,
+  modificarComportamientoPartido,
   rechazarInvitacion,
   aceptarInvitacion,
   obtenerListaClubes,
