@@ -1,10 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 
-import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
-import { UserContextProv } from '../../../Context/userContext.jsx';
+import { FutGameWSProv } from '../../../Context/futGameWSContext.jsx';
+import { FutGameContextProv } from '../../../Context/futGameContext.jsx';
 import { LigaContextProv } from '../../../Context/ligaContext.jsx';
-import { FutGameProvider } from '../../../Context/futGameContext.jsx';
+import { UserContextProv } from '../../../Context/userContext.jsx';
+import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
+
 import { useUserContext, useClubWSocket, UserContext } from '../../../Context/createContext.jsx';
 
 // Mocks
@@ -27,19 +29,23 @@ vi.mock('../../../Context/createContext.jsx', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
-    useFutGameWSocket: () => ({
+    useFutGameWSContext: () => ({
       conectarPartido: vi.fn().mockResolvedValue(true)
     })
   };
 });
 
+
+
 // Wrapper para envolver renders en contexto y ws
 const wrapper = ({ children }) => (
   <UserContextProv>
     <LigaContextProv>
-      <FutGameProvider>
-        <ClubWSProv>{children}</ClubWSProv>
-      </FutGameProvider>
+      <FutGameContextProv>
+        <FutGameWSProv>
+          <ClubWSProv>{children}</ClubWSProv>
+        </FutGameWSProv>
+      </FutGameContextProv>
     </LigaContextProv>
   </UserContextProv>
 );

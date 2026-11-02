@@ -2,21 +2,22 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
-import { useUserContext, useFutGameWSocket, ClubSocketContext} from './createContext';
+import { useUserContext, useFutGameContext, ClubSocketContext} from './createContext';
 
 export const ClubWSProv = ({ children }) => {
+    const navigate = useNavigate();
+    const location = useLocation();
+
     const { 
         clubInfo, 
         setListaClubes, listaClubes, 
         setListaClubesInvitados, 
         setListaInvitacionesRecibidas 
     } = useUserContext();
-    const { conectarPartido } = useFutGameWSocket();
+    const { setPartidoId } = useFutGameContext();
     const clubId = clubInfo?.id;
 
     const [clubWSocketService] = useState(() => createWSService());
-    const navigate = useNavigate();
-    const location = useLocation();
 
     // 1. Usamos useRef para mantener listaClubes actualizada sin forzar la reconexión del WebSocket
     const listaClubesRef = useRef(listaClubes);
@@ -26,7 +27,10 @@ export const ClubWSProv = ({ children }) => {
     }, [listaClubes]);
 
     useEffect(() => {
-        if (!clubId || location.pathname.startsWith('/liga')) return;
+        if (!clubId ||
+            location.pathname.startsWith('/liga') ||
+            location.pathname.startsWith('/partido')
+        ) return;
 
         const handleNuevoClub = (payload) => {
             const nuevoClubRaw = payload?.datos;
@@ -52,7 +56,7 @@ export const ClubWSProv = ({ children }) => {
             if (!payloadId) return;
 
             try {
-                await conectarPartido(payloadId);
+                await setPartidoId(payloadId);
                 navigate(`/partido/${payloadId}`);
             } catch (error) {
                 console.error("Error al conectar con el partido:", error);
@@ -134,7 +138,7 @@ export const ClubWSProv = ({ children }) => {
         clubWSocketService.disconnect();
         };
         // 3. Matriz de dependencias fija (evita reconexiones continuas y limpia el error de hooks)
-    }, [clubId, clubWSocketService, conectarPartido, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, navigate]);
+    }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, navigate]);
 
     return (
         <ClubSocketContext.Provider value={{

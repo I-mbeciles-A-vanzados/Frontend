@@ -1,14 +1,19 @@
 import { useEffect, useState, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
 import { useLigaContext, LigaWSContext } from './createContext';
 
 export const LigaWSProv = ({ children }) => {
+    const location = useLocation();
+
     const { ligaId, setLigaId, setLigaClubes } = useLigaContext();
     const [ligaWSocketService] = useState(() => createWSService());
 
     useEffect(() => {
-        if (!ligaId) return;
+        if (!ligaId ||
+            !location.pathname.startsWith('/liga')
+        ) return;
 
         const handleClubUnido = (data) => {
             const nuevoClub = {
