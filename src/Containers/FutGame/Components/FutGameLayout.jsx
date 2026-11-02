@@ -4,7 +4,12 @@ import ModalFinPartido from "./FinishedGame";
 export default function FutGameLayout({clubDer, clubIzq, 
                                       golesPorClub = {}, comportamientos, 
                                       currentClubId, canvasRef, 
-                                      datosFinPartido, onCerrarModalFP}) {
+                                      datosFinPartido, onCerrarModalFP,
+                                      cronometro = {}
+                                      }) {
+
+  const { tiempoFormateado = "00:00", estadoPartido } = cronometro;
+
   if (!clubDer || !clubIzq) {
     return (
       <div className="sett-container body-font" style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
@@ -47,10 +52,18 @@ export default function FutGameLayout({clubDer, clubIzq,
           </div>
 
           {/* SCORE */}
-          <div className="sett-score-box">
-            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
-            <span className="anton-font text-md txt-green">VS</span>
-            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
+          <div>
+            <div className="sett-score-box">
+              <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
+              <span className="anton-font text-md txt-green">VS</span>
+              <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
+            </div>
+
+            <div className="contenedor-cronometro">
+              <span className="crometro">
+                {tiempoFormateado}
+              </span>
+            </div>
           </div>
 
           {/* LEFT CLUB */}

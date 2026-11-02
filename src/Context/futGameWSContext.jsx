@@ -40,18 +40,18 @@ const actualizarPosiciones = (posActuales, posNuevas) => {
         const jugadorIdx = posActuales.jugadores.findIndex((i) => String(i.id) === String(jugador.id));
 
         if (jugadorIdx !== -1) {
-        const jugadorExistente = posActuales.jugadores[jugadorIdx];
-        jugadorExistente.targetX = targetX;
-        jugadorExistente.targetY = targetY;
+            const jugadorExistente = posActuales.jugadores[jugadorIdx];
+            jugadorExistente.targetX = targetX;
+            jugadorExistente.targetY = targetY;
         } else {
-        // Caso primer tick
-        posActuales.jugadores.push({
-            id: jugador.id,
-            dorsal: jugador.dorsal,
-            x: targetX,
-            y: targetY,
-            targetX,
-            targetY,
+            // Caso primer tick
+            posActuales.jugadores.push({
+                id: jugador.id,
+                dorsal: jugador.dorsal,
+                x: targetX,
+                y: targetY,
+                targetX,
+                targetY,
         });
         }
     });
@@ -64,22 +64,44 @@ export const FutGameWSProv = ({ children }) => {
     const [futGameWSocketService] = useState(() => createWSService());
     const posicionesPartido = useRef({ pelota: null, jugadores: [] });
 
+    const [segundosTranscurridos, setSegundosTranscurridos] = useState(0);
+    const [estadoPartido, setEstadoPartido] = useState("ESPERANDO");
+    const timerRef = useRef(null);
+
     const { partidoId,
             setClubDer, setClubIzq,
             setGolesPorClub, setDatosFinPartido
     } = useFutGameContext();
 
+    const detenerTimerLocal = () => {
+        if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+        }
+    };
+
+    const iniciarTimerLocal = () => {
+        detenerTimerLocal();
+        timerRef.current = setInterval(() => {
+            setSegundosTranscurridos((prev) => prev + 1);
+        }, 1000);
+    };
+
     useEffect(() => {
-        if (!partidoId ||
-            !location.pathname.startsWith('/partido')
-        ) return;
+        if (!partidoId || !location.pathname.startsWith('/partido')) return;
+
         const handleInicioPartido = (data) => {
             if (!data.club_derecha || !data.club_izquierda) return;
 
             setClubDer(guardarDatosClub(data.club_derecha));
             setClubIzq(guardarDatosClub(data.club_izquierda));
+
             setGolesPorClub({});
             actualizarPosiciones(posicionesPartido.current, data);
+
+            setSegundosTranscurridos(0);
+            setEstadoPartido("EN_JUEGO");
+            iniciarTimerLocal();
         };
 
         const handleTick = (data) => actualizarPosiciones(posicionesPartido.current, data);
@@ -95,6 +117,9 @@ export const FutGameWSProv = ({ children }) => {
         };
 
         const handleFinPartido = (data) => {
+            detenerTimerLocal();
+            setEstadoPartido("FINALIZADO");
+            
             setDatosFinPartido({ ganador: data.ganador,
                                 goles_club_der: data.goles_club_derecha,
                                 goles_club_izq: data.goles_club_izquierda,
@@ -116,14 +141,28 @@ export const FutGameWSProv = ({ children }) => {
         futGameWSocketService.off('gol', handleGol);
         futGameWSocketService.off('partido_finalizado', handleFinPartido);
         futGameWSocketService.disconnect();
+        
+        detenerTimerLocal();
         setDatosFinPartido(null);
+        setSegundosTranscurridos(0);
+        setEstadoPartido("ESPERANDO");
         };
     }, [partidoId, futGameWSocketService]);
+
+    const mins = Math.floor(segundosTranscurridos / 60);
+    const segs = segundosTranscurridos % 60;
+    const tiempoFormateado = `${String(mins).padStart(2, "0")}:${String(segs).padStart(2, "0")}`;
 
     return (
         <FutGameWSContext.Provider value={{ 
             socket: futGameWSocketService,
-            posicionesPartido
+            posicionesPartido,
+            cronometro: {
+                segundosTranscurridos,
+                tiempoFormateado,
+                estadoPartido,
+                duracionMaximaSegundos
+            }
         }}>
             {children}
         </FutGameWSContext.Provider>

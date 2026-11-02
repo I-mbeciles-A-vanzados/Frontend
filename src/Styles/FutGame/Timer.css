@@ -1,0 +1,9 @@
+.contenedor-cronometro {
+    text-align: center;
+}
+
+.cronometro {
+  font-size: 1.125rem;
+  color: #22c55e;
+  letter-spacing: 1px;
+}
