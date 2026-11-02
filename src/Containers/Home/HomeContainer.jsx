@@ -135,13 +135,10 @@ export default function HomeContainer() {
                 sessionStorage.setItem("ligaId", idLiga);
 
                 setEsCreador(true);
-                setIsModalCrearLigaOpen(false);
                 setLigaId(idLiga);
-                setLigaClubes([{ 
-                    id: clubInfo.id,
-                    nombre: clubInfo.nombre,
-                    avatar: clubInfo.logo
-                }]);
+                setIsModalCrearLigaOpen(false);
+                // Nueva pestaña de liga
+                window.open(`/liga/${idLiga}`, '_blank');
 
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');

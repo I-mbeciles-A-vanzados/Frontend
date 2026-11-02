@@ -18,7 +18,11 @@
   --red2: #771920;
   --yellow: #afd41c;
   --yellow2: #788f20;
+  --yellow2transp: #798f2057;
+  --yellow2transp2: #798f206a;
+  --yellow-text: #e9f3ae;
   --white: #ecf7eb;
+  --shadow: #00000080;
 }
 /* ==========================================================================
   TEXTOS
