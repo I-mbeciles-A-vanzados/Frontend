@@ -16,7 +16,8 @@ export default function Partido() {
 
     const cambiarComportamiento = async (jugadorId, comportamientoId) => {
         const token = localStorage.getItem("token");
-        await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
+        const respuesta = await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
+        console.log("Comportamiento cambiado:", respuesta);
     };
 
     useEffect(() => {
