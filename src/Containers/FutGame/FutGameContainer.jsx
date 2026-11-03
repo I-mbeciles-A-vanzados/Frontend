@@ -60,7 +60,9 @@ export default function Partido() {
                 }
             }
 
-            if (Array.isArray(partidoPosiciones?.jugadores)) {
+            if (timer?.estadoPartido !== 'PAUSADO' &&
+                Array.isArray(partidoPosiciones?.jugadores)) {
+
                 partidoPosiciones.jugadores.forEach((jugador) => {
                     if (Number.isFinite(jugador.targetX) && Number.isFinite(jugador.targetY)) {
                         jugador.x = Number.isFinite(jugador.x)
@@ -111,7 +113,7 @@ export default function Partido() {
 
         render();
         return () => cancelAnimationFrame(frameAnimacionId);
-    }, [posicionesPartido, clubDer, clubIzq]);
+    }, [posicionesPartido, clubDer, clubIzq, timer?.estadoPartido]);
 
     return (
         <FutGameLayout
