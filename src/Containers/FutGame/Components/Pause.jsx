@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react';
+
 export default function Pausa ({ timer }) {
 
   const { estadoPartido } = timer; // VER POSIBLE ERROR const, falta de tiempoFormateado = "00:00"
@@ -19,10 +21,12 @@ export default function Pausa ({ timer }) {
   return (
     <div>
       {mostrarCartelPausa && (
-        <div className="modal-pausa-contenedor">
-          <h1 className="modal-pausa-titulo">
-            PAUSA
-          </h1>
+        <div className="modal-pausa-fondo-blur">
+          <div className="modal-pausa-contenedor">
+            <h1 className="modal-pausa-titulo">
+              PAUSA
+            </h1>
+          </div>
         </div>
       )}
     </div>
