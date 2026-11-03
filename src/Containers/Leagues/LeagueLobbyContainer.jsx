@@ -15,7 +15,11 @@ const LeagueLobbyContainer = () => {
     comportamientos,
   } = useUserContext();
 
-  const { esCreador } = useLigaContext();
+  const {
+    esCreador,
+    minEquipos,
+    minEquiposLigaId,
+  } = useLigaContext();
 
   const { ligaId } = useParams();
   const { conectarLiga } = useLigaWSContext();
@@ -27,21 +31,26 @@ const LeagueLobbyContainer = () => {
     }
   }, [ligaId, conectarLiga]);
 
-    // USEEFFECT DATOS INICIALES
-    useEffect(() => {
-      const cargarDatos = async () => {
-        try {
-          const token = localStorage.getItem("token");
-          const clubesLiga = await HttpService.obtenerClubesLiga(token, ligaId)
+  const minEquiposValido =
+    minEquipos != null && String(minEquiposLigaId) == String(ligaId);
 
-          setLigaClubes(clubesLiga.clubes_liga)
-        } catch (e) {
-          console.error("Error al cargar datos liga", e)
-        }
+  const puedeIniciar = minEquiposValido && ligaClubes.length >= minEquipos;
+
+  // useEffect para cargar los datos de la liga al montar el componente
+  useEffect(() => {
+    const cargarDatos = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const clubesLiga = await HttpService.obtenerClubesLiga(token, ligaId)
+
+        setLigaClubes(clubesLiga.clubes_liga)
+      } catch (e) {
+        console.error("Error al cargar datos liga", e)
       }
+    }
 
-      cargarDatos()
-    }, [])
+    cargarDatos()
+  }, [])
 
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [modalAbandonarAbierto, setModalAbandonarAbierto] = useState(false);
@@ -70,6 +79,15 @@ const LeagueLobbyContainer = () => {
     }
   };
 
+  // Función para iniciar la liga
+  const handleIniciarLiga = async () => {
+    try{
+      await HttpService.iniciarLiga(ligaId, token)
+    } catch (error) {
+      console.error("Error al intentar iniciar la liga:", error);
+    }
+  }
+
   return (
     <LeagueLobbyLayout
       clubInfo={clubInfo}
@@ -82,6 +100,8 @@ const LeagueLobbyContainer = () => {
       cerrarModalAbandonar={handleCerrarModal}
       confirmarAbandonar={handleConfirmarAbandonar}
       esCreador={esCreador}
+      iniciarLigaClick={handleIniciarLiga}
+      puedeIniciar={puedeIniciar}
     />
   );
 }
