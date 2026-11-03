@@ -11,6 +11,7 @@ import Home from "./Pages/Home";
 import Authentication from "./Pages/Auth";
 import FutGame from "./Pages/FutGame";
 import LeagueLobby from "./Pages/LeagueLobby";
+import LobbyPartida from "./Pages/LobbyPartida";
 
 function App() {
   return (
@@ -49,6 +50,9 @@ function App() {
               </FutGameContextProv>
             }
           />
+
+          {/* Ruta /liga/partida (redirección al iniciar la liga) */}
+          <Route path="/liga/partida" element={<LobbyPartida />} />
 
           {/* Ruta /liga */}
           <Route
