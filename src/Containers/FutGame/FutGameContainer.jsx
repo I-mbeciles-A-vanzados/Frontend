@@ -5,6 +5,7 @@ import HttpService from '../../Services/HttpService';
 import '../../Styles/FutGame/FinishedGame.css';
 import '../../Styles/FutGame/Header.css';
 import '../../Styles/FutGame/FutGame.css';
+import '../../Styles/FutGame/Pause.css';
 import FutGameLayout from "./Components/FutGameLayout";
 
 export default function Partido() {

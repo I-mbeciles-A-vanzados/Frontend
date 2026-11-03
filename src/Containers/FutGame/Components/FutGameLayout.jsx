@@ -1,5 +1,6 @@
 import ClubInfo from "./ClubInfo";
 import ModalFinPartido from "./FinishedGame";
+import Pausa from "./Pause.jsx";
 
 export default function FutGameLayout({clubDer, clubIzq,
                                       golesPorClub = {},
@@ -22,6 +23,10 @@ export default function FutGameLayout({clubDer, clubIzq,
   }
   return (
     <div className="sett-container body-font">
+      {/* POPUP DE PAUSA (3 SEGUNDOS) */}
+      <Pausa
+        timer = {timer}
+      />
       {/* HEADER */}
       <header className="sett-header">
         <a href="#" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
