@@ -74,20 +74,6 @@ export const FutGameWSProv = ({ children }) => {
             setGolesPorClub, setDatosFinPartido
     } = useFutGameContext();
 
-    const detenerTimerLocal = () => {
-        if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-        }
-    };
-
-    const iniciarTimerLocal = () => {
-        detenerTimerLocal();
-        timerRef.current = setInterval(() => {
-            setSegundosTranscurridos((prev) => prev + 1);
-        }, 1000);
-    };
-
     useEffect(() => {
         let intervalId = null;
 
@@ -117,7 +103,6 @@ export const FutGameWSProv = ({ children }) => {
 
             setSegundosTranscurridos(0);
             setEstadoPartido("EN_JUEGO");
-            iniciarTimerLocal();
         };
 
         const handleTick = (data) => actualizarPosiciones(posicionesPartido.current, data);
@@ -145,7 +130,9 @@ export const FutGameWSProv = ({ children }) => {
         };
 
         const handleFinPartido = (data) => {
-            detenerTimerLocal();
+            if (entretiempoTimeoutRef.current) {
+                clearTimeout(entretiempoTimeoutRef.current);
+            }
             setEstadoPartido("FINALIZADO");
             
             setDatosFinPartido({ ganador: data.ganador,
@@ -153,6 +140,7 @@ export const FutGameWSProv = ({ children }) => {
                                 goles_club_izq: data.goles_club_izquierda,
                                 resultado: data.resultado
             })
+            
             futGameWSocketService.disconnect()
         };
 
