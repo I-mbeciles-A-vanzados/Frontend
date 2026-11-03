@@ -121,7 +121,7 @@ export default function Partido() {
             golesPorClub = {golesPorClub}
             comportamientos = {comportamientos}
             onCambiarComportamiento = {cambiarComportamiento}
-            onConfirmarCambio = {handleConfirmarCambio}
+            handleConfirmarCambio = {handleConfirmarCambio}
             canvasRef={canvasRef}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}

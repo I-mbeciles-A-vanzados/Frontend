@@ -76,16 +76,21 @@ export default function ModalPedirCambio({
           })}
         </div>
 
-        {/* Botón de Confirmación Centrado */}
+        {/* Botón de Confirmación */}
         <div className="sub-modal-footer">
           <button
             type="button"
             className="sub-modal-confirm-btn outfit-font"
             disabled={!jugadorSeleccionado}
             onClick={() => {
-                onConfirmarCambio(jugadorTitular.id, jugadorSeleccionado.id);
+                onConfirmarCambio(
+                  jugadorTitular?.seleccion_partido_id,
+                  jugadorSeleccionado?.seleccion_partido_id,
+                  jugadorTitular?.id,
+                  jugadorSeleccionado?.id
+                );
                 setJugadorSeleccionado(null);
-                isClose();
+                onClose();
             }}
           >
             Confirmar cambio

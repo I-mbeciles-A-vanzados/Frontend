@@ -15,18 +15,11 @@ export default function FutGameLayout({
   golesPorClub = {},
   comportamientos,
   onCambiarComportamiento,
-  onConfirmarCambio,
+  handleConfirmarCambio,
   canvasRef,
   datosFinPartido,
   onCerrarModalFP
 }) {
-
-  const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null);
-  const [isOpenModalChangePlayers, setIsOpenModalChangePlayers] = useState(null);
-
-  const suplentesDelClub = clubIzq.jugadoresSuplentes?.some(j => j.id === jugadorSeleccionado?.id)
-    ? clubIzq.jugadoresSuplentes
-    : clubDer.jugadoresSuplentes;
 
   if (!clubDer || !clubIzq) {
     return (
@@ -35,6 +28,14 @@ export default function FutGameLayout({
       </div>
     );
   }
+  const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null); // {id, seleccion_partido_id, dorsal, nombre}
+  const [isOpenModalChangePlayers, setIsOpenModalChangePlayers] = useState(null);
+  const [cambioPendiente, setCambioPendiente] = useState(null); // {titularId, suplenteId}
+
+  const suplentesDelClub = clubIzq.jugadoresTitulares?.some(j => j.id === jugadorSeleccionado?.id)
+    ? clubIzq.jugadoresSuplentes
+    : clubDer.jugadoresSuplentes;
+
   return (
     <div className="sett-container body-font">
       {/* HEADER */}
@@ -94,16 +95,20 @@ export default function FutGameLayout({
 
       {/* MAIN GRID */}
       <main className="sett-main-grid">
-        {/* LEFT CLUB INFO */}
+        {/* IZQ CLUB INFO */}
         <ClubInfo
-          nombreClub = {clubDer.nombre}
+          nombreClub = {clubIzq.nombre}
           clubId = {clubIzq.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
           jugadoresTitulares = {clubIzq.jugadoresTitulares}
           jugadoresSuplentes = {clubIzq.jugadoresSuplentes}
           onCambiarComportamiento = {onCambiarComportamiento}
-          onPedirCambio = {(jugadorSeleccionado) => setJugadorSeleccionado(jugadorSeleccionado)}
+          onPedirCambio = {(jugador) => {
+                  setJugadorSeleccionado(jugador);
+                  setIsOpenModalChangePlayers(true);
+                }}
+          cambioPendiente={cambioPendiente}
           isClubDerecha = {false}
         />
 
@@ -138,6 +143,7 @@ export default function FutGameLayout({
             }}
           />
         </div>
+        {/* DER CLUB INFO */}
         <ClubInfo
           nombreClub = {clubDer.nombre}
           clubId = {clubDer.id}
@@ -150,6 +156,7 @@ export default function FutGameLayout({
                             setJugadorSeleccionado(jugador);
                             setIsOpenModalChangePlayers(true);
                           }}
+          cambioPendiente={cambioPendiente}
           isClubDerecha = {true}
         />
       </main>
@@ -163,7 +170,10 @@ export default function FutGameLayout({
         onClose = {() => { setIsOpenModalChangePlayers(false) }}
         jugadorTitular = {jugadorSeleccionado}
         jugadoresSuplentes = {suplentesDelClub}
-        onConfirmarCambio = {onConfirmarCambio}
+        onConfirmarCambio={(titularSelId, suplenteSelId, titularId, suplenteId) => {
+          setCambioPendiente({ titularId, suplenteId });
+          handleConfirmarCambio(titularSelId, suplenteSelId);
+        }}
       />
 
       <ModalFinPartido
