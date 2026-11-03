@@ -61,7 +61,7 @@ export default function ClubInfo({
                   <button
                     type="button"
                     className="boton-cambio"
-                    title={estaEsperandoSalida ? "Cambiar pedido de sustitución" : "Pedir cambio"}
+                    title={"Pedir cambio"}
                     onClick={() => onPedirCambio?.(jugador)}
                   >
                     ⇄

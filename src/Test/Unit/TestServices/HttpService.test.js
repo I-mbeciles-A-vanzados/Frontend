@@ -85,10 +85,6 @@ describe('HttpService.registrarClub', () => {
   });
 });
 
-/*
-  ========== TEST ========== 
-*/
-
 describe('HttpService.obtenerClub', () => {
   it('llama a GET /mis_clubes y retorna los datos del club enviando el token', async () => {
     const clubEsperado = { nombre: 'Belgrano', logo: 'belgrano.png' };
@@ -397,8 +393,9 @@ describe('HttpService.obtenerClubesLiga', () => {
     );
   });
 });
+
 /*
-  ========== TEST: PARTIDO AMISTOSO ==========
+  ========== TEST: PARTIDO ==========
 */
 describe('HttpService.crearPartidoAmistoso', () => {
   it('envía el id del club invitado, titulares y suplentes correctamente', async () => {
@@ -491,5 +488,38 @@ describe('HttpService.modificarComportamientoPartido', () => {
     await expect(
       HttpService.modificarComportamientoPartido(10, 5, 3, 'token123')
     ).rejects.toThrow('409');
+  });
+});
+
+describe('HttpService.pedirCambio', () => {
+  it('envía PUT a /partidos/{partidoId}/cambio con titular, suplente y token en headers', async () => {
+    const token = 'fake-token-cambio';
+    const partidoId = 12;
+    const titularId = 10;
+    const suplenteId = 18;
+    const respuestaMock = { mensaje: 'Cambio solicitado correctamente' };
+
+    mockPut.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.pedirCambio(token, partidoId, titularId, suplenteId);
+
+    expect(mockPut).toHaveBeenCalledWith(
+      `/partidos/${partidoId}/cambio`,
+      {
+        titular: titularId,
+        suplente: suplenteId,
+      },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si el backend falla al solicitar el cambio', async () => {
+    const errorMock = new Error('Error al procesar el cambio');
+    mockPut.mockRejectedValue(errorMock);
+
+    await expect(
+      HttpService.pedirCambio('fake-token-cambio', 12, 10, 18)
+    ).rejects.toThrow('Error al procesar el cambio');
   });
 });
