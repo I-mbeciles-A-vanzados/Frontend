@@ -1,16 +1,33 @@
-import ClubInfo from "./ClubInfo";
-import ModalFinPartido from "./FinishedGame";
+import { useState } from "react";
+
+import ClubInfo from "./Components/ClubInfo";
+import ModalChangePlayers from "./Components/ModalChangePlayers";
+import ModalFinPartido from "./Components/FinishedGame";
+
+import '../../Styles/FutGame/ClubInfo.css';
+import '../../Styles/FutGame/FutGame.css';
+import '../../Styles/FutGame/ModalChangePlayers.css';
+import '../../Styles/FutGame/FinishedGame.css';
 
 export default function FutGameLayout({
+  currentClubId,
   clubDer, clubIzq,
   golesPorClub = {},
   comportamientos,
   onCambiarComportamiento,
-  currentClubId,
+  onConfirmarCambio,
   canvasRef,
   datosFinPartido,
   onCerrarModalFP
 }) {
+
+  const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null);
+  const [isOpenModalChangePlayers, setIsOpenModalChangePlayers] = useState(null);
+
+  const suplentesDelClub = clubIzq.jugadoresSuplentes?.some(j => j.id === jugadorSeleccionado?.id)
+    ? clubIzq.jugadoresSuplentes
+    : clubDer.jugadoresSuplentes;
+
   if (!clubDer || !clubIzq) {
     return (
       <div className="sett-container body-font" style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
@@ -79,13 +96,14 @@ export default function FutGameLayout({
       <main className="sett-main-grid">
         {/* LEFT CLUB INFO */}
         <ClubInfo
-          nombreClub = {clubIzq.nombre}
+          nombreClub = {clubDer.nombre}
           clubId = {clubIzq.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
-          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubIzq.jugadoresTitulares}
           jugadoresSuplentes = {clubIzq.jugadoresSuplentes}
+          onCambiarComportamiento = {onCambiarComportamiento}
+          onPedirCambio = {(jugadorSeleccionado) => setJugadorSeleccionado(jugadorSeleccionado)}
           isClubDerecha = {false}
         />
 
@@ -125,15 +143,28 @@ export default function FutGameLayout({
           clubId = {clubDer.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
-          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubDer.jugadoresTitulares}
           jugadoresSuplentes = {clubDer.jugadoresSuplentes}
+          onCambiarComportamiento = {onCambiarComportamiento}
+          onPedirCambio = {(jugador) => {
+                            setJugadorSeleccionado(jugador);
+                            setIsOpenModalChangePlayers(true);
+                          }}
           isClubDerecha = {true}
         />
       </main>
       {/* FOOTER */}
       <footer className="sett-footer">
       </footer>
+
+      <ModalChangePlayers
+        isClubDer = {clubDer.jugadoresTitulares?.some(j => j.id === jugadorSeleccionado?.id)}
+        isOpen = {isOpenModalChangePlayers}
+        onClose = {() => { setIsOpenModalChangePlayers(false) }}
+        jugadorTitular = {jugadorSeleccionado}
+        jugadoresSuplentes = {suplentesDelClub}
+        onConfirmarCambio = {onConfirmarCambio}
+      />
 
       <ModalFinPartido
         datosFinPartido = {datosFinPartido}

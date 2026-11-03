@@ -8,6 +8,7 @@ export default function ClubInfo({
   jugadoresSuplentes = [],
   comportamientos = [],
   onCambiarComportamiento,
+  onPedirCambio,
   isClubDerecha
 }) {
 
@@ -42,6 +43,17 @@ export default function ClubInfo({
             <span className="sett-player-num outfit-font txt-pgreen">{jugador.dorsal}</span>
             <span>{jugador.nombre}</span>
           </div>
+            {/* Botón pedir cambio con icono de texto */}
+            {currentClubId === clubId && (
+              <button
+                type="button"
+                className="sett-sub-btn"
+                title="Pedir cambio"
+                onClick={() => onPedirCambio?.(jugador)}
+              >
+                ⇄
+              </button>
+            )}
         </div>
 
         {/* Selector de comportamientos para el club correspondiente */}

@@ -2,12 +2,10 @@ import { useEffect, useRef } from 'react';
 import { useFutGameContext, useFutGameWSContext, useUserContext } from '../../Context/createContext';
 import HttpService from '../../Services/HttpService';
 
-import '../../Styles/FutGame/FinishedGame.css';
-import '../../Styles/FutGame/FutGame.css';
-import FutGameLayout from "./Components/FutGameLayout";
+import FutGameLayout from "./FutGameLayout";
 
 export default function Partido() {
-    const { clubInfo, comportamientos } = useUserContext();
+    const { token, clubInfo, comportamientos } = useUserContext();
     const { clubDer, clubIzq, golesPorClub, datosFinPartido, setDatosFinPartido, partidoId } = useFutGameContext();
 
     const { posicionesPartido } = useFutGameWSContext();
@@ -15,10 +13,18 @@ export default function Partido() {
     const canvasRef = useRef(null);
 
     const cambiarComportamiento = async (jugadorId, comportamientoId) => {
-        const token = localStorage.getItem("token");
         const respuesta = await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
         console.log("Comportamiento cambiado:", respuesta);
     };
+
+    const handleConfirmarCambio = async (titularId, suplenteId) => {
+        try{
+            await HttpService.pedirCambio(token, partidoId, titularId, suplenteId);
+        }
+        catch (e){
+            console.error("Error al pedir cambio", e);
+        }
+    }
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -109,13 +115,14 @@ export default function Partido() {
 
     return (
         <FutGameLayout
-            canvasRef={canvasRef}
+            currentClubId = {clubInfo?.id}
             clubDer = {clubDer}
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
             comportamientos = {comportamientos}
             onCambiarComportamiento = {cambiarComportamiento}
-            currentClubId = {clubInfo?.id}
+            onConfirmarCambio = {handleConfirmarCambio}
+            canvasRef={canvasRef}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
         />
