@@ -126,6 +126,19 @@ const obtenerClubesLiga = async (token, ligaId) => {
   );
   return clubesLiga.data;
 }
+
+const obtenerFixture = async(ligaId, token) => {
+  const res = await api.get(
+    `/ligas/${ligaId}/fixture`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data;
+}
+
 /*
     ========== CLUB ==========
 */
@@ -327,7 +340,8 @@ const HttpService = {
   obtenerLigas,
   unirseLiga,
   obtenerClubesLiga,
-  abandonarLiga
+  abandonarLiga,
+  obtenerFixture
 }
 
 export default HttpService
