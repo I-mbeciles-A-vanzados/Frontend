@@ -6,9 +6,13 @@ import FutGameLayout from "./FutGameLayout";
 
 export default function Partido() {
     const { token, clubInfo, comportamientos } = useUserContext();
-    const { clubDer, clubIzq, golesPorClub, datosFinPartido, setDatosFinPartido, partidoId } = useFutGameContext();
+    const { clubDer, clubIzq,
+            golesPorClub,
+            datosFinPartido, setDatosFinPartido,
+            partidoId
+    } = useFutGameContext();
 
-    const { posicionesPartido } = useFutGameWSContext();
+    const { posicionesPartido, timer } = useFutGameWSContext();
 
     const canvasRef = useRef(null);
 
@@ -125,6 +129,7 @@ export default function Partido() {
             canvasRef={canvasRef}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
+            timer = {timer}
         />
     );
 }

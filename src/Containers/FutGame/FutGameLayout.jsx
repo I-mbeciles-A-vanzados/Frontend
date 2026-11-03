@@ -4,6 +4,7 @@ import ClubInfo from "./Components/ClubInfo";
 import ModalChangePlayers from "./Components/ModalChangePlayers";
 import ModalFinPartido from "./Components/FinishedGame";
 
+import '../../Styles/FutGame/Header.css';
 import '../../Styles/FutGame/ClubInfo.css';
 import '../../Styles/FutGame/FutGame.css';
 import '../../Styles/FutGame/ModalChangePlayers.css';
@@ -18,8 +19,11 @@ export default function FutGameLayout({
   handleConfirmarCambio,
   canvasRef,
   datosFinPartido,
-  onCerrarModalFP
+  onCerrarModalFP,
+  timer = {}
 }) {
+
+  const { tiempoFormateado = "00:00", estadoPartido } = timer;
 
   if (!clubDer || !clubIzq) {
     return (
@@ -56,6 +60,12 @@ export default function FutGameLayout({
       <div className="sett-match">
         <div className="green-lines" style={{ position: 'absolute', inset: 0, opacity: 0.4, pointerEvents: 'none' }} />
         <div className="sett-match-wrapper">
+          {/* TIMER */}
+          <div className="contenedor-timer">
+            <span className="timer">
+              {tiempoFormateado}
+            </span>
+          </div>
           {/* RIGHT CLUB */}
           <div className="sett-team-box sett-team-left">
             <h1 className="outfit-font txt-red text-lg2">{clubIzq.nombre}</h1>
@@ -72,9 +82,9 @@ export default function FutGameLayout({
 
           {/* SCORE */}
           <div className="sett-score-box">
-            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
-            <span className="anton-font text-md txt-green">VS</span>
-            <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
+              <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubIzq.id)] ?? 0}</span>
+              <span className="anton-font text-md txt-green">VS</span>
+              <span className="anton-font text-xxl txt-white">{golesPorClub[String(clubDer.id)] ?? 0}</span>
           </div>
 
           {/* LEFT CLUB */}
