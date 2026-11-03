@@ -1,0 +1,78 @@
+/* Contenedor principal */
+.clubs-liga-list-container {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+    padding: 32px;
+
+    background-color: var(--yellow2transp);
+    backdrop-filter: blur(12px);
+
+    border-radius: 20px;
+    border: 1px solid var(--yellow);
+
+    margin-top: 24px;
+    width: 100%;
+    max-width: 500px;
+
+    box-sizing: border-box;
+    box-shadow: 0 25px 50px -12px var(--shadow);
+}
+
+/* Título */
+.clubs-liga-list-container .title-list {
+    color: var(--yellow-text);
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px 0;
+}
+
+/* Lista interna */
+.clubs-liga-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Cajitas de clubes */
+.clubs-liga-card {
+    width: 100%;
+    height: 60px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-sizing: border-box;
+
+    background-color: var(--yellow2transp2);
+    transition: all 0.3s ease;
+}
+
+/* Logo dentro de cada ítem */
+.clubs-liga-logo-wrapper {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 4px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.clubs-liga-logo {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}

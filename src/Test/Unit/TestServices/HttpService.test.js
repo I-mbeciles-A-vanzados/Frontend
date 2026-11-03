@@ -360,6 +360,43 @@ describe('HttpService.unirseLiga', () => {
   });
 });
 
+describe('HttpService.obtenerClubesLiga', () => {
+  it('pega a GET /ligas/{ligaId}/clubes con el token en headers y retorna la lista de clubes', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const respuestaMock = {
+      clubes_liga: [
+        { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
+        { id: 2, nombre: 'River Plate', avatar: 'river.png' },
+      ],
+    };
+
+    // Mockeamos la respuesta de axios.get
+    mockGet.mockResolvedValue({ data: respuestaMock });
+
+    // Llamamos a la función
+    const result = await HttpService.obtenerClubesLiga(token, ligaId);
+
+    // Verificamos URL, headers y resultado
+    expect(mockGet).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/clubes`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si la solicitud al backend falla', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const errorMock = new Error('Error al obtener los clubes de la liga');
+
+    mockGet.mockRejectedValue(errorMock);
+
+    await expect(HttpService.obtenerClubesLiga(token, ligaId)).rejects.toThrow(
+      'Error al obtener los clubes de la liga'
+    );
+  });
+});
 /*
   ========== TEST: PARTIDO AMISTOSO ==========
 */
@@ -430,5 +467,29 @@ describe('HttpService.aceptarInvitacion', () => {
       { headers: { Authorization: `Bearer ${token}` } }
     );
     expect(result).toEqual(respuestaMock);
+  });
+});
+
+describe('HttpService.modificarComportamientoPartido', () => {
+  it('hace PUT a /partidos/{id}/cambiar_comportamiento con jugador y comportamiento', async () => {
+    const respuestaMock = { jugador_id: 5, comportamiento_id: 3 };
+    mockPut.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.modificarComportamientoPartido(10, 5, 3, 'token123');
+
+    expect(mockPut).toHaveBeenCalledWith(
+      '/partidos/10/cambiar_comportamiento',
+      { jugador: 5, comportamiento: 3 },
+      { headers: { Authorization: 'Bearer token123' } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si el backend rechaza el cambio', async () => {
+    mockPut.mockRejectedValue(new Error('409'));
+
+    await expect(
+      HttpService.modificarComportamientoPartido(10, 5, 3, 'token123')
+    ).rejects.toThrow('409');
   });
 });

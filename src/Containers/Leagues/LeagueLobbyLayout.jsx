@@ -1,5 +1,10 @@
-import "./../../Styles/LeagueLobby/ClubCard.css"
+// IMPORT CSSs
 import "./../../Styles/LeagueLobby/LeagueLobby.css"
+import "./../../Styles/LeagueLobby/ClubCard.css"
+import "./../../Styles/LeagueLobby/ClubsLigaList.css"
+
+// IMPORT COMPONENTES
+import ClubsLigaList from "./Components/ClubsLigaList";
 import ModalConfirmacion from "./Components/ModalConfirmation.jsx"
 
 const LeagueLobbyLayout = ({
@@ -7,6 +12,7 @@ const LeagueLobbyLayout = ({
                             comportamientos,
                             dropdownAbierto,
                             handlerDropdownComportamientos,
+                            ligaClubes,
                             abandonarLigaClick,
                             modalAbandonarAbierto,
                             cerrarModalAbandonar,
@@ -59,7 +65,7 @@ const LeagueLobbyLayout = ({
               className="boton-abandonar-liga"
               onClick={abandonarLigaClick}
           >
-              Abandonar
+            Abandonar
           </button>
         )}
         <ModalConfirmacion
@@ -72,6 +78,9 @@ const LeagueLobbyLayout = ({
           textoBotonCancelar="Cancelar"
         />
       </div>
+      <ClubsLigaList
+        clubesLiga = {ligaClubes}
+      />
     </div>
     );
 };
