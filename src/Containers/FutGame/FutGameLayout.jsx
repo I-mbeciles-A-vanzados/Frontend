@@ -1,14 +1,16 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import ClubInfo from "./Components/ClubInfo";
-import ModalChangePlayers from "./Components/ModalChangePlayers";
 import ModalFinPartido from "./Components/FinishedGame";
+import ModalChangePlayers from "./Components/ModalChangePlayers";
+import ModalChangeHalftime from "./Components/ModalChangeHalftime";
 
-import '../../Styles/FutGame/Header.css';
 import '../../Styles/FutGame/ClubInfo.css';
-import '../../Styles/FutGame/FutGame.css';
-import '../../Styles/FutGame/ModalChangePlayers.css';
 import '../../Styles/FutGame/FinishedGame.css';
+import '../../Styles/FutGame/FutGame.css';
+import '../../Styles/FutGame/Header.css';
+import '../../Styles/FutGame/ModalChangePlayers.css';
+import '../../Styles/FutGame/ModalChangesHalftime.css';
 
 export default function FutGameLayout({
   currentClubId,
@@ -20,7 +22,10 @@ export default function FutGameLayout({
   canvasRef,
   datosFinPartido,
   onCerrarModalFP,
-  timer = {}
+  timer = {},
+  cambiosEntretiempo,
+  clubPropio,
+  clubRival,
 }) {
 
   const { tiempoFormateado = "00:00", estadoPartido } = timer;
@@ -189,6 +194,13 @@ export default function FutGameLayout({
           setCambioPendiente({ titularId, suplenteId });
           handleConfirmarCambio(titularSelId, suplenteSelId);
         }}
+      />
+
+      <ModalChangeHalftime
+        cambiosEntretiempo = {cambiosEntretiempo}
+        clubPropio = {clubPropio}
+        clubRival = {clubRival}
+        clubDer = {clubDer}
       />
 
       <ModalFinPartido
