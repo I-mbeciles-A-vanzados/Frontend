@@ -58,7 +58,7 @@ const actualizarPosiciones = (posActuales, posNuevas) => {
 };
 
 const aplicarCambiosEnClub = (prevClub, cambios) => {
-    if (!prevClub || cambios == []) return prevClub;
+    if (!prevClub || cambios.length === 0) return prevClub;
 
     let nuevosTitulares = [...prevClub.jugadoresTitulares];
     let nuevosSuplentes = [...prevClub.jugadoresSuplentes];
