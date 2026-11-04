@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import ClubInfo from "./Components/ClubInfo";
 import ModalChangePlayers from "./Components/ModalChangePlayers";
@@ -34,7 +34,12 @@ export default function FutGameLayout({
   }
   const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null); // {id, seleccion_partido_id, dorsal, nombre}
   const [isOpenModalChangePlayers, setIsOpenModalChangePlayers] = useState(null);
+
   const [cambioPendiente, setCambioPendiente] = useState(null); // {titularId, suplenteId}
+
+  useEffect(() => {
+    setCambioPendiente(null);
+  }, [clubIzq, clubDer]);
 
   const suplentesDelClub = clubIzq.jugadoresTitulares?.some(j => j.id === jugadorSeleccionado?.id)
     ? clubIzq.jugadoresSuplentes
