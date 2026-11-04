@@ -57,6 +57,35 @@ const actualizarPosiciones = (posActuales, posNuevas) => {
     });
 };
 
+const aplicarCambiosEnClub = (prevClub, cambios) => {
+    if (!prevClub || cambios.length === 0) return prevClub;
+
+    let nuevosTitulares = [...prevClub.jugadoresTitulares];
+    let nuevosSuplentes = [...prevClub.jugadoresSuplentes];
+
+    cambios.forEach(({ sale, entra }) => {
+        const idxTitular = nuevosTitulares.findIndex(
+            (j) => String(j.seleccion_partido_id) === String(sale)
+        );
+        const idxSuplente = nuevosSuplentes.findIndex(
+            (j) => String(j.seleccion_partido_id) === String(entra)
+        );
+
+        if (idxTitular !== -1 && idxSuplente !== -1) {
+            const titularSaliente = nuevosTitulares[idxTitular];
+            const suplenteEntrante = nuevosSuplentes[idxSuplente];
+
+            nuevosTitulares[idxTitular] = suplenteEntrante;
+            nuevosSuplentes[idxSuplente] = titularSaliente;
+        }
+    });
+
+    return {
+        ...prevClub,
+        jugadoresTitulares: nuevosTitulares,
+        jugadoresSuplentes: nuevosSuplentes,
+    };
+};
 
 export const FutGameWSProv = ({ children }) => {
     const location = useLocation();
@@ -105,8 +134,6 @@ export const FutGameWSProv = ({ children }) => {
             setEstadoPartido("EN_JUEGO");
         };
 
-        const handleTick = (data) => actualizarPosiciones(posicionesPartido.current, data);
-
         const handleGol = (data) => {
             const clubIdGol = data.id_club;
             if (clubIdGol == null) return;
@@ -117,7 +144,12 @@ export const FutGameWSProv = ({ children }) => {
             }));
         };
 
-        const handleEntretiempo = () => {
+        const handleTick = (data) => actualizarPosiciones(posicionesPartido.current, data);
+
+        const handleEntretiempo = (data) => {
+            setClubIzq((prevIzq) => aplicarCambiosEnClub(prevIzq, data.cambios));
+            setClubDer((prevDer) => aplicarCambiosEnClub(prevDer, data.cambios));
+
             setEstadoPartido("PAUSADO");
 
             if (entretiempoTimeoutRef.current) {
@@ -145,8 +177,8 @@ export const FutGameWSProv = ({ children }) => {
         };
 
         futGameWSocketService.on('inicio_partido', handleInicioPartido);
-        futGameWSocketService.on('tick', handleTick);
         futGameWSocketService.on('gol', handleGol);
+        futGameWSocketService.on('tick', handleTick);
         futGameWSocketService.on('entretiempo', handleEntretiempo);
         futGameWSocketService.on('partido_finalizado', handleFinPartido);
 
@@ -154,8 +186,8 @@ export const FutGameWSProv = ({ children }) => {
 
         return () => {
         futGameWSocketService.off('inicio_partido', handleInicioPartido);
-        futGameWSocketService.off('tick', handleTick);
         futGameWSocketService.off('gol', handleGol);
+        futGameWSocketService.off('tick', handleTick);
         futGameWSocketService.off('entretiempo', handleEntretiempo);
         futGameWSocketService.off('partido_finalizado', handleFinPartido);
         futGameWSocketService.disconnect();

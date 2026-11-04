@@ -244,7 +244,7 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
 
             act(() => {
-                emitEvent('entretiempo', {});
+                emitEvent('entretiempo', { cambios: [] });
             });
 
             expect(result.current.timer.estadoPartido).toBe('PAUSADO');
@@ -260,6 +260,62 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
                 vi.advanceTimersByTime(4000);
             });
             expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
+        });
+
+        it('Evento "entretiempo": cambio de titulares y suplentes segun las sustituciones recibidas', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(
+                () => ({
+                    ws: useFutGameWSContext(),
+                    game: useFutGameContext(),
+                }),
+                { wrapper }
+            );
+
+            // Inicializacion de clubes
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: {
+                        club_id: 1,
+                        nombre: 'Belgrano',
+                        titulares: [{ id: 10, nombre: 'Titular Izq', seleccion_partido_id: 100 }],
+                        suplentes: [{ id: 20, nombre: 'Suplente Izq', seleccion_partido_id: 200 }],
+                    },
+                    club_derecha: {
+                        club_id: 2,
+                        nombre: 'Talleres',
+                        titulares: [{ id: 30, nombre: 'Titular Der', seleccion_partido_id: 300 }],
+                        suplentes: [{ id: 40, nombre: 'Suplente Der', seleccion_partido_id: 400 }],
+                    },
+                });
+            });
+
+            // Evento de entretiempo
+            act(() => {
+                emitEvent('entretiempo', {
+                    cambios: [
+                        { sale: 100, entra: 200 },
+                        { sale: 300, entra: 400 },
+                    ],
+                });
+            });
+
+            // Actualizacion club izquierdo
+            expect(result.current.game.clubIzq.jugadoresTitulares).toEqual([
+                { id: 20, nombre: 'Suplente Izq', seleccion_partido_id: 200 },
+            ]);
+            expect(result.current.game.clubIzq.jugadoresSuplentes).toEqual([
+                { id: 10, nombre: 'Titular Izq', seleccion_partido_id: 100 },
+            ]);
+
+            // Actualizacion club derecho
+            expect(result.current.game.clubDer.jugadoresTitulares).toEqual([
+                { id: 40, nombre: 'Suplente Der', seleccion_partido_id: 400 },
+            ]);
+            expect(result.current.game.clubDer.jugadoresSuplentes).toEqual([
+                { id: 30, nombre: 'Titular Der', seleccion_partido_id: 300 },
+            ]);
         });
 
         it('Evento "partido_finalizado": guarda los datos finales, desconecta el socket y cancela el timeout de entretiempo', () => {
@@ -282,7 +338,7 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             });
 
             act(() => {
-                emitEvent('entretiempo', {});
+                emitEvent('entretiempo', { cambios: [] });
             });
 
             expect(result.current.ws.timer.estadoPartido).toBe('PAUSADO');
@@ -383,7 +439,7 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(result.current.timer.segundosTranscurridos).toBe(10);
 
             act(() => {
-                emitEvent('entretiempo', {});
+                emitEvent('entretiempo', { cambios: [] });
             });
 
             // Mientras está PAUSADO no debe incrementar segundos

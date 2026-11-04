@@ -1,15 +1,22 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import FutGameLayout from '../../../Containers/FutGame/Components/FutGameLayout';
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import FutGameLayout from '../../../Containers/FutGame/FutGameLayout';
 
-// Mocks de componentes secundarios para aislar la prueba
-vi.mock('../../../Containers/FutGame/Components/ClubInfo', () => ({
-    default: () => <div data-testid="club-info-mock" />,
-}));
+const mockClubIzq = {
+  id: 1,
+  nombre: 'Club Izquierda',
+  avatar: 'logo1.png',
+  jugadoresTitulares: [{ id: 10, dorsal: 9, nombre: 'Titular Izq', seleccion_partido_id: 100 }],
+  jugadoresSuplentes: [{ id: 20, dorsal: 11, nombre: 'Suplente Izq', seleccion_partido_id: 200 }],
+};
 
-vi.mock('../../../Containers/FutGame/Components/FinishedGame', () => ({
-    default: () => <div data-testid="modal-fin-partido-mock" />,
-}));
+const mockClubDer = {
+  id: 2,
+  nombre: 'Club Derecha',
+  avatar: 'logo2.png',
+  jugadoresTitulares: [{ id: 30, dorsal: 10, nombre: 'Titular Der', seleccion_partido_id: 300 }],
+  jugadoresSuplentes: [{ id: 40, dorsal: 12, nombre: 'Suplente Der', seleccion_partido_id: 400 }],
+};
 
 vi.mock('../../../Containers/FutGame/Components/Pause.jsx', () => ({
     default: ({ timer }) => (
@@ -19,51 +26,140 @@ vi.mock('../../../Containers/FutGame/Components/Pause.jsx', () => ({
     ),
 }));
 
-describe('FutGameLayout - Timer y Pausa', () => {
-    const mockClubIzq = { id: 1, nombre: 'Club Izquierda', avatar: 'logo1.png' };
-    const mockClubDer = { id: 2, nombre: 'Club Derecha', avatar: 'logo2.png' };
+const handleConfirmarCambio = vi.fn();
 
-    const defaultProps = {
-        clubIzq: mockClubIzq,
-        clubDer: mockClubDer,
-        comportamientos: [],
-        onCambiarComportamiento: vi.fn(),
-        currentClubId: 1,
-        golesPorClub: {},
-        canvasRef: { current: null },
-        datosFinPartido: null,
-        onCerrarModalFP: vi.fn(),
-    };
+const defaultProps = {
+  clubIzq: mockClubIzq,
+  clubDer: mockClubDer,
+  comportamientos: [],
+  onCambiarComportamiento: vi.fn(),
+  currentClubId: 1,
+  golesPorClub: {},
+  canvasRef: { current: null },
+  datosFinPartido: null,
+  onCerrarModalFP: vi.fn(),
+  handleConfirmarCambio
+};
 
-    it('renderiza el valor de inicio "00:00" por defecto', () => {
+describe('1. Timer', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('1.1 renderiza el valor de inicio "00:00" por defecto', () => {
         render(<FutGameLayout {...defaultProps} />);
 
-        const timerElement = screen.getByText('00:00');
-        expect(timerElement).toBeInTheDocument();
-        expect(timerElement).toHaveClass('timer');
-    });
+    const timerElement = screen.getByText('00:00');
+    expect(timerElement).toBeInTheDocument();
+    expect(timerElement).toHaveClass('timer');
+  });
 
-    it('renderiza correctamente el tiempo formateado proporcionado en el objeto timer', () => {
-        const timerProps = {
-            tiempoFormateado: '04:15',
-            estadoPartido: 'JUGANDO',
-        };
+  it('1.2 renderiza correctamente el tiempo formateado proporcionado en el objeto timer', () => {
+    const timerProps = {
+      tiempoFormateado: '04:15',
+      estadoPartido: 'JUGANDO',
+    };
 
-        render(<FutGameLayout {...defaultProps} timer={timerProps} />);
+    render(<FutGameLayout {...defaultProps} timer={timerProps} />);
 
         expect(screen.getByText('04:15')).toBeInTheDocument();
-    });
+  });
 
-    it('pasa la prop timer correctamente al componente Pausa', () => {
-        const timerProps = {
-            tiempoFormateado: '02:30',
-            estadoPartido: 'PAUSADO',
-        };
+  it('1.3 pasa la prop timer correctamente al componente Pausa', () => {
+      const timerProps = {
+          tiempoFormateado: '02:30',
+          estadoPartido: 'PAUSADO',
+      };
 
-        render(<FutGameLayout {...defaultProps} timer={timerProps} />);
+      render(<FutGameLayout {...defaultProps} timer={timerProps} />);
 
-        const pausaComponent = screen.getByTestId('pausa-mock');
-        expect(pausaComponent).toBeInTheDocument();
-        expect(pausaComponent).toHaveTextContent('PAUSA');
-    });
+      const pausaComponent = screen.getByTestId('pausa-mock');
+      expect(pausaComponent).toBeInTheDocument();
+      expect(pausaComponent).toHaveTextContent('PAUSA');
+  });
+});
+
+describe('2. Cambios de jugadores', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('2.1 abre el modal de cambios al clickear ⇄', () => {
+    render(<FutGameLayout {...defaultProps} />);
+
+    const botonesCambio = screen.getAllByRole('button', { name: '⇄' });
+    fireEvent.click(botonesCambio[0]);
+
+    // Verificamos modal abierto por su título
+    expect(screen.getByText('Pedir cambio')).toBeInTheDocument();
+
+    // Limitamos la búsqueda al modal para validar la tarjeta del suplente sin colisión con ClubInfo
+    const containerModal = screen.getByText('Pedir cambio').closest('.sub-modal-container');
+    expect(within(containerModal).getByText('Suplente Izq')).toBeInTheDocument();
+  });
+
+  it('2.2 cierra el modal al clickear ✕', () => {
+    render(<FutGameLayout {...defaultProps} />);
+
+    const botonesCambio = screen.getAllByRole('button', { name: '⇄' });
+    fireEvent.click(botonesCambio[0]);
+
+    expect(screen.getByText('Pedir cambio')).toBeInTheDocument();
+
+    const botonCerrar = screen.getByRole('button', { name: '✕' });
+    fireEvent.click(botonCerrar);
+
+    expect(screen.queryByText('Pedir cambio')).not.toBeInTheDocument();
+  });
+
+  it('2.3 completa el flujo de pedir cambio', () => {
+    render(<FutGameLayout {...defaultProps} />);
+
+    // Abrir modal
+    const botonesCambio = screen.getAllByRole('button', { name: '⇄' });
+    fireEvent.click(botonesCambio[0]);
+
+    // Clickear suplente
+    const containerModal = screen.getByText('Pedir cambio').closest('.sub-modal-container');
+    const tarjetaSuplente = within(containerModal).getByText('Suplente Izq').closest('.sub-card');
+    fireEvent.click(tarjetaSuplente);
+
+    // Confirmar cambio
+    const botonConfirmar = screen.getByRole('button', { name: 'Confirmar cambio' });
+    fireEvent.click(botonConfirmar);
+
+    expect(handleConfirmarCambio).toHaveBeenCalledTimes(1);
+    expect(handleConfirmarCambio).toHaveBeenCalledWith(100, 200);
+
+    expect(screen.getByText('🔻')).toBeInTheDocument();
+  });
+
+  it('2.4 al realizarse el cambio, se actualiza la lista de jugadores', () => {
+    const { rerender } = render(<FutGameLayout {...defaultProps} />);
+
+    const botonesCambio = screen.getAllByRole('button', { name: '⇄' });
+    fireEvent.click(botonesCambio[0]);
+
+    const containerModal = screen.getByText('Pedir cambio').closest('.sub-modal-container');
+    const tarjetaSuplente = within(containerModal).getByText('Suplente Izq').closest('.sub-card');
+    fireEvent.click(tarjetaSuplente);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar cambio' }));
+
+    expect(screen.getByText('🔻')).toBeInTheDocument();
+
+    //Actualizar jugadores
+    const clubIzqConCambioProcesado = {
+        ...mockClubIzq,
+        jugadoresTitulares: [
+            { id: 20, dorsal: 11, nombre: 'Suplente Izq', seleccion_partido_id: 200 }
+        ],
+        jugadoresSuplentes: [
+            { id: 10, dorsal: 9, nombre: 'Titular Izq', seleccion_partido_id: 100 }
+        ],
+    };
+    rerender(<FutGameLayout {...defaultProps} clubIzq={clubIzqConCambioProcesado} />);
+
+    expect(screen.queryByText('🔻')).not.toBeInTheDocument();
+  });
 });

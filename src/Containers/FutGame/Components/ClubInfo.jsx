@@ -8,12 +8,14 @@ export default function ClubInfo({
   jugadoresSuplentes = [],
   comportamientos = [],
   onCambiarComportamiento,
+  onPedirCambio,
+  cambioPendiente,
   isClubDerecha
 }) {
 
   // comportamientosJugadores es un objeto que mapea el ID del jugador a su comportamiento seleccionado
   const [comportamientosJugadores, setComportamientosJugadores] = useState({});
-
+  
   const handlerCambioComportamiento = async (jugadorId, comportamientoId) => {
     const anterior = comportamientosJugadores[jugadorId];
     try {
@@ -26,63 +28,89 @@ export default function ClubInfo({
   };
 
   return (
-    <div className={`sett-club-info ${isClubDerecha ? 'sett-right-club' : 'sett-left-club'}`}>
-      <div className="sett-clubinfo-header">
+    <div className={`panel-club ${isClubDerecha ? 'club-derecho' : 'club-izquierdo'}`}>
+      <div className="encabezado-club">
         <div className={`outfit-font text-md ${isClubDerecha ? 'txt-yellow' : 'txt-red'}`}>
           <span>{nombreClub}</span>
         </div>
       </div>
-    {/* TITULARES */}
-    <div className="grotesk-font text-sm txt-pgreen">TITULARES</div>
-    {jugadoresTitulares.map((jugador) => (
-      <div key={jugador.id} className="sett-player-box">
-        {/* Fila del Jugador */}
-        <div className="sett-player-row">
-          <div className="sett-player-info grotesk-font txt-white text-sm">
-            <span className="sett-player-num outfit-font txt-pgreen">{jugador.dorsal}</span>
-            <span>{jugador.nombre}</span>
+
+      {/* TITULARES */}
+      <div className="grotesk-font text-sm txt-pgreen">TITULARES</div>
+      {jugadoresTitulares.map((jugador) => {
+        const estaEsperandoSalida = cambioPendiente && (
+            jugador.id === cambioPendiente.titularId || 
+            jugador.seleccion_partido_id === cambioPendiente.titularId
+          );
+
+        return (
+          <div key={jugador.id} className={`tarjeta-jugador ${estaEsperandoSalida ? 'esperando-salida' : ''}`}>
+            {/* Fila del Jugador */}
+            <div className="fila-jugador">
+              <div className="info-jugador grotesk-font txt-white text-sm">
+                <span className="numero-jugador outfit-font txt-pgreen">{jugador.dorsal}</span>
+                <span>{jugador.nombre}</span>
+              </div>
+
+              {/* Botón pedir cambio y tag de cambio */}
+              {currentClubId === clubId && (
+                <div className="acciones-cambio">
+                  {estaEsperandoSalida && (
+                    <span className="indicador-cambio indicador-salida grotesk-font">🔻</span>
+                  )}
+                  <button
+                    type="button"
+                    className="boton-cambio"
+                    title={"Pedir cambio"}
+                    onClick={() => onPedirCambio?.(jugador)}
+                  >
+                    ⇄
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Selector de comportamientos */}
+            {currentClubId === clubId && (
+              <select 
+                className="selector-comportamiento outfit-font txt-white text-sm"
+                value={comportamientosJugadores[jugador.id] ?? jugador.id_comportamiento ?? ""}
+                onChange={(e) => handlerCambioComportamiento(jugador.id, Number(e.target.value))}
+              >
+                <option value="" disabled>Seleccionar comportamiento</option>
+                {comportamientos.map((comp) => (
+                  <option key={comp.comportamiento_id} value={comp.comportamiento_id}>
+                    {comp.nombre}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
-        </div>
+        );
+      })}
 
-        {/* Selector de comportamientos para el club correspondiente */}
-        {currentClubId === clubId && (
-          <select 
-            className="sett-comp-select outfit-font txt-white text-sm"
-            /*
-              El valor seleccionado es el comportamiento del jugador,
-              si no hay ninguno seleccionado, se muestra el comportamiento por defecto del jugador
+      {/* SUPLENTES */}
+      <div className="grotesk-font text-sm txt-pgreen" style={{ marginTop: 30 }}>SUPLENTES</div>
+      {jugadoresSuplentes.map((jugador) => {
+        const estaEsperandoEntrada = cambioPendiente && (
+          jugador.id === cambioPendiente.suplenteId || 
+          jugador.seleccion_partido_id === cambioPendiente.suplenteId
+        );
 
-              ?? "" es el operador de fusión nula, que devuelve el valor de la izquierda si no es null o undefined,
-              de lo contrario devuelve el valor de la derecha.
-
-              Se agrego jugador.id_comportamiento ?? "" para que si el jugador no tiene un comportamiento asignado,
-              el select muestre un valor vacío.
-            */
-            value={comportamientosJugadores[jugador.id] ?? jugador.id_comportamiento ?? ""}
-            onChange={(e) => handlerCambioComportamiento(jugador.id, Number(e.target.value))}
-          >
-            <option value="" disabled>Seleccionar comportamiento</option>
-            {comportamientos.map((comp) => (
-              <option key={comp.comportamiento_id} value={comp.comportamiento_id}>
-                {comp.nombre}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-    ))}
-    {/* SUPLENTES */}
-    <div className="grotesk-font text-sm txt-pgreen" style={{ marginTop: 30 }}>SUPLENTES</div>
-      {jugadoresSuplentes.map((jugador) => (
-        <div key={jugador.id} className="sett-player-box">
-          <div className="sett-player-row">
-            <div className="sett-player-info grotesk-font txt-white text-sm">
-              <span className="sett-player-num outfit-font txt-pgreen">{jugador.dorsal}</span>
-              <span>{jugador.nombre}</span>
+        return (
+          <div key={jugador.id} className={`tarjeta-jugador ${estaEsperandoEntrada ? 'esperando-entrada' : ''}`}>
+            <div className="fila-jugador">
+              <div className="info-jugador grotesk-font txt-white text-sm">
+                <span className="numero-jugador outfit-font txt-pgreen">{jugador.dorsal}</span>
+                <span>{jugador.nombre}</span>
+              </div>
+              {estaEsperandoEntrada && (
+                <span className="indicador-cambio indicador-entrada grotesk-font">🔺</span>
+              )}
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
