@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 
 import ClubInfo from "./Components/ClubInfo";
+import Pausa from "./Components/Pause.jsx";
 import ModalChangePlayers from "./Components/ModalChangePlayers";
 import ModalFinPartido from "./Components/FinishedGame";
 
@@ -9,6 +10,7 @@ import '../../Styles/FutGame/ClubInfo.css';
 import '../../Styles/FutGame/FutGame.css';
 import '../../Styles/FutGame/ModalChangePlayers.css';
 import '../../Styles/FutGame/FinishedGame.css';
+import '../../Styles/FutGame/Pause.css';
 
 export default function FutGameLayout({
   currentClubId,
@@ -47,6 +49,10 @@ export default function FutGameLayout({
 
   return (
     <div className="sett-container body-font">
+      {/* POPUP DE PAUSA (3 SEGUNDOS) */}
+      <Pausa
+        timer = {timer}
+      />
       {/* HEADER */}
       <header className="sett-header">
         <a href="#" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
