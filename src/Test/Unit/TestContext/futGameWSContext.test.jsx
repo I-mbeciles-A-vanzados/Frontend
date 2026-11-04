@@ -283,6 +283,52 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
                 { id: 30, nombre: 'Titular Der', seleccion_partido_id: 300 },
             ]);
         });
+
+        it('Evento "entretiempo": expone los cambios recibidos en cambiosEntretiempo', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            expect(result.current.cambiosEntretiempo).toBeNull();
+
+            const cambios = [{ sale: 100, entra: 200 }];
+
+            act(() => {
+                emitEvent('entretiempo', { cambios });
+            });
+
+            expect(result.current.cambiosEntretiempo).toEqual({ cambios });
+        });
+
+        it('Evento "entretiempo" sin cambios: expone una lista vacía', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('entretiempo', { cambios: [] });
+            });
+
+            expect(result.current.cambiosEntretiempo).toEqual({ cambios: [] });
+        });
+
+        it('Evento "entretiempo" con cada pausa crea un nuevo objeto para re-mostrar el popup', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('entretiempo', { cambios: [{ sale: 100, entra: 200 }] });
+            });
+            const primero = result.current.cambiosEntretiempo;
+
+            act(() => {
+                emitEvent('entretiempo', { cambios: [{ sale: 100, entra: 200 }] });
+            });
+
+            expect(result.current.cambiosEntretiempo).not.toBe(primero);
+            expect(result.current.cambiosEntretiempo).toEqual(primero);
+        });
     });
 
     describe('Timer del Partido', () => {
