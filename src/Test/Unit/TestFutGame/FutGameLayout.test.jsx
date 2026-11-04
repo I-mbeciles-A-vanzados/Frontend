@@ -18,34 +18,43 @@ const mockClubDer = {
   jugadoresSuplentes: [{ id: 40, dorsal: 12, nombre: 'Suplente Der', seleccion_partido_id: 400 }],
 };
 
+vi.mock('../../../Containers/FutGame/Components/Pause.jsx', () => ({
+    default: ({ timer }) => (
+        <div data-testid="pausa-mock">
+            {timer?.estadoPartido === 'PAUSADO' ? 'PAUSA' : 'NO PAUSA'}
+        </div>
+    ),
+}));
+
 const handleConfirmarCambio = vi.fn();
 
 const defaultProps = {
   clubIzq: mockClubIzq,
   clubDer: mockClubDer,
   comportamientos: [],
+  onCambiarComportamiento: vi.fn(),
   currentClubId: 1,
   golesPorClub: {},
   canvasRef: { current: null },
   datosFinPartido: null,
   onCerrarModalFP: vi.fn(),
-  handleConfirmarCambio,
+  handleConfirmarCambio
 };
 
-describe('Timer', () => {
+describe('1. Timer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renderiza el valor de inicio "00:00"', () => {
-    render(<FutGameLayout {...defaultProps} />);
+  it('1.1 renderiza el valor de inicio "00:00" por defecto', () => {
+        render(<FutGameLayout {...defaultProps} />);
 
     const timerElement = screen.getByText('00:00');
     expect(timerElement).toBeInTheDocument();
     expect(timerElement).toHaveClass('timer');
   });
 
-  it('renderiza correctamente el tiempo formateado proporcionado en el objeto timer', () => {
+  it('1.2 renderiza correctamente el tiempo formateado proporcionado en el objeto timer', () => {
     const timerProps = {
       tiempoFormateado: '04:15',
       estadoPartido: 'JUGANDO',
@@ -53,7 +62,20 @@ describe('Timer', () => {
 
     render(<FutGameLayout {...defaultProps} timer={timerProps} />);
 
-    expect(screen.getByText('04:15')).toBeInTheDocument();
+        expect(screen.getByText('04:15')).toBeInTheDocument();
+  });
+
+  it('1.3 pasa la prop timer correctamente al componente Pausa', () => {
+      const timerProps = {
+          tiempoFormateado: '02:30',
+          estadoPartido: 'PAUSADO',
+      };
+
+      render(<FutGameLayout {...defaultProps} timer={timerProps} />);
+
+      const pausaComponent = screen.getByTestId('pausa-mock');
+      expect(pausaComponent).toBeInTheDocument();
+      expect(pausaComponent).toHaveTextContent('PAUSA');
   });
 });
 

@@ -64,7 +64,9 @@ export default function Partido() {
                 }
             }
 
-            if (Array.isArray(partidoPosiciones?.jugadores)) {
+            if (timer?.estadoPartido !== 'PAUSADO' &&
+                Array.isArray(partidoPosiciones?.jugadores)) {
+
                 partidoPosiciones.jugadores.forEach((jugador) => {
                     if (Number.isFinite(jugador.targetX) && Number.isFinite(jugador.targetY)) {
                         jugador.x = Number.isFinite(jugador.x)
@@ -115,7 +117,7 @@ export default function Partido() {
 
         render();
         return () => cancelAnimationFrame(frameAnimacionId);
-    }, [posicionesPartido, clubDer, clubIzq]);
+    }, [posicionesPartido, clubDer, clubIzq, timer?.estadoPartido]);
 
     // Determinamos cuál es el club propio y cuál es el rival según la posición del club en la cancha
     const clubPropio = String(clubDer?.id) === String(clubInfo?.id) ? clubDer : clubIzq;

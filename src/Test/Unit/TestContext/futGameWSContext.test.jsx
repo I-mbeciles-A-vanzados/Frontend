@@ -228,6 +228,40 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(mockWSService.disconnect).toHaveBeenCalled();
         });
 
+        it('Evento "entretiempo": cambia el estado a PAUSADO y vuelve a EN_JUEGO a los 8 segundos', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
+
+            act(() => {
+                emitEvent('entretiempo', { cambios: [] });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('PAUSADO');
+
+            // Avanzamos 4 segundos: debe seguir en PAUSADO
+            act(() => {
+                vi.advanceTimersByTime(4000);
+            });
+            expect(result.current.timer.estadoPartido).toBe('PAUSADO');
+
+            // Completamos los 8 segundos: debe volver a EN_JUEGO
+            act(() => {
+                vi.advanceTimersByTime(4000);
+            });
+            expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
+        });
+
         it('Evento "entretiempo": cambio de titulares y suplentes segun las sustituciones recibidas', () => {
             sessionStorage.setItem('partidoId', '10');
 
@@ -329,6 +363,58 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(result.current.cambiosEntretiempo).not.toBe(primero);
             expect(result.current.cambiosEntretiempo).toEqual(primero);
         });
+
+        it('Evento "partido_finalizado": guarda los datos finales, desconecta el socket y cancela el timeout de entretiempo', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(
+                () => ({
+                    ws: useFutGameWSContext(),
+                    game: useFutGameContext(),
+                }),
+                { wrapper }
+            );
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                });
+            });
+
+            act(() => {
+                emitEvent('entretiempo', { cambios: [] });
+            });
+
+            expect(result.current.ws.timer.estadoPartido).toBe('PAUSADO');
+
+            const mockFinData = {
+                ganador: 1,
+                goles_club_derecha: 1,
+                goles_club_izquierda: 2,
+                resultado: 'Ganador Club Izquierda',
+            };
+
+            act(() => {
+                emitEvent('partido_finalizado', mockFinData);
+            });
+
+            expect(result.current.game.datosFinPartido).toEqual({
+                ganador: 1,
+                goles_club_der: 1,
+                goles_club_izq: 2,
+                resultado: 'Ganador Club Izquierda',
+            });
+            expect(result.current.ws.timer.estadoPartido).toBe('FINALIZADO');
+            expect(mockWSService.disconnect).toHaveBeenCalled();
+
+            // Verificar que no se reanude a EN_JUEGO al pasar los 8 segundos del entretiempo cancelado
+            act(() => {
+                vi.advanceTimersByTime(8000);
+            });
+            expect(result.current.ws.timer.estadoPartido).toBe('FINALIZADO');
+        });
     });
 
     describe('Timer del Partido', () => {
@@ -377,6 +463,38 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
 
             expect(result.current.timer.segundosTranscurridos).toBe(65);
             expect(result.current.timer.tiempoFormateado).toBe('01:05');
+        });
+
+        it('Detiene el incremento del timer cuando el estado pasa a PAUSADO durante el entretiempo', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                });
+            });
+
+            act(() => {
+                vi.advanceTimersByTime(10000); // 10 seg
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(10);
+
+            act(() => {
+                emitEvent('entretiempo', { cambios: [] });
+            });
+
+            // Mientras está PAUSADO no debe incrementar segundos
+            act(() => {
+                vi.advanceTimersByTime(4000);
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(10);
+            expect(result.current.timer.tiempoFormateado).toBe('00:10');
         });
 
         it('Detiene el timer al recibir "partido_finalizado"', () => {
