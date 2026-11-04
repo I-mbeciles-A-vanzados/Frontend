@@ -66,30 +66,32 @@ export const FutGameWSProv = ({ children }) => {
 
     const [segundosTranscurridos, setSegundosTranscurridos] = useState(0);
     const [estadoPartido, setEstadoPartido] = useState("ESPERANDO");
-    const timerRef = useRef(null);
+
+    const entretiempoTimeoutRef = useRef(null);
 
     const { partidoId,
             setClubDer, setClubIzq,
             setGolesPorClub, setDatosFinPartido
     } = useFutGameContext();
 
-    const detenerTimerLocal = () => {
-        if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-        }
-    };
+    useEffect(() => {
+        let intervalId = null;
 
-    const iniciarTimerLocal = () => {
-        detenerTimerLocal();
-        timerRef.current = setInterval(() => {
-            setSegundosTranscurridos((prev) => prev + 1);
-        }, 1000);
-    };
+        if (estadoPartido === "EN_JUEGO") {
+            intervalId = setInterval(() => {
+                setSegundosTranscurridos((prev) => prev + 1);
+            }, 1000);
+        }
+
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [estadoPartido]);
 
     useEffect(() => {
-        if (!partidoId || !location.pathname.startsWith('/partido')) return;
-
+        if (!partidoId ||
+            !location.pathname.startsWith('/partido')
+        ) return;
         const handleInicioPartido = (data) => {
             if (!data.club_derecha || !data.club_izquierda) return;
 
@@ -101,7 +103,6 @@ export const FutGameWSProv = ({ children }) => {
 
             setSegundosTranscurridos(0);
             setEstadoPartido("EN_JUEGO");
-            iniciarTimerLocal();
         };
 
         const handleTick = (data) => actualizarPosiciones(posicionesPartido.current, data);
@@ -116,8 +117,22 @@ export const FutGameWSProv = ({ children }) => {
             }));
         };
 
+        const handleEntretiempo = () => {
+            setEstadoPartido("PAUSADO");
+
+            if (entretiempoTimeoutRef.current) {
+                clearTimeout(entretiempoTimeoutRef.current);
+            }
+
+            entretiempoTimeoutRef.current = setTimeout(() => {
+                setEstadoPartido("EN_JUEGO");
+            }, 8000);
+        };
+
         const handleFinPartido = (data) => {
-            detenerTimerLocal();
+            if (entretiempoTimeoutRef.current) {
+                clearTimeout(entretiempoTimeoutRef.current);
+            }
             setEstadoPartido("FINALIZADO");
             
             setDatosFinPartido({ ganador: data.ganador,
@@ -125,12 +140,14 @@ export const FutGameWSProv = ({ children }) => {
                                 goles_club_izq: data.goles_club_izquierda,
                                 resultado: data.resultado
             })
+            
             futGameWSocketService.disconnect()
         };
 
         futGameWSocketService.on('inicio_partido', handleInicioPartido);
         futGameWSocketService.on('tick', handleTick);
         futGameWSocketService.on('gol', handleGol);
+        futGameWSocketService.on('entretiempo', handleEntretiempo);
         futGameWSocketService.on('partido_finalizado', handleFinPartido);
 
         futGameWSocketService.connect(`ws/partido/${partidoId}`)
@@ -139,10 +156,14 @@ export const FutGameWSProv = ({ children }) => {
         futGameWSocketService.off('inicio_partido', handleInicioPartido);
         futGameWSocketService.off('tick', handleTick);
         futGameWSocketService.off('gol', handleGol);
+        futGameWSocketService.off('entretiempo', handleEntretiempo);
         futGameWSocketService.off('partido_finalizado', handleFinPartido);
         futGameWSocketService.disconnect();
         
-        detenerTimerLocal();
+        if (entretiempoTimeoutRef.current) {
+            clearTimeout(entretiempoTimeoutRef.current);
+        }
+
         setDatosFinPartido(null);
         setSegundosTranscurridos(0);
         setEstadoPartido("ESPERANDO");
