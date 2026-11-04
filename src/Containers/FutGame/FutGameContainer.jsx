@@ -117,9 +117,15 @@ export default function Partido() {
         return () => cancelAnimationFrame(frameAnimacionId);
     }, [posicionesPartido, clubDer, clubIzq]);
 
+    // Determinamos cuál es el club propio y cuál es el rival según la posición del club en la cancha
+    const clubPropio = String(clubDer?.id) === String(clubInfo?.id) ? clubDer : clubIzq;
+    const clubRival = clubPropio === clubIzq ? clubDer : clubIzq;
+
     return (
         <FutGameLayout
             currentClubId = {clubInfo?.id}
+            clubPropio = {clubPropio}
+            clubRival = {clubRival}
             clubDer = {clubDer}
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
