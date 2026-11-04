@@ -160,6 +160,23 @@ const obtenerComportamientos = async (token) => {
   return res.data;
 }
 
+const crearComportamiento = async (nombre, codigo, token) => {
+  const res = await api.post(
+    "/usuario/comportamientos",
+    {
+      nombre_comportamiento: nombre,
+      codigo_python: codigo,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
 const modificarComportamiento = async (comportamientoId, datos, token) => {
   const res = await api.put(
     `/usuario/comportamientos/${comportamientoId}`,
@@ -174,13 +191,10 @@ const modificarComportamiento = async (comportamientoId, datos, token) => {
   return res.data;
 }
 
-const crearComportamiento = async (nombre, codigo, token) => {
+
+const verComportamiento = async (token, comportamientoId) => {
   const res = await api.post(
-    "/usuario/comportamientos",
-    {
-      nombre_comportamiento: nombre,
-      codigo_python: codigo,
-    },
+    `/usuario/comportamientos/${comportamientoId}/ver`,
     {
       headers: {
         Authorization: `Bearer ${token}`
@@ -331,15 +345,16 @@ const HttpService = {
   crearLiga,
   obtenerClub,
   obtenerComportamientos,
-  modificarComportamiento,
-  obtenerJugadores,
-  crearPartidoAmistoso,
-  crearJugador,
   crearComportamiento,
-  modificarComportamientoPartido,
-  pedirCambio,
+  modificarComportamiento,
+  verComportamiento,
+  obtenerJugadores,
+  crearJugador,
+  crearPartidoAmistoso,
   rechazarInvitacion,
   aceptarInvitacion,
+  modificarComportamientoPartido,
+  pedirCambio,
   obtenerListaClubes,
   obtenerLigas,
   unirseLiga,

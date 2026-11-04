@@ -16,6 +16,7 @@ export default function InfoClub({
     onComportamientoClick,
     onCrearJugadorClick,
     onModificarComportamientoClick,
+    onVerComportamientoClick,
     onCrearComportamientoClick
 }) {
 
@@ -50,6 +51,7 @@ export default function InfoClub({
                 className="btn-comportamientos"
                 onItemClick={onComportamientoClick}
                 onModificarItemClick={onModificarComportamientoClick}
+                onVerComportamientoClick={onVerComportamientoClick}
                 onCrearClick={onCrearComportamientoClick}
             />
         </div>

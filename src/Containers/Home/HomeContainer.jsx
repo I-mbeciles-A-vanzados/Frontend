@@ -294,6 +294,21 @@ export default function HomeContainer() {
         return comportamientoModificado;
     }
 
+    // Función para visualizar un comportamiento
+    const handlerVerComportamiento = async (comportamiento) => {
+        try{
+            const verCompID = await HttpService.verComportamiento(token, comportamiento.comportamiento_id);
+            if(verCompID){
+                sessionStorage.setItem("partidoId", verCompID);
+
+                window.open(`/partido/${verCompID}`, '_blank');
+            }
+        } catch (error) {
+            setPartidoId(null);
+            console.error("Error al aceptar la invitación:", error);
+        }
+    }
+
     // Abre el modal de unirse a una liga con la liga seleccionada
     const handleUnirseLigaClick = (liga) => {
         setLigaAUnirse(liga);
@@ -385,6 +400,7 @@ export default function HomeContainer() {
                     onComportamientoClick={handlerComportamientoClick}
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
                     onModificarComportamientoClick={handlerModificarComportamientoClick}
+                    onVerComportamientoClick={handlerModificarComportamientoClick}
                     onCrearComportamientoClick={handlerCrearComportamientoClick}
                 />
 
