@@ -12,7 +12,7 @@ export default function Partido() {
             partidoId
     } = useFutGameContext();
 
-    const { posicionesPartido, timer } = useFutGameWSContext();
+    const { posicionesPartido, timer, cambiosEntretiempo } = useFutGameWSContext();
 
     const canvasRef = useRef(null);
 
@@ -136,6 +136,7 @@ export default function Partido() {
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
             timer = {timer}
+            cambiosEntretiempo = {cambiosEntretiempo}
         />
     );
 }
