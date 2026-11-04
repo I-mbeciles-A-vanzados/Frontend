@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 export default function Pausa ({ timer }) {
 
-  const { estadoPartido } = timer; // VER POSIBLE ERROR const, falta de tiempoFormateado = "00:00"
+  const { estadoPartido } = timer;
   const [mostrarCartelPausa, setMostrarCartelPausa] = useState(false);
 
   useEffect(() => {
