@@ -126,6 +126,23 @@ const obtenerClubesLiga = async (token, ligaId) => {
   );
   return clubesLiga.data;
 }
+
+const cambiarAlineacionLiga = async (ligaId, clubId, titularId, suplenteId, token) => {
+  const response = await api.put(
+    `/liga/${ligaId}/${clubId}/alineacion`,
+    {
+      jugador_titular_id: Number(titularId),
+      jugador_suplente_id: Number(suplenteId),
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+    })
+
+  return response.data;
+}
+
 /*
     ========== CLUB ==========
 */
@@ -324,6 +341,10 @@ const aceptarInvitacion = async (partidoId, titulares, suplentes, token) => {
   return res.data;
 };
 
+/*
+    ========== LIGas ==========
+*/
+
 const HttpService = {
   registrarUsuario,
   registrarClub,
@@ -344,7 +365,8 @@ const HttpService = {
   obtenerLigas,
   unirseLiga,
   obtenerClubesLiga,
-  abandonarLiga
+  abandonarLiga,
+  cambiarAlineacionLiga
 }
 
 export default HttpService
