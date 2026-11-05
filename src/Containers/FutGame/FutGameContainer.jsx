@@ -12,7 +12,7 @@ export default function Partido() {
             partidoId
     } = useFutGameContext();
 
-    const { posicionesPartido, timer } = useFutGameWSContext();
+    const { posicionesPartido, timer, cambiosEntretiempo } = useFutGameWSContext();
 
     const canvasRef = useRef(null);
 
@@ -119,9 +119,15 @@ export default function Partido() {
         return () => cancelAnimationFrame(frameAnimacionId);
     }, [posicionesPartido, clubDer, clubIzq, timer?.estadoPartido]);
 
+    // Determinamos cuál es el club propio y cuál es el rival según la posición del club en la cancha
+    const clubPropio = String(clubDer?.id) === String(clubInfo?.id) ? clubDer : clubIzq;
+    const clubRival = clubPropio === clubIzq ? clubDer : clubIzq;
+
     return (
         <FutGameLayout
             currentClubId = {clubInfo?.id}
+            clubPropio = {clubPropio}
+            clubRival = {clubRival}
             clubDer = {clubDer}
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
@@ -132,6 +138,7 @@ export default function Partido() {
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
             timer = {timer}
+            cambiosEntretiempo = {cambiosEntretiempo}
         />
     );
 }

@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FutGameLayout from '../../../Containers/FutGame/FutGameLayout';
 
 const mockClubIzq = {
@@ -161,5 +161,76 @@ describe('2. Cambios de jugadores', () => {
     rerender(<FutGameLayout {...defaultProps} clubIzq={clubIzqConCambioProcesado} />);
 
     expect(screen.queryByText('🔻')).not.toBeInTheDocument();
+  });
+});
+
+describe('3. Popup de cambios en el entretiempo', () => {
+  const propsEntretiempo = {
+    ...defaultProps,
+    clubPropio: mockClubIzq,
+    clubRival: mockClubDer,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('3.1 muestra el popup 3 segundos después de recibir los cambios', () => {
+    render(
+      <FutGameLayout
+        {...propsEntretiempo}
+        cambiosEntretiempo={{
+          cambios: [{
+            sale: 100, entra: 200, club_id: 1,
+            sale_dorsal: 9, sale_nombre: 'Titular Izq',
+            entra_dorsal: 11, entra_nombre: 'Suplente Izq',
+          }],
+        }}
+      />
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    const propios = screen.getByText('Cambios Propios').closest('section');
+    expect(propios).toHaveTextContent('Suplente Izq');
+    expect(propios).toHaveTextContent('Titular Izq');
+  });
+
+  it('3.2 no muestra el popup si no hay cambios de entretiempo', () => {
+    render(<FutGameLayout {...propsEntretiempo} cambiosEntretiempo={null} />);
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('3.3 oculta el popup a los 8 segundos, al reanudarse la pausa', () => {
+    render(
+      <FutGameLayout
+        {...propsEntretiempo}
+        cambiosEntretiempo={{ cambios: [] }}
+      />
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

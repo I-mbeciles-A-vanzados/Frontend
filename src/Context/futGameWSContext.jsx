@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
-import { useFutGameContext, FutGameWSContext } from "./createContext";
+import { FutGameWSContext, useFutGameContext } from "./createContext";
 
 const guardarDatosClub = (club) => ({
     id: club.club_id,
@@ -58,7 +58,8 @@ const actualizarPosiciones = (posActuales, posNuevas) => {
 };
 
 const aplicarCambiosEnClub = (prevClub, cambios) => {
-    if (!prevClub || cambios.length === 0) return prevClub;
+    // Si no hay club previo o no hay cambios, retornamos el club tal como está
+    if (!prevClub || !cambios?.length) return prevClub;
 
     let nuevosTitulares = [...prevClub.jugadoresTitulares];
     let nuevosSuplentes = [...prevClub.jugadoresSuplentes];
@@ -95,6 +96,7 @@ export const FutGameWSProv = ({ children }) => {
 
     const [segundosTranscurridos, setSegundosTranscurridos] = useState(0);
     const [estadoPartido, setEstadoPartido] = useState("ESPERANDO");
+    const [cambiosEntretiempo, setCambiosEntretiempo] = useState(null);
 
     const entretiempoTimeoutRef = useRef(null);
 
@@ -149,6 +151,9 @@ export const FutGameWSProv = ({ children }) => {
         const handleEntretiempo = (data) => {
             setClubIzq((prevIzq) => aplicarCambiosEnClub(prevIzq, data.cambios));
             setClubDer((prevDer) => aplicarCambiosEnClub(prevDer, data.cambios));
+            // seteamos los cambios para que se puedan mostrar en el modal de entretiempo
+            // Si no hay cambios, se setea un array vacío para evitar errores en el modal
+            setCambiosEntretiempo({ cambios: data.cambios ?? [] });
 
             setEstadoPartido("PAUSADO");
 
@@ -166,7 +171,7 @@ export const FutGameWSProv = ({ children }) => {
                 clearTimeout(entretiempoTimeoutRef.current);
             }
             setEstadoPartido("FINALIZADO");
-            
+
             setDatosFinPartido({ ganador: data.ganador,
                                 goles_club_der: data.goles_club_derecha,
                                 goles_club_izq: data.goles_club_izquierda,
@@ -191,7 +196,6 @@ export const FutGameWSProv = ({ children }) => {
         futGameWSocketService.off('entretiempo', handleEntretiempo);
         futGameWSocketService.off('partido_finalizado', handleFinPartido);
         futGameWSocketService.disconnect();
-        
         if (entretiempoTimeoutRef.current) {
             clearTimeout(entretiempoTimeoutRef.current);
         }
@@ -199,6 +203,7 @@ export const FutGameWSProv = ({ children }) => {
         setDatosFinPartido(null);
         setSegundosTranscurridos(0);
         setEstadoPartido("ESPERANDO");
+        setCambiosEntretiempo(null);
         };
     }, [partidoId, futGameWSocketService]);
 
@@ -210,6 +215,7 @@ export const FutGameWSProv = ({ children }) => {
         <FutGameWSContext.Provider value={{ 
             socket: futGameWSocketService,
             posicionesPartido,
+            cambiosEntretiempo,
             timer: {
                 segundosTranscurridos,
                 tiempoFormateado,
