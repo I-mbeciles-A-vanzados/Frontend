@@ -134,7 +134,7 @@ export default function HomeContainer() {
 
             if (idLiga) {
                 sessionStorage.setItem("esCreador", "true");
-                sessionStorage.setItem("ligaId", idLiga);
+                sessionStorage.setItem("ligaId", String(idLiga));
                 sessionStorage.setItem("minEquipos", String(datosLiga.min_equipos));
                 sessionStorage.setItem("minEquiposLigaId", String(idLiga));
 
@@ -143,9 +143,6 @@ export default function HomeContainer() {
                 setMinEquipos(datosLiga.min_equipos);
                 setMinEquiposLigaId(String(idLiga));
                 setIsModalCrearLigaOpen(false);
-                // Nueva pestaña de liga
-                window.open(`/liga/${idLiga}`, '_blank');
-
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');
 
@@ -315,24 +312,25 @@ export default function HomeContainer() {
         await HttpService.unirseLiga(ligaId, datos, token);
 
         // Se guarda antes de abrir la pestaña para que la nueva la herede
+        sessionStorage.setItem("esCreador", "false");
+        sessionStorage.setItem("ligaId", String(ligaId));
         sessionStorage.setItem("minEquipos", String(ligaAUnirse?.min_equipos));
         sessionStorage.setItem("minEquiposLigaId", String(ligaId));
 
-        // Nueva pestaña de liga
-        window.open(`/liga/${ligaId}`, '_blank');
-        setIsModalUnirseLigaOpen(false);
-
+        setEsCreador(false);
+        setLigaId(ligaId);
         setMinEquipos(ligaAUnirse?.min_equipos ?? null);
         setMinEquiposLigaId(String(ligaId));
-        setLigaId(ligaId);
         setLigaClubes([{ 
             id: clubInfo.id,
             nombre: clubInfo.nombre,
             avatar: clubInfo.logo
         }]);
-        setEsCreador(false);
         setLigaAUnirse(null);
+        setIsModalUnirseLigaOpen(false);
 
+        // Nueva pestaña de liga
+        window.open(`/liga/${ligaId}`, '_blank');
     }
 
     /*
