@@ -29,7 +29,7 @@ export const LigaWSProv = ({ children }) => {
         }
 
         const handleLigaIniciada = () => {
-            navigate(`/liga/partida`);
+            navigate('/lobby/liga');
         }
 
         // Suscripción a eventos si es necesario
