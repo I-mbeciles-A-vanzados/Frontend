@@ -5,7 +5,7 @@ import { useLigaContext, useUserContext } from "../../../Context/createContext.j
 
 const CambiarAlineacion = ({ isOpen, onClose }) => {
   const { ligaId, alineacion, setAlineacion } = useLigaContext();
-  const { clubInfo, comportamientos, token } = useUserContext();
+  const { clubInfo, comportamientos, token, jugadores } = useUserContext();
 
   const [seleccionar, setSeleccionar] = useState({
         titularesIds: [],
@@ -17,25 +17,24 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
   const [mensajeError, setMensajeError] = useState("");
   const [guardando, setGuardando] = useState(false);
 
-  const hangleCambiarSeleccion = useCallback((datos) => {
-    setSeleccionar(datos);
-  }, []);
-
   if (!isOpen) return null;
 
   const jugadoresAlineacion = [
-    ...(alineacion?.titulares || []),
-    ...(alineacion?.suplentes || [])
+    ...(alineacion?.titulares),
+    ...(alineacion?.suplentes)
   ].map((item) => {
-    // Extraemos el id real de la propiedad id_jugador que guardaste al unirte/crear la liga
-    const idReal = Number(item.id_jugador ?? item.jugador_id ?? item.id);
+    const jId = Number(item.id_jugador);
+
+    const infoJugador = jugadores?.find((j) => Number(j.id) === jId);
+    const jNombre = infoJugador?.nombre_jugador;
+    const jDorsal = infoJugador?.dorsal;
 
     return {
       ...item,
-      id: idReal,
-      jugador_id: idReal, // Le entregamos la clave exacta que exige PlayersSelect.jsx
-      nombre: item.nombre || item.nombre_jugador || `Jugador #${idReal}`,
-      dorsal: item.dorsal || "-"
+      ...infoJugador,
+      jugador_id: jId,
+      nombre: jNombre,
+      dorsal: jDorsal
     };
   });
 
@@ -87,19 +86,12 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
 
       onClose();
     }
-      catch (err) {
-        const mensaje = err.response?.data?.detail || "Error al guardar la nueva alineación";
-        let msg = "Error al guardar la nueva alineación";
+      catch (error) {
+        const mensajeServidor =
+          error.response?.data?.detail ||
+          "Error al intentar cambiar alineación";
 
-        if (typeof mensaje === "string") {
-          msg = mensaje;
-        } else if (Array.isArray(mensaje) && mensaje.length > 0) {
-          msg = mensaje[0]?.msg || JSON.stringify(mensaje);
-        } else if (err.message) {
-          msg = err.message;
-        }
-
-        setMensajeError(String(msg));
+        console.error("Detalle de error:", mensajeServidor);
       } finally {
         setGuardando(false);
       }
