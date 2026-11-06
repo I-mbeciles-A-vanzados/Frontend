@@ -1,26 +1,24 @@
-// IMPORT CSSs
 import "./../../Styles/LeagueLobby/ClubCard.css";
 import "./../../Styles/LeagueLobby/ClubsLigaList.css";
 import "./../../Styles/LeagueLobby/LeagueLobby.css";
 
-// IMPORT COMPONENTES
 import ClubsLigaList from "./Components/ClubsLigaList";
 import ModalConfirmacion from "./Components/ModalConfirmation.jsx";
 
 const LeagueLobbyLayout = ({
-                            clubInfo,
-                            comportamientos,
-                            dropdownAbierto,
-                            handlerDropdownComportamientos,
-                            ligaClubes,
-                            abandonarLigaClick,
-                            modalAbandonarAbierto,
-                            cerrarModalAbandonar,
-                            confirmarAbandonar,
-                            esCreador,
-                            iniciarLigaClick,
-                            puedeIniciar,
-                          }) => {
+  clubInfo,
+  comportamientos,
+  dropdownAbierto,
+  handlerDropdownComportamientos,
+  ligaClubes,
+  abandonarLigaClick,
+  modalAbandonarAbierto,
+  cerrarModalAbandonar,
+  confirmarAbandonar,
+  esCreador,
+  iniciarLigaClick,
+  puedeIniciar,
+}) => {
 
   return (
     <div className="fondo-lobby-liga">
@@ -64,6 +62,7 @@ const LeagueLobbyLayout = ({
           </div>
         </div>
 
+        {/* Botón para iniciar la liga */}
         {esCreador && (
           <button
             type="button"
