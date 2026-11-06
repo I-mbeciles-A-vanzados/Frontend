@@ -63,14 +63,12 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  width: 140px;
-  height: 50px;
-  padding: 14px 0;
+  padding: 14px;
   background-color: #798f2096;
   color: #f6ffd0;
   border: 1px solid rgba(0, 255, 102, 0.2);
   border-radius: 12px;
-  font-size: 0.9rem;
+  font-size: 1.3rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
