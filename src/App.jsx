@@ -11,7 +11,7 @@ import Home from "./Pages/Home";
 import Authentication from "./Pages/Auth";
 import FutGame from "./Pages/FutGame";
 import LeagueLobby from "./Pages/LeagueLobby";
-import LobbyPartida from "./Pages/LobbyPartida";
+import LeagueLobbyStarted from "./Pages/LeagueLobbyStarted";
 
 function App() {
   return (
@@ -51,8 +51,15 @@ function App() {
             }
           />
 
-          {/* Ruta /liga/partida (redirección al iniciar la liga) */}
-          <Route path="/liga/partida" element={<LobbyPartida />} />
+          {/* Ruta /lobby/liga (lobby de la liga iniciada, se abre en otra pestaña) */}
+          <Route
+            path="/lobby/liga"
+            element={
+              <LigaContextProv>
+                <LeagueLobbyStarted />
+              </LigaContextProv>
+            }
+          />
 
           {/* Ruta /liga */}
           <Route
