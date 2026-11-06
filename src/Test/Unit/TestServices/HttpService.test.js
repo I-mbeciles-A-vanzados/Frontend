@@ -397,6 +397,25 @@ describe('HttpService.obtenerClubesLiga', () => {
     );
   });
 });
+
+describe('HttpService.iniciarLiga', () => {
+  it('pega a PUT /ligas/{ligaId}/iniciar con el token en headers', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const respuestaMock = { message: 'Liga iniciada' };
+
+    mockPut.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.iniciarLiga(ligaId, token);
+
+    expect(mockPut).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/iniciar`,
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+});
 /*
   ========== TEST: PARTIDO AMISTOSO ==========
 */

@@ -12,8 +12,13 @@ const { mockCreateWSService } = vi.hoisted(() => ({
   mockCreateWSService: vi.fn(),
 }));
 
+const { mockNavigate } = vi.hoisted(() => ({
+  mockNavigate: vi.fn(),
+}));
+
 vi.mock('react-router-dom', () => ({
-    useLocation: () => ({ pathname: '/liga' })
+    useLocation: () => ({ pathname: '/liga' }),
+    useNavigate: () => mockNavigate,
 }));
 
 vi.mock('../../../Services/WSService', () => ({
@@ -144,6 +149,18 @@ describe('LigaWSProv y useLigaWSContext', () => {
           avatar: 'avatar_hola.png',
         },
       ]);
+    });
+
+    it('redirige a /lobby/liga al recibir el evento "liga_iniciada"', () => {
+      sessionStorage.setItem('ligaId', '456');
+
+      renderHook(() => useLigaWSContext(), { wrapper });
+
+      act(() => {
+        eventListeners['liga_iniciada']({ event: 'liga_iniciada' });
+      });
+
+      expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
     });
   });
 
