@@ -67,19 +67,16 @@
    DROPDOWN COMPONENT
    ============================================= */
 
-/* Wrapper: ocupa todo el ancho y sirve de ancla para el dropdown */
 .dropdown-contenedor {
     width: 100%;
     position: relative;
 }
 
-/* El botón principal dentro del header ocupa todo el ancho */
 .dropdown-contenedor > button:first-child{
     width: 100%;
     box-sizing: border-box;
 }
 
-/* Lista del dropdown */
 .dropdown-list {
     background-color: #285801;
     border: 1px solid #124101;
@@ -87,11 +84,9 @@
     padding: 8px 0;
     min-height: 100px;
 
-    /* Animación de apertura */
     animation: fadeSlideDown 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* Scrollbar personalizada (navegadores WebKit) */
 .dropdown-list::-webkit-scrollbar {
     width: 6px;
 }
@@ -128,7 +123,6 @@
     color: #FFFFFF;
 }
 
-/* Overlay con backdrop blur */
 .modal-alineacion-overlay {
     position: fixed;
     inset: 0;
@@ -142,7 +136,23 @@
     animation: fadeIn 0.2s ease-out;
 }
 
-/* Contenedor Modal */
+.cambiar-alineacion {
+    width: 100%;
+    position: relative;
+}
+
+.cambiar-alineacion > button:first-child{
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.modal-titulo {
+    margin: 0;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
 .modal-alineacion-contenedor {
     background-color: #0c1810;
     border: 2px solid #00ff66;
@@ -156,65 +166,13 @@
 }
 
 .modal-alineacion-encabezado {
+    position: relative;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     padding-bottom: 0.5rem;
     margin-bottom: 1rem;
-}
-
-.modal-alineacion-seccion {
-    margin-bottom: 1rem;
-}
-
-.modal-alineacion-seccion h4 {
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-}
-
-.grid-jugadores-modal {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-}
-
-.tarjeta-jugador-modal {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 8px;
-    padding: 8px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    transition: all 0.2s ease;
-}
-
-.tarjeta-jugador-modal:hover {
-    border-color: #00ff66;
-}
-
-.tarjeta-jugador-modal.seleccionado {
-    border-color: #ffcc00;
-    background: rgba(255, 204, 0, 0.15);
-    box-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
-}
-
-.tarjeta-jugador-modal .dorsal {
-    font-weight: bold;
-    font-size: 0.85rem;
-}
-
-.tarjeta-jugador-modal .nombre {
-    font-size: 0.8rem;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
 }
 
 .error-mensaje {
@@ -231,21 +189,16 @@
 }
 
 .boton-cerrar-modal {
+    position: absolute;
+    right: 5px;
+    top: 1px;
     background: transparent;
     border: none;
     color: #aaa;
-    font-size: 1.4rem;
+    font-size: 2rem;
     cursor: pointer;
 }
 
-.boton-cancelar {
-    background: transparent;
-    border: 1px solid #555;
-    color: #fff;
-    padding: 6px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-}
 
 .boton-confirmar-cambio {
     background: #00ff66;

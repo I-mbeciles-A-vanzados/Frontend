@@ -101,8 +101,8 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
     <div className="modal-alineacion-overlay">
       <div className="modal-alineacion-contenedor">
         <div className="modal-alineacion-encabezado">
-          <h3>Cambiar Alineación</h3>
           <button className="boton-cerrar-modal" onClick={onClose}>&times;</button>
+          <h3 className="modal-titulo">Cambiar Alineación</h3>
         </div>
 
         {mensajeError && <p className="error-mensaje">{mensajeError}</p>}
@@ -115,9 +115,6 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
         />
 
         <div className="modal-acciones">
-          <button className="boton-cancelar" onClick={onClose}>
-            Cancelar
-          </button>
           <button
             className="boton-confirmar-cambio"
             onClick={handleConfirmar}
