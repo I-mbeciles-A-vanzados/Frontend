@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Imports Services/Contexts
-import { useFutGameContext, useUserContext, useLigaContext } from '../../Context/createContext';
+import { useFutGameContext, useLigaContext, useUserContext } from '../../Context/createContext';
 import HttpService from "../../Services/HttpService";
 
 // Imports Components
@@ -44,7 +44,9 @@ export default function HomeContainer() {
     const { setAlineacion,
             setLigaClubes,
             setLigaId,
-            setEsCreador
+            setEsCreador,
+            setMinEquipos,
+            setMinEquiposLigaId
     } = useLigaContext();
 
     // Estados para abrir o cerrar los dropdowns
@@ -133,16 +135,20 @@ export default function HomeContainer() {
             if (idLiga) {
                 sessionStorage.setItem("esCreador", "true");
                 sessionStorage.setItem("ligaId", idLiga);
+                sessionStorage.setItem("minEquipos", String(datosLiga.min_equipos));
+                sessionStorage.setItem("minEquiposLigaId", String(idLiga));
 
                 setEsCreador(true);
                 setLigaId(idLiga);
+                setMinEquipos(datosLiga.min_equipos);
+                setMinEquiposLigaId(String(idLiga));
                 setIsModalCrearLigaOpen(false);
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');
 
                 // Nueva pestaña de liga
                 window.open(`/liga/${idLiga}`, '_blank');
-                
+
                 return ligaCreada;
             } else {
                 console.error("La liga se creó pero no se obtuvo su ID.");
@@ -308,11 +314,17 @@ export default function HomeContainer() {
         const token = localStorage.getItem("token");
         await HttpService.unirseLiga(ligaId, datos, token);
 
+        // Se guarda antes de abrir la pestaña para que la nueva la herede
+        sessionStorage.setItem("minEquipos", String(ligaAUnirse?.min_equipos));
+        sessionStorage.setItem("minEquiposLigaId", String(ligaId));
+
         // Nueva pestaña de liga
         window.open(`/liga/${ligaId}`, '_blank');
         setIsModalUnirseLigaOpen(false);
 
-        setLigaId(idLiga);
+        setMinEquipos(ligaAUnirse?.min_equipos ?? null);
+        setMinEquiposLigaId(String(ligaId));
+        setLigaId(ligaId);
         setLigaClubes([{ 
             id: clubInfo.id,
             nombre: clubInfo.nombre,

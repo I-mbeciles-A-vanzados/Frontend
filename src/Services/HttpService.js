@@ -126,6 +126,21 @@ const obtenerClubesLiga = async (token, ligaId) => {
   );
   return clubesLiga.data;
 }
+
+const iniciarLiga = async(ligaId, token) => {
+  const res = await api.put(
+    `/ligas/${ligaId}/iniciar`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+
+  return res.data;
+}
+
 /*
     ========== CLUB ==========
 */
@@ -344,7 +359,8 @@ const HttpService = {
   obtenerLigas,
   unirseLiga,
   obtenerClubesLiga,
-  abandonarLiga
+  abandonarLiga,
+  iniciarLiga
 }
 
 export default HttpService
