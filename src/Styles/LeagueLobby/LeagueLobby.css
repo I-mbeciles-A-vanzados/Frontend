@@ -55,6 +55,33 @@
     transition: all 0.3s ease;
 }
 
+.boton-iniciar-liga {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 140px;
+    height: 50px;
+    padding: 14px 0;
+    background-color: #798f2096;
+    color: #f6ffd0;
+    border: 1px solid rgba(0, 255, 102, 0.2);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.boton-iniciar-liga:hover:not(:disabled) {
+    background-color: #00ff66;
+    color: #0b1a0f;
+}
+
+.boton-iniciar-liga:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 .modal-acciones {
     justify-content: center;
     gap: 16px;

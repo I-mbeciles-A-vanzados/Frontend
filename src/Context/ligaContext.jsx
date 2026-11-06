@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { LigaContext } from "./createContext";
 
 export const LigaContextProv = ({ children }) => {
@@ -13,6 +13,15 @@ export const LigaContextProv = ({ children }) => {
     const [esCreador, setEsCreador] = useState(() => {
         const raw = sessionStorage.getItem("esCreador");
         return raw === "true";
+    });
+
+    const [minEquipos, setMinEquipos] = useState(() => {
+        const raw = sessionStorage.getItem("minEquipos");
+        return raw ? Number(raw) : null;
+    });
+
+    const [minEquiposLigaId, setMinEquiposLigaId] = useState(() => {
+        return sessionStorage.getItem("minEquiposLigaId");
     });
 
     const [alineacion, setAlineacion] = useState(() => {
@@ -45,6 +54,22 @@ export const LigaContextProv = ({ children }) => {
     }, [esCreador]);
 
     useEffect(() => {
+        if (minEquipos !== null) {
+            sessionStorage.setItem("minEquipos", String(minEquipos));
+        } else {
+            sessionStorage.removeItem("minEquipos");
+        }
+    }, [minEquipos]);
+
+    useEffect(() => {
+        if (minEquiposLigaId) {
+            sessionStorage.setItem("minEquiposLigaId", minEquiposLigaId);
+        } else {
+            sessionStorage.removeItem("minEquiposLigaId");
+        }
+    }, [minEquiposLigaId]);
+
+    useEffect(() => {
         if (alineacion) {
             sessionStorage.setItem("alineacion", JSON.stringify(alineacion));
         } else {
@@ -70,6 +95,8 @@ export const LigaContextProv = ({ children }) => {
             value={{
                 ligaId, setLigaId,
                 esCreador, setEsCreador,
+                minEquipos, setMinEquipos,
+                minEquiposLigaId, setMinEquiposLigaId,
                 alineacion, setAlineacion,
                 ligaClubes, setLigaClubes,
                 partidoEnCurso, setPartidoEnCurso
