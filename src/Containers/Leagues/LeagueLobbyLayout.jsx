@@ -1,29 +1,30 @@
-// IMPORT CSSs
-import "./../../Styles/LeagueLobby/LeagueLobby.css"
-import "./../../Styles/LeagueLobby/ClubCard.css"
-import "./../../Styles/LeagueLobby/ClubsLigaList.css"
+import "./../../Styles/LeagueLobby/ClubCard.css";
+import "./../../Styles/LeagueLobby/ClubsLigaList.css";
+import "./../../Styles/LeagueLobby/LeagueLobby.css";
 
-// IMPORT COMPONENTES
 import ClubsLigaList from "./Components/ClubsLigaList";
-import ModalConfirmacion from "./Components/ModalConfirmation.jsx"
+import ModalConfirmacion from "./Components/ModalConfirmation.jsx";
 
 const LeagueLobbyLayout = ({
-                            clubInfo,
-                            comportamientos,
-                            dropdownAbierto,
-                            handlerDropdownComportamientos,
-                            ligaClubes,
-                            abandonarLigaClick,
-                            modalAbandonarAbierto,
-                            cerrarModalAbandonar,
-                            confirmarAbandonar,
-                            esCreador,
-                          }) => {
+  clubInfo,
+  comportamientos,
+  dropdownAbierto,
+  handlerDropdownComportamientos,
+  ligaClubes,
+  abandonarLigaClick,
+  modalAbandonarAbierto,
+  cerrarModalAbandonar,
+  confirmarAbandonar,
+  esCreador,
+  iniciarLigaClick,
+  puedeIniciar,
+}) => {
 
   return (
     <div className="fondo-lobby-liga">
       <div className="lado-izquierdo">
         <div className="club">
+
           {/* avatar y logo*/}
             <>
               <img
@@ -32,6 +33,7 @@ const LeagueLobbyLayout = ({
               />
               <h1 className="club-nombre">{clubInfo.nombre}</h1>
             </>
+
           {/* abrir comportamientos */}
           <div className="dropdown-contenedor">
             <button
@@ -39,7 +41,8 @@ const LeagueLobbyLayout = ({
               onClick={handlerDropdownComportamientos}
             >
               Comportamientos
-            </button>  
+            </button>
+
             {/* lista de comportamientos abierta */}
             {dropdownAbierto && (
               <ul className="dropdown-list">
@@ -58,7 +61,19 @@ const LeagueLobbyLayout = ({
             )}
           </div>
         </div>
-        {/* no muestra el boton al creador */}
+
+        {/* Botón para iniciar la liga */}
+        {esCreador && (
+          <button
+            type="button"
+            className="boton-iniciar-liga"
+            onClick={iniciarLigaClick}
+            disabled={!puedeIniciar}
+          >
+            Iniciar Liga
+          </button>
+        )}
+
         {!esCreador && (
           <button
               type="button"
@@ -68,6 +83,7 @@ const LeagueLobbyLayout = ({
             Abandonar
           </button>
         )}
+
         <ModalConfirmacion
           isOpen={modalAbandonarAbierto}
           onClose={cerrarModalAbandonar}
@@ -78,6 +94,7 @@ const LeagueLobbyLayout = ({
           textoBotonCancelar="Cancelar"
         />
       </div>
+
       <ClubsLigaList
         clubesLiga = {ligaClubes}
       />

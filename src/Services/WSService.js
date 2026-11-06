@@ -58,10 +58,12 @@ const createWSService = () => {
         try {
           const data = JSON.parse(event.data);
           console.log('[WS Mensaje Recibido]:', data);
-        // El backend envía { "evento": "nombre", ...resto }
-        // Se emite con el nombre del evento y se pasa el objeto completo al listener.
-          if (data && data.evento) {
-            emit(data.evento, data);
+          // El backend envía { "event": "nombre", ...resto }
+          // Se emite con el nombre del evento y se pasa el objeto completo al listener.
+          // Se hace la validación de event o evento por problemas del backend que a veces envía "event" y otras "evento".
+          const nombreEvento = data && (data.event ?? data.evento);
+          if (nombreEvento) {
+            emit(nombreEvento, data);
           } else {
             emit('message', data);
           }
@@ -136,6 +138,6 @@ const createWSService = () => {
 };
 
 export {
-    createWSService
+  createWSService
 };
 

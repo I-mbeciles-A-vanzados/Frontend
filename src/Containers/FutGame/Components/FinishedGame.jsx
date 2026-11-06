@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import '../../../Styles/FutGame/FinishedGame.css';
 
 export default function ModalFinPartido({ datosFinPartido, onClose }) {
   if (!datosFinPartido) {

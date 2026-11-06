@@ -1,16 +1,35 @@
-import ClubInfo from "./ClubInfo";
-import ModalFinPartido from "./FinishedGame";
+import { useEffect, useState } from "react";
 
-export default function FutGameLayout({clubDer, clubIzq,
-                                      golesPorClub = {},
-                                      comportamientos, onCambiarComportamiento,
-                                      currentClubId,
-                                      canvasRef,
-                                      datosFinPartido,
-                                      onCerrarModalFP,
-                                      timer = {}
-                                      }) {
-  
+import ClubInfo from "./Components/ClubInfo";
+import Pausa from "./Components/Pause.jsx";
+import ModalFinPartido from "./Components/FinishedGame";
+import ModalChangePlayers from "./Components/ModalChangePlayers";
+import ModalChangeHalftime from "./Components/ModalChangeHalftime";
+
+import '../../Styles/FutGame/ClubInfo.css';
+import '../../Styles/FutGame/FinishedGame.css';
+import '../../Styles/FutGame/FutGame.css';
+import '../../Styles/FutGame/Header.css';
+import '../../Styles/FutGame/ModalChangePlayers.css';
+import '../../Styles/FutGame/ModalChangesHalftime.css';
+import '../../Styles/FutGame/Pause.css';
+
+export default function FutGameLayout({
+  currentClubId,
+  clubDer, clubIzq,
+  golesPorClub = {},
+  comportamientos,
+  onCambiarComportamiento,
+  handleConfirmarCambio,
+  canvasRef,
+  datosFinPartido,
+  onCerrarModalFP,
+  timer = {},
+  cambiosEntretiempo,
+  clubPropio,
+  clubRival,
+}) {
+
   const { tiempoFormateado = "00:00", estadoPartido } = timer;
 
   if (!clubDer || !clubIzq) {
@@ -20,8 +39,25 @@ export default function FutGameLayout({clubDer, clubIzq,
       </div>
     );
   }
+  const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null); // {id, seleccion_partido_id, dorsal, nombre}
+  const [isOpenModalChangePlayers, setIsOpenModalChangePlayers] = useState(null);
+
+  const [cambioPendiente, setCambioPendiente] = useState(null); // {titularId, suplenteId}
+
+  useEffect(() => {
+    setCambioPendiente(null);
+  }, [clubIzq, clubDer]);
+
+  const suplentesDelClub = clubIzq.jugadoresTitulares?.some(j => j.id === jugadorSeleccionado?.id)
+    ? clubIzq.jugadoresSuplentes
+    : clubDer.jugadoresSuplentes;
+
   return (
     <div className="sett-container body-font">
+      {/* POPUP DE PAUSA (3 SEGUNDOS) */}
+      <Pausa
+        timer = {timer}
+      />
       {/* HEADER */}
       <header className="sett-header">
         <a href="#" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
@@ -85,15 +121,20 @@ export default function FutGameLayout({clubDer, clubIzq,
 
       {/* MAIN GRID */}
       <main className="sett-main-grid">
-        {/* LEFT CLUB INFO */}
+        {/* IZQ CLUB INFO */}
         <ClubInfo
           nombreClub = {clubIzq.nombre}
           clubId = {clubIzq.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
-          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubIzq.jugadoresTitulares}
           jugadoresSuplentes = {clubIzq.jugadoresSuplentes}
+          onCambiarComportamiento = {onCambiarComportamiento}
+          onPedirCambio = {(jugador) => {
+                  setJugadorSeleccionado(jugador);
+                  setIsOpenModalChangePlayers(true);
+                }}
+          cambioPendiente={cambioPendiente}
           isClubDerecha = {false}
         />
 
@@ -128,20 +169,45 @@ export default function FutGameLayout({clubDer, clubIzq,
             }}
           />
         </div>
+        {/* DER CLUB INFO */}
         <ClubInfo
           nombreClub = {clubDer.nombre}
           clubId = {clubDer.id}
           currentClubId = {currentClubId}
           comportamientos = {comportamientos}
-          onCambiarComportamiento = {onCambiarComportamiento}
           jugadoresTitulares = {clubDer.jugadoresTitulares}
           jugadoresSuplentes = {clubDer.jugadoresSuplentes}
+          onCambiarComportamiento = {onCambiarComportamiento}
+          onPedirCambio = {(jugador) => {
+                            setJugadorSeleccionado(jugador);
+                            setIsOpenModalChangePlayers(true);
+                          }}
+          cambioPendiente={cambioPendiente}
           isClubDerecha = {true}
         />
       </main>
       {/* FOOTER */}
       <footer className="sett-footer">
       </footer>
+
+      <ModalChangePlayers
+        isClubDer = {clubDer.jugadoresTitulares?.some(j => j.id === jugadorSeleccionado?.id)}
+        isOpen = {isOpenModalChangePlayers}
+        onClose = {() => { setIsOpenModalChangePlayers(false) }}
+        jugadorTitular = {jugadorSeleccionado}
+        jugadoresSuplentes = {suplentesDelClub}
+        onConfirmarCambio={(titularSelId, suplenteSelId, titularId, suplenteId) => {
+          setCambioPendiente({ titularId, suplenteId });
+          handleConfirmarCambio(titularSelId, suplenteSelId);
+        }}
+      />
+
+      <ModalChangeHalftime
+        cambiosEntretiempo = {cambiosEntretiempo}
+        clubPropio = {clubPropio}
+        clubRival = {clubRival}
+        clubDer = {clubDer}
+      />
 
       <ModalFinPartido
         datosFinPartido = {datosFinPartido}

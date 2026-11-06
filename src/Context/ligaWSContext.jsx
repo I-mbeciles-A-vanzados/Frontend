@@ -1,11 +1,12 @@
-import { useEffect, useState, useCallback } from "react";
-import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
-import { useLigaContext, LigaWSContext } from './createContext';
+import { LigaWSContext, useLigaContext } from './createContext';
 
 export const LigaWSProv = ({ children }) => {
     const location = useLocation();
+    const navigate = useNavigate();
 
     const { ligaId, setLigaId, setLigaClubes } = useLigaContext();
     const [ligaWSocketService] = useState(() => createWSService());
@@ -27,8 +28,15 @@ export const LigaWSProv = ({ children }) => {
             ]);
         }
 
+        const handleLigaIniciada = () => {
+            navigate('/lobby/liga');
+        }
+
         // Suscripción a eventos si es necesario
         ligaWSocketService.on('union', handleClubUnido);
+
+        // Suscripción al evento de liga iniciada
+        ligaWSocketService.on('liga_iniciada', handleLigaIniciada);
 
         // Conectamos el WebSocket
         ligaWSocketService.connect(`ws/ligas/${ligaId}`);
@@ -36,9 +44,10 @@ export const LigaWSProv = ({ children }) => {
         return () => {
             // Limpieza al desmontar o cambiar de liga
             ligaWSocketService.off('union', handleClubUnido);
+            ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.disconnect();
         };
-    }, [ligaId, ligaWSocketService]);
+    }, [ligaId, ligaWSocketService, navigate]);
 
     const conectarLiga = useCallback((id) => {
         if (!id) return;

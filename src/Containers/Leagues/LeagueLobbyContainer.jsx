@@ -1,61 +1,68 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from 'react-router-dom';
 
-import { useUserContext, useLigaContext, useLigaWSContext } from '../../Context/createContext';
+import { useLigaContext, useLigaWSContext, useUserContext } from '../../Context/createContext';
 
 import HttpService from "../../Services/HttpService";
 import LeagueLobbyLayout from "./LeagueLobbyLayout";
 
 const LeagueLobbyContainer = () => {
 
-    // Datos del usuario y del club activo.
-    const {
-        token,
-        clubInfo,
-        comportamientos,
-    } = useUserContext();
+  // Datos del usuario y del club activo.
+  const {
+    token,
+    clubInfo,
+    comportamientos,
+  } = useUserContext();
 
-  const { esCreador } = useLigaContext();
+  const {
+    esCreador,
+    minEquipos,
+    minEquiposLigaId,
+  } = useLigaContext();
 
-    const { ligaId } = useParams();
-    const { conectarLiga } = useLigaWSContext();
-    const { ligaClubes, setLigaClubes } = useLigaContext();
+  const { ligaId } = useParams();
+  const { conectarLiga } = useLigaWSContext();
+  const { ligaClubes, setLigaClubes } = useLigaContext();
 
-    useEffect(() => {
-        if (ligaId) {
-            conectarLiga(ligaId);
-        }
-    }, [ligaId, conectarLiga]);
+  useEffect(() => {
+    if (ligaId) {
+      conectarLiga(ligaId);
+    }
+  }, [ligaId, conectarLiga]);
 
-    // USEEFFECT DATOS INICIALES
-    useEffect(() => {
-        const cargarDatos = async () => {
-            try {
-                const token = localStorage.getItem("token");
-                const clubesLiga = await HttpService.obtenerClubesLiga(token, ligaId)
+  const minEquiposValido =
+    minEquipos != null && String(minEquiposLigaId) == String(ligaId);
 
-                setLigaClubes(clubesLiga.clubes_liga)
+  const puedeIniciar = minEquiposValido && ligaClubes.length >= minEquipos;
 
-            } catch (e) {
-                console.error("Error al cargar datos liga", e)
-            }
-        }
-        cargarDatos()
-    }, [])
+  // useEffect para cargar los datos de la liga al montar el componente
+  useEffect(() => {
+    const cargarDatos = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const clubesLiga = await HttpService.obtenerClubesLiga(token, ligaId)
 
-  
+        setLigaClubes(clubesLiga.clubes_liga)
+      } catch (e) {
+        console.error("Error al cargar datos liga", e)
+      }
+    }
+
+    cargarDatos()
+  }, [])
+
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [modalAbandonarAbierto, setModalAbandonarAbierto] = useState(false);
   const handleAbrirModal = () => setModalAbandonarAbierto(true);
   const handleCerrarModal = () => setModalAbandonarAbierto(false);
 
     // Abre o cierra la lista de comportamientos
-    const handlerDropdownComportamientos = async () => {
-        setDropdownAbierto(!dropdownAbierto)
-    }
+  const handlerDropdownComportamientos = async () => {
+    setDropdownAbierto(!dropdownAbierto)
+  }
 
   const handleConfirmarAbandonar = async () => {
-
     try {
       const clubId = clubInfo?.id
 
@@ -63,30 +70,40 @@ const LeagueLobbyContainer = () => {
 
       setModalAbandonarAbierto(false);
       window.close();
-
     } catch (error) {
-        const mensajeServidor =
-          error.response?.data?.detail ||
-          "Error al intentar abandonar la liga";
+      const mensajeServidor =
+        error.response?.data?.detail ||
+        "Error al intentar abandonar la liga";
 
-        console.error("Detalle de error:", mensajeServidor);
-      }
+      console.error("Detalle de error:", mensajeServidor);
+    }
   };
 
-    return (
-        <LeagueLobbyLayout
-        clubInfo={clubInfo}
-        comportamientos={comportamientos}
-        dropdownAbierto={dropdownAbierto}
-        handlerDropdownComportamientos={handlerDropdownComportamientos}
-        ligaClubes={ligaClubes}
-        abandonarLigaClick={handleAbrirModal}
-        modalAbandonarAbierto={modalAbandonarAbierto}
-        cerrarModalAbandonar={handleCerrarModal}
-        confirmarAbandonar={handleConfirmarAbandonar}
-        esCreador={esCreador}
-      /> 
-    );
+  // Función para iniciar la liga
+  const handleIniciarLiga = async () => {
+    try{
+      await HttpService.iniciarLiga(ligaId, token)
+    } catch (error) {
+      console.error("Error al intentar iniciar la liga:", error);
+    }
+  }
+
+  return (
+    <LeagueLobbyLayout
+      clubInfo={clubInfo}
+      comportamientos={comportamientos}
+      dropdownAbierto={dropdownAbierto}
+      handlerDropdownComportamientos={handlerDropdownComportamientos}
+      ligaClubes={ligaClubes}
+      abandonarLigaClick={handleAbrirModal}
+      modalAbandonarAbierto={modalAbandonarAbierto}
+      cerrarModalAbandonar={handleCerrarModal}
+      confirmarAbandonar={handleConfirmarAbandonar}
+      esCreador={esCreador}
+      iniciarLigaClick={handleIniciarLiga}
+      puedeIniciar={puedeIniciar}
+    />
+  );
 }
 
 export default LeagueLobbyContainer;

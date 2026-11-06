@@ -139,6 +139,19 @@ const obtenerFixture = async(ligaId, token) => {
   return res.data;
 }
 
+const iniciarLiga = async(ligaId, token) => {
+  const res = await api.put(
+    `/ligas/${ligaId}/iniciar`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data;
+}
+
 /*
     ========== CLUB ==========
 */
@@ -221,6 +234,16 @@ const obtenerJugadores = async (club_id, token) => {
   return res.data;
 }
 
+const crearJugador = async (club_id, jugadorData, token) => {
+  // Obtenemos el token del localStorage, si no se pasa como parametro => se busca en el localStorage
+  // typeof localStorage !== "undefined" para que los test unitarios funcionen.
+  const authToken = token || (typeof localStorage !== "undefined" ? localStorage.getItem("token") : null);
+  const config = authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {};
+
+  const res = await api.post(`/club/${club_id}/jugadores`, jugadorData, config);
+  return res.data;
+}
+
 /*
     ========== PARTIDO ==========
 */
@@ -264,14 +287,21 @@ const modificarComportamientoPartido = async (partidoId, jugadorId, idComportami
   return res.data;
 }
 
-const crearJugador = async (club_id, jugadorData, token) => {
-  // Obtenemos el token del localStorage, si no se pasa como parametro => se busca en el localStorage
-  // typeof localStorage !== "undefined" para que los test unitarios funcionen.
-  const authToken = token || (typeof localStorage !== "undefined" ? localStorage.getItem("token") : null);
-  const config = authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {};
-
-  const res = await api.post(`/club/${club_id}/jugadores`, jugadorData, config);
-  return res.data;
+const pedirCambio = async(token, partidoId, titularId, suplenteId) => {
+  console.log("LLAMADA END", token, partidoId, titularId, suplenteId)
+  const res = await api.put(
+    `/partidos/${partidoId}/cambio`,
+    {
+      titular: titularId,
+      suplente: suplenteId
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data
 }
 
 /*
@@ -320,7 +350,6 @@ const aceptarInvitacion = async (partidoId, titulares, suplentes, token) => {
   return res.data;
 };
 
-
 const HttpService = {
   registrarUsuario,
   registrarClub,
@@ -334,6 +363,7 @@ const HttpService = {
   crearJugador,
   crearComportamiento,
   modificarComportamientoPartido,
+  pedirCambio,
   rechazarInvitacion,
   aceptarInvitacion,
   obtenerListaClubes,
@@ -341,7 +371,8 @@ const HttpService = {
   unirseLiga,
   obtenerClubesLiga,
   abandonarLiga,
-  obtenerFixture
+  obtenerFixture,
+  iniciarLiga
 }
 
 export default HttpService

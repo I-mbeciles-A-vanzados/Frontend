@@ -2,28 +2,33 @@ import { useEffect, useRef } from 'react';
 import { useFutGameContext, useFutGameWSContext, useUserContext } from '../../Context/createContext';
 import HttpService from '../../Services/HttpService';
 
-import '../../Styles/FutGame/FinishedGame.css';
-import '../../Styles/FutGame/Header.css';
-import '../../Styles/FutGame/FutGame.css';
-import FutGameLayout from "./Components/FutGameLayout";
+import FutGameLayout from "./FutGameLayout";
 
 export default function Partido() {
-    const { clubInfo, comportamientos } = useUserContext();
+    const { token, clubInfo, comportamientos } = useUserContext();
     const { clubDer, clubIzq,
             golesPorClub,
             datosFinPartido, setDatosFinPartido,
             partidoId
     } = useFutGameContext();
 
-    const { posicionesPartido, timer } = useFutGameWSContext();
+    const { posicionesPartido, timer, cambiosEntretiempo } = useFutGameWSContext();
 
     const canvasRef = useRef(null);
 
     const cambiarComportamiento = async (jugadorId, comportamientoId) => {
-        const token = localStorage.getItem("token");
         const respuesta = await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
         console.log("Comportamiento cambiado:", respuesta);
     };
+
+    const handleConfirmarCambio = async (titularId, suplenteId) => {
+        try{
+            await HttpService.pedirCambio(token, partidoId, titularId, suplenteId);
+        }
+        catch (e){
+            console.error("Error al pedir cambio", e);
+        }
+    }
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -59,7 +64,9 @@ export default function Partido() {
                 }
             }
 
-            if (Array.isArray(partidoPosiciones?.jugadores)) {
+            if (timer?.estadoPartido !== 'PAUSADO' &&
+                Array.isArray(partidoPosiciones?.jugadores)) {
+
                 partidoPosiciones.jugadores.forEach((jugador) => {
                     if (Number.isFinite(jugador.targetX) && Number.isFinite(jugador.targetY)) {
                         jugador.x = Number.isFinite(jugador.x)
@@ -110,20 +117,28 @@ export default function Partido() {
 
         render();
         return () => cancelAnimationFrame(frameAnimacionId);
-    }, [posicionesPartido, clubDer, clubIzq]);
+    }, [posicionesPartido, clubDer, clubIzq, timer?.estadoPartido]);
+
+    // Determinamos cuál es el club propio y cuál es el rival según la posición del club en la cancha
+    const clubPropio = String(clubDer?.id) === String(clubInfo?.id) ? clubDer : clubIzq;
+    const clubRival = clubPropio === clubIzq ? clubDer : clubIzq;
 
     return (
         <FutGameLayout
-            canvasRef={canvasRef}
+            currentClubId = {clubInfo?.id}
+            clubPropio = {clubPropio}
+            clubRival = {clubRival}
             clubDer = {clubDer}
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
             comportamientos = {comportamientos}
             onCambiarComportamiento = {cambiarComportamiento}
-            currentClubId = {clubInfo?.id}
+            handleConfirmarCambio = {handleConfirmarCambio}
+            canvasRef={canvasRef}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
             timer = {timer}
+            cambiosEntretiempo = {cambiosEntretiempo}
         />
     );
 }
