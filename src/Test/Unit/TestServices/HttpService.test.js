@@ -394,6 +394,44 @@ describe('HttpService.obtenerClubesLiga', () => {
   });
 });
 
+describe('HttpService.obtenerFixture', () => {
+  it('pega a GET /ligas/{ligaId}/fixture con el token en headers y retorna el fixture', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const respuestaMock = {
+      liga_id: 123,
+      fechas: [
+        {
+          numero_fecha: 1,
+          partidos: [
+            { partido_id: 10, club_creador_id: 1, club_invitado_id: 2, estado: 'PENDIENTE' },
+          ],
+        },
+      ],
+    };
+
+    mockGet.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.obtenerFixture(ligaId, token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/fixture`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si la solicitud al backend falla', async () => {
+    const errorMock = new Error('Error al obtener el fixture');
+
+    mockGet.mockRejectedValue(errorMock);
+
+    await expect(HttpService.obtenerFixture('123', 'token')).rejects.toThrow(
+      'Error al obtener el fixture'
+    );
+  });
+});
+
 describe('HttpService.iniciarLiga', () => {
   it('pega a PUT /ligas/{ligaId}/iniciar con el token en headers', async () => {
     const token = 'token';
