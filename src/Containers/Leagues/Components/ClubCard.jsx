@@ -1,11 +1,18 @@
+import { useState } from "react";
+import CambiarAlineacion from "./ChangeLineup.jsx"
+
 const TarjetaClub = ({
                   clubInfo,
                   comportamientos,
                   dropdownAbierto,
                   handlerDropdownComportamientos
                   }) => {
-  return (
+  
+  const [modalAlineacionAbierto, setModalAlineacionAbierto] = useState(false);
+  const handleAbrirModalAlineacion = () => setModalAlineacionAbierto(true);
+  const handleCerrarModalAlineacion = () => setModalAlineacionAbierto(false);
 
+  return (
     <div className="club">
       {/* avatar y logo*/}
       <>
@@ -18,7 +25,7 @@ const TarjetaClub = ({
       {/* abrir comportamientos */}
       <div className="dropdown-contenedor">
         <button
-          className="btn-comportamientos"
+          className="boton-en-tarjeta-club"
           onClick={handlerDropdownComportamientos}
         >
           Comportamientos
@@ -40,6 +47,21 @@ const TarjetaClub = ({
           </ul>
         )}
       </div>
+      <div className="cambiar-alineacion">
+        <button
+          type="button"
+          className="boton-en-tarjeta-club"
+          onClick={handleAbrirModalAlineacion}
+        >
+          Cambiar Alineación
+        </button>  
+      </div>
+
+      {/* Modal renderizado pasando el estado y la función para cerrarlo */}
+      <CambiarAlineacion
+        isOpen={modalAlineacionAbierto}
+        onClose={handleCerrarModalAlineacion}
+      />
     </div>
   )
 }

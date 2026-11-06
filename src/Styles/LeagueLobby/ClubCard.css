@@ -44,7 +44,7 @@
 }
 
 /* --- Botones --- */
-.btn-comportamientos {
+.boton-en-tarjeta-club {
     padding: 14px 0;
     border: 1px solid #ccff00b0;
     border-radius: 12px;
@@ -58,7 +58,7 @@
     transition: all 0.3s ease;
 }
 
-.btn-comportamientos:hover {
+.boton-en-tarjeta-club:hover {
     background-color: #92eb25;
     color: #305800c0;
 }
@@ -126,4 +126,139 @@
 .lista-item:hover {
     background-color: #3d8601;
     color: #FFFFFF;
+}
+
+/* Overlay con backdrop blur */
+.modal-alineacion-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* Contenedor Modal */
+.modal-alineacion-contenedor {
+    background-color: #0c1810;
+    border: 2px solid #00ff66;
+    border-radius: 14px;
+    padding: 1.5rem;
+    width: 90%;
+    max-width: 480px;
+    box-shadow: 0 0 20px rgba(0, 255, 102, 0.2);
+    color: #ffffff;
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-alineacion-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.modal-alineacion-seccion {
+    margin-bottom: 1rem;
+}
+
+.modal-alineacion-seccion h4 {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.grid-jugadores-modal {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.tarjeta-jugador-modal {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.2s ease;
+}
+
+.tarjeta-jugador-modal:hover {
+    border-color: #00ff66;
+}
+
+.tarjeta-jugador-modal.seleccionado {
+    border-color: #ffcc00;
+    background: rgba(255, 204, 0, 0.15);
+    box-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
+}
+
+.tarjeta-jugador-modal .dorsal {
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.tarjeta-jugador-modal .nombre {
+    font-size: 0.8rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.error-mensaje {
+    color: #ff4d4d;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.boton-cerrar-modal {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.boton-cancelar {
+    background: transparent;
+    border: 1px solid #555;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.boton-confirmar-cambio {
+    background: #00ff66;
+    color: #000;
+    font-weight: bold;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.boton-confirmar-cambio:disabled {
+    background: #333;
+    color: #777;
+    cursor: not-allowed;
 }
