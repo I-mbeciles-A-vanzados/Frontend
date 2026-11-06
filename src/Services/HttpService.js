@@ -128,7 +128,7 @@ const obtenerClubesLiga = async (token, ligaId) => {
 }
 
 const iniciarLiga = async(ligaId, token) => {
-  const res = await api.post(
+  const res = await api.put(
     `/ligas/${ligaId}/iniciar`,
     {},
     {
