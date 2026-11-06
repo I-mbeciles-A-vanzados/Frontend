@@ -17,7 +17,7 @@ export default function ModalLeagueJoin({
     jugadores = [],
     comportamientos = [],
 }) {
-    const { setAlineacion } = useLigaContext;
+    const { setAlineacion } = useLigaContext();
 
     const [selection, setSelection] = useState({
         titularesIds: [],

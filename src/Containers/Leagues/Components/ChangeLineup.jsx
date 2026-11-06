@@ -4,7 +4,7 @@ import HttpService from "../../../Services/HttpService.js";
 import { useLigaContext, useUserContext } from "../../../Context/createContext.jsx";
 
 const CambiarAlineacion = ({ isOpen, onClose }) => {
-  const { ligaId, alineacion, setAlineacion } = useLigaContext();
+  const { ligaId, alineacion, setAlineacion, partidoEnCurso  } = useLigaContext();
   const { clubInfo, comportamientos, token, jugadores } = useUserContext();
 
   const [seleccionar, setSeleccionar] = useState({
@@ -97,6 +97,8 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
       }
   };
 
+  const botonDeshabilitado = !seleccionar?.isFormValid || guardando || partidoEnCurso;
+
   return (
     <div className="modal-alineacion-overlay">
       <div className="modal-alineacion-contenedor">
@@ -114,13 +116,13 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
           onSelectionChange={setSeleccionar}
         />
 
-        <div className="modal-acciones">
+        <div className="modal-confirmar-abandonar">
           <button
             className="boton-confirmar-cambio"
             onClick={handleConfirmar}
-            disabled={!seleccionar?.isFormValid}
+            disabled={botonDeshabilitado}
           >
-            Cambiar
+            {partidoEnCurso ? "Partido en curso" : "Cambiar"}
           </button>
         </div>
       </div>

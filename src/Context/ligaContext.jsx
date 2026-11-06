@@ -25,11 +25,18 @@ export const LigaContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : [];
     });
 
+    const [partidoEnCurso, setPartidoEnCurso] = useState(() => {
+        const raw = sessionStorage.getItem("partidoEnCurso");
+        return raw === "true";
+    });
+
     useEffect(() => {
         if (ligaId) {
             sessionStorage.setItem("ligaId", ligaId);
         } else {
             sessionStorage.removeItem("ligaId");
+            sessionStorage.removeItem("esCreador");
+            setEsCreador(false);
         }
     }, [ligaId]);
 
@@ -53,6 +60,10 @@ export const LigaContextProv = ({ children }) => {
         }
     }, [ligaClubes]);
 
+    useEffect(() => {
+        sessionStorage.setItem("partidoEnCurso", String(partidoEnCurso));
+    }, [partidoEnCurso]);
+
 
     return (
         <LigaContext.Provider
@@ -60,7 +71,8 @@ export const LigaContextProv = ({ children }) => {
                 ligaId, setLigaId,
                 esCreador, setEsCreador,
                 alineacion, setAlineacion,
-                ligaClubes, setLigaClubes
+                ligaClubes, setLigaClubes,
+                partidoEnCurso, setPartidoEnCurso
             }}
         >
             {children}

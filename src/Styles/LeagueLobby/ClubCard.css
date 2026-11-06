@@ -181,9 +181,16 @@
     margin-bottom: 0.5rem;
 }
 
-.modal-acciones {
+.modal-confirmar-abandonar {
     display: flex;
     justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content:center;
     gap: 10px;
     margin-top: 1rem;
 }
@@ -204,8 +211,9 @@
     background: #00ff66;
     color: #000;
     font-weight: bold;
+    font-size: 1.1rem;
     border: none;
-    padding: 6px 16px;
+    padding: 12px 20px;
     border-radius: 6px;
     cursor: pointer;
 }
