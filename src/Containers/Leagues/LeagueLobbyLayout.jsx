@@ -3,7 +3,8 @@ import "./../../Styles/LeagueLobby/ClubsLigaList.css";
 import "./../../Styles/LeagueLobby/LeagueLobby.css";
 
 import ClubsLigaList from "./Components/ClubsLigaList";
-import ModalConfirmacion from "./Components/ModalConfirmation.jsx";
+import ModalConfirmacion from "./Components/ModalConfirmation.jsx"
+import TarjetaClub from "./Components/ClubCard.jsx"
 
 const LeagueLobbyLayout = ({
   clubInfo,
@@ -23,57 +24,14 @@ const LeagueLobbyLayout = ({
   return (
     <div className="fondo-lobby-liga">
       <div className="lado-izquierdo">
-        <div className="club">
+        <TarjetaClub
+          clubInfo = {clubInfo}
+          comportamientos = {comportamientos}
+          dropdownAbierto = {dropdownAbierto}
+          handlerDropdownComportamientos = {handlerDropdownComportamientos}
+        />
 
-          {/* avatar y logo*/}
-            <>
-              <img
-              className="club-img"
-              src={clubInfo.logo}
-              />
-              <h1 className="club-nombre">{clubInfo.nombre}</h1>
-            </>
-
-          {/* abrir comportamientos */}
-          <div className="dropdown-contenedor">
-            <button
-              className="btn-comportamientos"
-              onClick={handlerDropdownComportamientos}
-            >
-              Comportamientos
-            </button>
-
-            {/* lista de comportamientos abierta */}
-            {dropdownAbierto && (
-              <ul className="dropdown-list">
-                {comportamientos && (
-                  // mapeamos y mostramos los comportamientos
-                  comportamientos.map((item) => (
-                    <li
-                      key={item.comportamiento_id}
-                      className="lista-item"
-                    >
-                      {item.nombre}
-                    </li>
-                  ))
-                )}
-              </ul>
-            )}
-          </div>
-        </div>
-
-        {/* Botón para iniciar la liga */}
-        {esCreador && (
-          <button
-            type="button"
-            className="boton-iniciar-liga"
-            onClick={iniciarLigaClick}
-            disabled={!puedeIniciar}
-          >
-            Iniciar Liga
-          </button>
-        )}
-
+        {/* no muestra el boton al creador */}
         {!esCreador && (
           <button
               type="button"
@@ -94,12 +52,25 @@ const LeagueLobbyLayout = ({
           textoBotonCancelar="Cancelar"
         />
       </div>
-
-      <ClubsLigaList
-        clubesLiga = {ligaClubes}
-      />
+      <div className="lado-derecho">
+        <ClubsLigaList
+          clubesLiga = {ligaClubes}
+          isLigaIniciada = {false}
+        />
+        {/* Botón para iniciar la liga */}
+        {esCreador && (
+          <button
+            type="button"
+            className="boton-iniciar-liga"
+            onClick={iniciarLigaClick}
+            disabled={!puedeIniciar}
+          >
+            Iniciar Liga
+          </button>
+        )}
+      </div>
     </div>
-    );
+  );
 };
 
 export default LeagueLobbyLayout;

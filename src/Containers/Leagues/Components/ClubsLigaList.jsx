@@ -1,12 +1,12 @@
 /*
     Componente que renderiza la lista de clubes en una liga, pasados por parametro como una lista de objetos
 */
-export default function ClubsLigaList({ clubesLiga }) {
+export default function ClubsLigaList({ clubesLiga, isLigaIniciada }) {
     if (!clubesLiga) return null;
 
     return (
-        <div className="clubs-liga-list-container">
-            <h2 className="title-list">CLUBES PARTICIPANTES</h2>
+        <div className={`${isLigaIniciada ? 'clubs-liga-iniciada-list-container' : 'clubs-liga-list-container'}`}>
+            <h2 className="title-clubs-list">CLUBES PARTICIPANTES</h2>
 
             <div className="clubs-liga-list">
                 {clubesLiga.map((club) => {

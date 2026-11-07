@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useContext } from 'react';
 
-import { LigaContextProv } from '../../../Context/ligaContext.jsx'; // Ajustá la ruta según tu proyecto
+import { LigaContextProv } from '../../../Context/ligaContext.jsx';
 import { LigaContext } from '../../../Context/createContext';
 
 const useLigaContext = () => useContext(LigaContext);
@@ -16,12 +16,16 @@ describe('LigaContextProv', () => {
     });
 
     describe('Inicialización de estado desde sessionStorage', () => {
-        it('inicializa los estados en null cuando sessionStorage está vacío', () => {
+        it('inicializa los estados por defecto cuando sessionStorage está vacío', () => {
             const { result } = renderHook(() => useLigaContext(), { wrapper });
 
             expect(result.current.ligaId).toBeNull();
+            expect(result.current.esCreador).toBe(false);
+            expect(result.current.minEquipos).toBeNull();
+            expect(result.current.minEquiposLigaId).toBeNull();
             expect(result.current.alineacion).toEqual([]);
             expect(result.current.ligaClubes).toEqual([]);
+            expect(result.current.partidoEnCurso).toBe(false);
         });
 
         it('setea ligaId cuando cambia en sessionStorage', () => {
@@ -40,7 +44,32 @@ describe('LigaContextProv', () => {
             expect(result.current.ligaId).toBeNull();
         });
 
-        it('setea alineacion y ligaClubes', () => {
+        it('inicializa esCreador como true si sessionStorage guarda "true" y existe un ligaId', () => {
+            sessionStorage.setItem('ligaId', '123');
+            sessionStorage.setItem('esCreador', 'true');
+
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            expect(result.current.esCreador).toBe(true);
+        });
+
+        it('inicializa minEquipos formateado como número', () => {
+            sessionStorage.setItem('minEquipos', '4');
+
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            expect(result.current.minEquipos).toBe(4);
+        });
+
+        it('inicializa minEquiposLigaId desde sessionStorage', () => {
+            sessionStorage.setItem('minEquiposLigaId', 'liga-456');
+
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            expect(result.current.minEquiposLigaId).toBe('liga-456');
+        });
+
+        it('setea alineacion y ligaClubes desde sessionStorage', () => {
             const mockAlineacion = {
                 titulares: [
                     { id_jugador: 10, id_comportamiento: 2 },
@@ -63,18 +92,28 @@ describe('LigaContextProv', () => {
             expect(result.current.alineacion.suplentes).toHaveLength(2);
             expect(result.current.ligaClubes).toEqual(mockLigaClubes);
         });
+
+        it('inicializa partidoEnCurso como true si sessionStorage guarda "true"', () => {
+            sessionStorage.setItem('partidoEnCurso', 'true');
+
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            expect(result.current.partidoEnCurso).toBe(true);
+        });
     });
 
     describe('Sincronización de useEffects con sessionStorage', () => {
-        it('guarda ligaId en sessionStorage al actualizarlo y lo elimina al setearlo en null', () => {
+        it('guarda ligaId en sessionStorage al actualizarlo y resetea esCreador al setearlo en null', () => {
             const { result } = renderHook(() => useLigaContext(), { wrapper });
 
             act(() => {
+                result.current.setEsCreador(true);
                 result.current.setLigaId('999');
             });
 
             expect(sessionStorage.getItem('ligaId')).toBe('999');
             expect(result.current.ligaId).toBe('999');
+            expect(sessionStorage.getItem('esCreador')).toBe('true');
 
             act(() => {
                 result.current.setLigaId(null);
@@ -82,6 +121,62 @@ describe('LigaContextProv', () => {
 
             expect(sessionStorage.getItem('ligaId')).toBeNull();
             expect(result.current.ligaId).toBeNull();
+            expect(sessionStorage.getItem('esCreador')).toBe('false');
+            expect(result.current.esCreador).toBe(false);
+        });
+
+        it('sincroniza esCreador con sessionStorage al cambiar', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.setEsCreador(true);
+            });
+
+            expect(sessionStorage.getItem('esCreador')).toBe('true');
+            expect(result.current.esCreador).toBe(true);
+
+            act(() => {
+                result.current.setEsCreador(false);
+            });
+
+            expect(sessionStorage.getItem('esCreador')).toBe('false');
+            expect(result.current.esCreador).toBe(false);
+        });
+
+        it('guarda minEquipos en sessionStorage como string o lo remueve si es null', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.setMinEquipos(6);
+            });
+
+            expect(sessionStorage.getItem('minEquipos')).toBe('6');
+            expect(result.current.minEquipos).toBe(6);
+
+            act(() => {
+                result.current.setMinEquipos(null);
+            });
+
+            expect(sessionStorage.getItem('minEquipos')).toBeNull();
+            expect(result.current.minEquipos).toBeNull();
+        });
+
+        it('guarda minEquiposLigaId en sessionStorage o lo remueve si es falsy', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.setMinEquiposLigaId('liga-777');
+            });
+
+            expect(sessionStorage.getItem('minEquiposLigaId')).toBe('liga-777');
+            expect(result.current.minEquiposLigaId).toBe('liga-777');
+
+            act(() => {
+                result.current.setMinEquiposLigaId(null);
+            });
+
+            expect(sessionStorage.getItem('minEquiposLigaId')).toBeNull();
+            expect(result.current.minEquiposLigaId).toBeNull();
         });
 
         it('guarda alineacion con titulares y suplentes en sessionStorage o la remueve si es null', () => {
@@ -96,8 +191,6 @@ describe('LigaContextProv', () => {
                 ],
             };
 
-            // act() actualiza el render con la informacion mas nueva
-            // antes de ejecutar siguiente linea
             act(() => {
                 result.current.setAlineacion(nuevaAlineacion);
             });
@@ -105,7 +198,6 @@ describe('LigaContextProv', () => {
             expect(sessionStorage.getItem('alineacion')).toBe(JSON.stringify(nuevaAlineacion));
             expect(result.current.alineacion).toEqual(nuevaAlineacion);
 
-            // Remover alineación
             act(() => {
                 result.current.setAlineacion(null);
             });
@@ -131,6 +223,24 @@ describe('LigaContextProv', () => {
 
             expect(sessionStorage.getItem('ligaClubes')).toBeNull();
             expect(result.current.ligaClubes).toBeNull();
+        });
+
+        it('sincroniza partidoEnCurso con sessionStorage al cambiar', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.setPartidoEnCurso(true);
+            });
+
+            expect(sessionStorage.getItem('partidoEnCurso')).toBe('true');
+            expect(result.current.partidoEnCurso).toBe(true);
+
+            act(() => {
+                result.current.setPartidoEnCurso(false);
+            });
+
+            expect(sessionStorage.getItem('partidoEnCurso')).toBe('false');
+            expect(result.current.partidoEnCurso).toBe(false);
         });
     });
 });

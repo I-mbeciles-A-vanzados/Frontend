@@ -5,13 +5,11 @@ import { createWSService } from '../Services/WSService';
 import { LigaWSContext, useLigaContext } from './createContext';
 
 export const LigaWSProv = ({ children }) => {
-    const location = useLocation();
-    const navigate = useNavigate();
-
     const {
         ligaId,
         setLigaId,
         setLigaClubes,
+        setPartidoEnCurso,
         setTablaPosiciones,
         setFechaActual,
         setEstadoLiga,
@@ -19,6 +17,9 @@ export const LigaWSProv = ({ children }) => {
     } = useLigaContext();
     const [ligaWSocketService] = useState(() => createWSService());
     const [fixtureVersion, setFixtureVersion] = useState(0);
+
+    const location = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
         const esRutaLiga = location.pathname.startsWith('/liga') ||
@@ -37,6 +38,9 @@ export const LigaWSProv = ({ children }) => {
                 nuevoClub
             ]);
         }
+
+        const handleInicioSimulacion = () => setPartidoEnCurso(true);
+        const handleFinSimulacion = () => setPartidoEnCurso(false);
 
         const handleLigaIniciada = (data) => {
             setTablaPosiciones(data.clasificacion);
@@ -65,6 +69,8 @@ export const LigaWSProv = ({ children }) => {
 
         // Suscripción a eventos si es necesario
         ligaWSocketService.on('union', handleClubUnido);
+        ligaWSocketService.on('partido_inicio', handleInicioSimulacion);
+        ligaWSocketService.on('partido_finalizado', handleFinSimulacion);
 
         // Suscripción al evento de liga iniciada
         ligaWSocketService.on('liga_iniciada', handleLigaIniciada);
@@ -80,6 +86,9 @@ export const LigaWSProv = ({ children }) => {
         return () => {
             // Limpieza al desmontar o cambiar de liga
             ligaWSocketService.off('union', handleClubUnido);
+            ligaWSocketService.off('partido_inicio', handleInicioSimulacion);
+            ligaWSocketService.off('partido_finalizado', handleFinSimulacion);
+            ligaWSocketService.disconnect();
             ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.off('inicio_fecha', handleInicioFecha);
             ligaWSocketService.off('fin_partido', handleFinPartido);
@@ -89,7 +98,10 @@ export const LigaWSProv = ({ children }) => {
     }, [
         ligaId,
         ligaWSocketService,
+        location.pathname,
         navigate,
+        setLigaClubes,
+        setPartidoEnCurso,
         setTablaPosiciones,
         setFechaActual,
         setEstadoLiga,

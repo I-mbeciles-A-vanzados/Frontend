@@ -127,6 +127,19 @@ const obtenerClubesLiga = async (token, ligaId) => {
   return clubesLiga.data;
 }
 
+const cambiarAlineacion = async (ligaId, clubId, datosAlineacion, token) => {
+  const response = await api.put(
+    `/liga/${ligaId}/${clubId}/alineacion`,
+    datosAlineacion,
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    }
+  );
+  return response.data;
+}
+  
 const obtenerFixture = async(ligaId, token) => {
   const res = await api.get(
     `/ligas/${ligaId}/fixture`,
@@ -350,6 +363,10 @@ const aceptarInvitacion = async (partidoId, titulares, suplentes, token) => {
   return res.data;
 };
 
+/*
+    ========== LIGas ==========
+*/
+
 const HttpService = {
   registrarUsuario,
   registrarClub,
@@ -371,6 +388,7 @@ const HttpService = {
   unirseLiga,
   obtenerClubesLiga,
   abandonarLiga,
+  cambiarAlineacion,
   obtenerFixture,
   iniciarLiga
 }

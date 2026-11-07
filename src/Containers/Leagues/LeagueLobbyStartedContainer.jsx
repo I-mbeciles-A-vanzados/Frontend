@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 
-import { useLigaContext, useLigaWSContext } from '../../Context/createContext';
+import { useLigaContext, useLigaWSContext, useUserContext } from '../../Context/createContext';
 
 import HttpService from "../../Services/HttpService";
+import ClubsLigaList from "./Components/ClubsLigaList";
+import TarjetaClub from "./Components/ClubCard.jsx";
 import Fixture from "./Components/Fixture";
 import LeagueTable from "./Components/LeagueTable";
 
@@ -15,14 +17,22 @@ const LeagueLobbyStartedContainer = () => {
 
   const {
     ligaId,
+    ligaClubes,
     tablaPosiciones,
     estadoLiga,
     campeon,
     setLigaClubes,
   } = useLigaContext();
+  const { clubInfo, comportamientos, token } = useUserContext();
   const { fixtureVersion } = useLigaWSContext();
+
+  const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [fixture, setFixture] = useState(null);
   const [nombreLiga, setNombreLiga] = useState(null);
+  
+  const handlerDropdownComportamientos = async () => {
+    setDropdownAbierto(!dropdownAbierto)
+  }
 
   useEffect(() => {
     /*
@@ -63,7 +73,6 @@ const LeagueLobbyStartedContainer = () => {
   useEffect(() => {
     const cargarDatos = async () => {
       try {
-        const token = localStorage.getItem("token");
         const clubesLiga = await HttpService.obtenerClubesLiga(token, ligaId);
 
         setLigaClubes(clubesLiga.clubes_liga);
@@ -77,7 +86,14 @@ const LeagueLobbyStartedContainer = () => {
 
   return (
     <div className="fondo-lobby-liga">
-      <div className="lado-izquierdo"></div>
+      <div className="lado-izquierdo">
+        <TarjetaClub
+          clubInfo = {clubInfo}
+          comportamientos = {comportamientos}
+          dropdownAbierto = {dropdownAbierto}
+          handlerDropdownComportamientos = {handlerDropdownComportamientos}
+        />
+      </div>
 
       {/* Pop up de liga finalizada */}
       {estadoLiga === "FINALIZADA" && (
@@ -99,9 +115,14 @@ const LeagueLobbyStartedContainer = () => {
       )}
 
       <div className="lado-derecho">
-        <h1 className="club-nombre">{nombreLiga}</h1>
+        <h1 className="liga-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
 
         <div className="contenido-liga-iniciada">
+          <ClubsLigaList
+            clubesLiga={ligaClubes}
+            isLigaIniciada = {true}
+          />
+
           <LeagueTable
             tabla={tablaPosiciones}
           />

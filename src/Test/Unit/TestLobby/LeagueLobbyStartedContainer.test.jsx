@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import LeagueLobbyStartedContainer from '../../../Containers/Leagues/LeagueLobbyStartedContainer';
 import HttpService from '../../../Services/HttpService';
+import { useLigaContext, useLigaWSContext, useUserContext } from '../../../Context/createContext';
 
 const mockSetLigaClubes = vi.fn();
 const mockSetTablaPosiciones = vi.fn();
@@ -13,26 +14,9 @@ const { mockWSState, mockLigaState } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../Context/createContext', () => ({
-  useLigaContext: () => ({
-    ...mockLigaState,
-    ligaId: '123',
-    ligaClubes: [
-      { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
-      { id: 2, nombre: 'River Plate', avatar: 'river.png' },
-    ],
-    setLigaClubes: mockSetLigaClubes,
-    tablaPosiciones: [
-      { posicion: 1, club_id: 1, nombre: 'Boca Juniors', avatar: 'boca.png', partidos_jugados: 0, victorias: 0, empates: 0, derrotas: 0, goles_a_favor: 0, goles_en_contra: 0, diferencia_gol: 0, puntos: 0 },
-      { posicion: 2, club_id: 2, nombre: 'River Plate', avatar: 'river.png', partidos_jugados: 0, victorias: 0, empates: 0, derrotas: 0, goles_a_favor: 0, goles_en_contra: 0, diferencia_gol: 0, puntos: 0 },
-    ],
-    setTablaPosiciones: mockSetTablaPosiciones,
-    setFechaActual: mockSetFechaActual,
-    setEstadoLiga: mockSetEstadoLiga,
-
-  }),
-  useLigaWSContext: () => ({
-    fixtureVersion: mockWSState.fixtureVersion,
-  }),
+    useLigaContext: vi.fn(),
+    useLigaWSContext: vi.fn(),
+    useUserContext: vi.fn(),
 }));
 
 vi.mock('../../../Services/HttpService', () => ({
@@ -43,8 +27,23 @@ vi.mock('../../../Services/HttpService', () => ({
   },
 }));
 
+// Mock del componente TarjetaClub para validar que recibe las props correctas
+const mockTarjetaClubProps = vi.fn();
+vi.mock('../../../Containers/Leagues/Components/ClubCard.jsx', () => ({
+    default: (props) => {
+        mockTarjetaClubProps(props);
+        return (
+            <div data-testid="tarjeta-club-mock">
+                <span>{props.clubInfo?.nombre}</span>
+                <button type="button" onClick={props.handlerDropdownComportamientos}>
+                    Toggle Dropdown
+                </button>
+            </div>
+        );
+    },
+}));
 const fixtureConPartidos = {
-  liga_id: 123,
+  liga_id: 10,
   fechas: [
     {
       numero_fecha: 1,
@@ -58,16 +57,52 @@ const fixtureConPartidos = {
 describe('LeagueLobbyStartedContainer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+
+    useLigaContext.mockImplementation(() => ({
+        ligaId: '10',
+        ligaClubes: [
+            { id: 1, nombre: 'Club Uno', avatar: 'logo1.png' },
+            { id: 2, nombre: 'Club Dos', avatar: 'logo2.png' },
+        ],
+        setLigaClubes: mockSetLigaClubes,
+        tablaPosiciones: [
+            { posicion: 1, club_id: 1, nombre: 'Club Uno', avatar: 'logo1.png', partidos_jugados: 0, victorias: 0, empates: 0, derrotas: 0, goles_a_favor: 0, goles_en_contra: 0, diferencia_gol: 0, puntos: 0 },
+        ],
+        setTablaPosiciones: mockSetTablaPosiciones,
+        setFechaActual: mockSetFechaActual,
+        setEstadoLiga: mockSetEstadoLiga,
+        ...mockLigaState,
+    }));
+
+    useLigaWSContext.mockImplementation(() => ({
+        fixtureVersion: mockWSState.fixtureVersion,
+    }));
+
+    useUserContext.mockReturnValue({
+        clubInfo: { id: 1, nombre: 'Club Uno', logo: 'logo1.png' },
+        comportamientos: [{ comportamiento_id: 1, nombre: 'Ofensivo' }],
+        token: 'mock-token',
+    });
+
     HttpService.obtenerClubesLiga.mockResolvedValue({
-      clubes_liga: [{ id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' }],
+      clubes_liga: [
+          { id: 1, nombre: 'Club Uno', avatar: 'logo1.png' },
+          { id: 2, nombre: 'Club Dos', avatar: 'logo2.png' },
+      ],
     });
     HttpService.obtenerFixture.mockResolvedValue(fixtureConPartidos);
     HttpService.obtenerLigas.mockResolvedValue([
-      { liga_id: 123, nombre_liga: 'Liga Test' },
+      { liga_id: 10, nombre_liga: 'Liga Test' },
       { liga_id: 999, nombre_liga: 'Otra liga' },
     ]);
     localStorage.setItem('token', 'token');
     mockWSState.fixtureVersion = 0;
+  });
+
+  it('muestra el título de liga iniciada', () => {
+    render(<LeagueLobbyStartedContainer />);
+
+    expect(screen.getByRole('heading', { name: /liga iniciada/i })).toBeInTheDocument();
   });
 
   it('muestra el nombre de la liga cuando lo obtiene del listado de ligas', async () => {
@@ -78,30 +113,95 @@ describe('LeagueLobbyStartedContainer', () => {
   });
 
   it('muestra los clubes de la liga del contexto', () => {
-    render(<LeagueLobbyStartedContainer />);
+    const { container } = render(<LeagueLobbyStartedContainer />);
 
-    expect(screen.getByText('Boca Juniors')).toBeInTheDocument();
-    expect(screen.getByText('River Plate')).toBeInTheDocument();
+    const listaClubesEl = container.querySelector('.clubs-liga-list');
+    expect(listaClubesEl).toBeInTheDocument();
+
+    expect(within(listaClubesEl).getByText('Club Uno')).toBeInTheDocument();
+    expect(within(listaClubesEl).getByText('Club Dos')).toBeInTheDocument();
   });
 
   it('carga los clubes de la liga con el token y el ligaId, y los guarda en el contexto', async () => {
-    render(<LeagueLobbyStartedContainer />);
+      const setLigaClubesMock = vi.fn();
+      useLigaContext.mockReturnValue({
+          ligaId: '10',
+          ligaClubes: [],
+          setLigaClubes: setLigaClubesMock,
+      });
+
+      HttpService.obtenerClubesLiga.mockResolvedValueOnce({
+          clubes_liga: [{ id: 1, nombre: 'Club Uno', avatar: 'logo1.png' }],
+      });
+
+      render(<LeagueLobbyStartedContainer />);
 
     await waitFor(() => {
-      expect(HttpService.obtenerClubesLiga).toHaveBeenCalledWith('token', '123');
-    });
-    await waitFor(() => {
-      expect(mockSetLigaClubes).toHaveBeenCalledWith([
-        { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
+      expect(HttpService.obtenerClubesLiga).toHaveBeenCalledWith('mock-token', '10');
+      expect(setLigaClubesMock).toHaveBeenCalledWith([
+          { id: 1, nombre: 'Club Uno', avatar: 'logo1.png' },
       ]);
     });
-  });
+    });
+
+    it('renderiza TarjetaClub pasándole clubInfo, comportamientos y estado del dropdown', () => {
+        render(<LeagueLobbyStartedContainer />);
+
+        expect(screen.getByTestId('tarjeta-club-mock')).toBeInTheDocument();
+        expect(mockTarjetaClubProps).toHaveBeenCalledWith(
+            expect.objectContaining({
+                clubInfo: { id: 1, nombre: 'Club Uno', logo: 'logo1.png' },
+                comportamientos: [{ comportamiento_id: 1, nombre: 'Ofensivo' }],
+                dropdownAbierto: false,
+                handlerDropdownComportamientos: expect.any(Function),
+            })
+        );
+    });
+
+    it('alterna el estado de dropdownAbierto al ejecutar handlerDropdownComportamientos', () => {
+        render(<LeagueLobbyStartedContainer />);
+
+        const toggleBtn = screen.getByRole('button', { name: /toggle dropdown/i });
+
+        // Inicialmente está en false
+        expect(mockTarjetaClubProps).toHaveBeenLastCalledWith(
+            expect.objectContaining({ dropdownAbierto: false })
+        );
+
+        // Hace clic para abrir
+        fireEvent.click(toggleBtn);
+        expect(mockTarjetaClubProps).toHaveBeenLastCalledWith(
+            expect.objectContaining({ dropdownAbierto: true })
+        );
+
+        // Hace clic para cerrar
+        fireEvent.click(toggleBtn);
+        expect(mockTarjetaClubProps).toHaveBeenLastCalledWith(
+            expect.objectContaining({ dropdownAbierto: false })
+        );
+    });
+
+    it('captura errores en la consola si HttpService.obtenerClubesLiga falla', async () => {
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        HttpService.obtenerClubesLiga.mockRejectedValueOnce(new Error('Network Error'));
+
+        render(<LeagueLobbyStartedContainer />);
+
+        await waitFor(() => {
+            expect(consoleErrorSpy).toHaveBeenCalledWith(
+                'Error al cargar datos de la liga iniciada',
+                expect.any(Error)
+            );
+        });
+
+        consoleErrorSpy.mockRestore();
+    });
 
   it('pide el fixture una sola vez con el ligaId y el token al montarse', async () => {
     render(<LeagueLobbyStartedContainer />);
 
     await waitFor(() => {
-      expect(HttpService.obtenerFixture).toHaveBeenCalledWith('123', 'token');
+      expect(HttpService.obtenerFixture).toHaveBeenCalledWith('10', 'token');
     });
     expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(1);
   });
@@ -114,7 +214,7 @@ describe('LeagueLobbyStartedContainer', () => {
   });
 
   it('muestra el mensaje de problemas si el fixture llega vacío y no vuelve a pedirlo', async () => {
-    HttpService.obtenerFixture.mockResolvedValue({ liga_id: 123, fechas: [] });
+    HttpService.obtenerFixture.mockResolvedValue({ liga_id: 10, fechas: [] });
 
     render(<LeagueLobbyStartedContainer />);
 
@@ -126,7 +226,7 @@ describe('LeagueLobbyStartedContainer', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     HttpService.obtenerFixture.mockRejectedValue(new Error('Error de red'));
 
-    render(<LeagueLobbyStartedContainer />);
+    const { container } = render(<LeagueLobbyStartedContainer />);
 
     await waitFor(() => {
       expect(consoleSpy).toHaveBeenCalledWith(
@@ -134,7 +234,9 @@ describe('LeagueLobbyStartedContainer', () => {
         expect.any(Error)
       );
     });
-    expect(screen.getByText('Boca Juniors')).toBeInTheDocument();
+
+    const listaClubesEl = container.querySelector('.clubs-liga-list');
+    expect(within(listaClubesEl).getByText('Club Uno')).toBeInTheDocument();
     expect(screen.queryByText('Fecha 1')).not.toBeInTheDocument();
 
     consoleSpy.mockRestore();

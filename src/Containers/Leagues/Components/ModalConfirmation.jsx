@@ -1,5 +1,3 @@
-import "./../../../Styles/LeagueLobby/LeagueLobby.css"
-
 const ModalConfirmacion = ({
                             isOpen,
                             onClose,

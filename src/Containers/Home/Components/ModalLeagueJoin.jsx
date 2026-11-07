@@ -3,6 +3,7 @@ import PlayersSelect from "./PlayersSelect";
 
 import "../../../Styles/Home/ModalFriendlyInvite.css";
 import "../../../Styles/Home/ModalLeagueJoin.css";
+import { useLigaContext } from "../../../Context/createContext";
 
 /*
     Modal para unirse a una liga,
@@ -16,6 +17,8 @@ export default function ModalLeagueJoin({
     jugadores = [],
     comportamientos = [],
 }) {
+    const { setAlineacion } = useLigaContext();
+
     const [selection, setSelection] = useState({
         titularesIds: [],
         suplentesIds: [],
@@ -50,6 +53,14 @@ export default function ModalLeagueJoin({
         };
 
         if (esPrivada) datos.contrasena = contraseña;
+
+        setAlineacion({
+            titulares: selection.titularesIds.map((id) => ({
+                    id_jugador: id,
+                    comportamiento: selection.comportamientosSeleccionados[id]
+                })),
+            suplentes: datos.seleccion.suplentes
+        });
 
         try {
             await onUnirse(liga.liga_id, datos)
