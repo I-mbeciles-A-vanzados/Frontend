@@ -12,6 +12,8 @@ vi.mock('../../../Context/createContext', () => ({
 vi.mock('../../../Services/HttpService', () => ({
   default: {
     obtenerClubesLiga: vi.fn(),
+    obtenerFixture: vi.fn(),
+    obtenerLigas: vi.fn(),
   },
 }));
 
@@ -30,6 +32,17 @@ vi.mock('../../../Containers/Leagues/Components/ClubCard.jsx', () => ({
         );
     },
 }));
+const fixtureConPartidos = {
+  liga_id: 10,
+  fechas: [
+    {
+      numero_fecha: 1,
+      partidos: [
+        { partido_id: 10, club_creador_id: 1, club_invitado_id: 2, estado: 'PENDIENTE' },
+      ],
+    },
+  ],
+};
 
 describe('LeagueLobbyStartedContainer', () => {
   beforeEach(() => {
@@ -56,12 +69,31 @@ describe('LeagueLobbyStartedContainer', () => {
           { id: 2, nombre: 'Club Dos', avatar: 'logo2.png' },
       ],
     });
+    HttpService.obtenerFixture.mockResolvedValue(fixtureConPartidos);
+    HttpService.obtenerLigas.mockResolvedValue([
+      { liga_id: 10, nombre_liga: 'Liga Test' },
+      { liga_id: 999, nombre_liga: 'Otra liga' },
+    ]);
+    localStorage.setItem('token', 'token');
   });
 
   it('muestra el título de liga iniciada', () => {
     render(<LeagueLobbyStartedContainer />);
 
     expect(screen.getByRole('heading', { name: /liga iniciada/i })).toBeInTheDocument();
+  });
+
+  it('muestra el nombre de la liga cuando lo obtiene del listado de ligas', async () => {
+    render(<LeagueLobbyStartedContainer />);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Liga Test' })).toBeInTheDocument();
+    expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
+  });
+
+  it('muestra el título genérico mientras no tiene el nombre de la liga', () => {
+    render(<LeagueLobbyStartedContainer />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Liga iniciada' })).toBeInTheDocument();
   });
 
   it('muestra los clubes de la liga del contexto', () => {
@@ -148,4 +180,49 @@ describe('LeagueLobbyStartedContainer', () => {
 
         consoleErrorSpy.mockRestore();
     });
+
+  it('pide el fixture una sola vez con el ligaId y el token al montarse', async () => {
+    render(<LeagueLobbyStartedContainer />);
+
+    await waitFor(() => {
+      expect(HttpService.obtenerFixture).toHaveBeenCalledWith('10', 'token');
+    });
+    expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra el fixture cuando llega desde el backend', async () => {
+    render(<LeagueLobbyStartedContainer />);
+
+    expect(await screen.findByText('Fecha 1')).toBeInTheDocument();
+    expect(screen.getByText('PENDIENTE')).toBeInTheDocument();
+  });
+
+  it('muestra el mensaje de problemas si el fixture llega vacío y no vuelve a pedirlo', async () => {
+    HttpService.obtenerFixture.mockResolvedValue({ liga_id: 10, fechas: [] });
+
+    render(<LeagueLobbyStartedContainer />);
+
+    expect(await screen.findByText('Problemas para generar los partidos')).toBeInTheDocument();
+    expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(1);
+  });
+
+  it('no se rompe si falla la carga del fixture y deja los clubes visibles', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    HttpService.obtenerFixture.mockRejectedValue(new Error('Error de red'));
+
+    const { container } = render(<LeagueLobbyStartedContainer />);
+
+    await waitFor(() => {
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error al cargar el fixture de la liga',
+        expect.any(Error)
+      );
+    });
+
+    const listaClubesEl = container.querySelector('.clubs-liga-list');
+    expect(within(listaClubesEl).getByText('Club Uno')).toBeInTheDocument();
+    expect(screen.queryByText('Fecha 1')).not.toBeInTheDocument();
+
+    consoleSpy.mockRestore();
+  });
 });
