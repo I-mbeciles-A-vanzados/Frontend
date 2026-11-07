@@ -12,9 +12,10 @@ export const LigaWSProv = ({ children }) => {
     const [ligaWSocketService] = useState(() => createWSService());
 
     useEffect(() => {
-        if (!ligaId ||
-            !location.pathname.startsWith('/liga')
-        ) return;
+        const esRutaLiga = location.pathname.startsWith('/liga') ||
+            location.pathname.startsWith('/lobby/liga');
+
+        if (!ligaId || !esRutaLiga) return;
 
         const handleClubUnido = (data) => {
             const nuevoClub = {
