@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import LeagueLobbyStartedContainer from '../../../Containers/Leagues/LeagueLobbyStartedContainer';
 import HttpService from '../../../Services/HttpService';
@@ -8,10 +8,21 @@ const mockSetTablaPosiciones = vi.fn();
 const mockSetFechaActual = vi.fn();
 const mockSetEstadoLiga = vi.fn();
 const mockSetCampeonClubId = vi.fn();
-const { mockSocketListeners } = vi.hoisted(() => ({ mockSocketListeners: {} }));
+const mockSetCampeonNombre = vi.fn();
+const mockSetCampeonAvatar = vi.fn();
+const { mockSocketListeners, mockLigaState, mockNavigate } = vi.hoisted(() => ({
+  mockSocketListeners: {},
+  mockLigaState: { estadoLiga: null, campeonNombre: null, campeonAvatar: null },
+  mockNavigate: vi.fn(),
+}));
+
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => mockNavigate,
+}));
 
 vi.mock('../../../Context/createContext', () => ({
   useLigaContext: () => ({
+    ...mockLigaState,
     ligaId: '123',
     ligaClubes: [
       { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
@@ -26,6 +37,8 @@ vi.mock('../../../Context/createContext', () => ({
     setFechaActual: mockSetFechaActual,
     setEstadoLiga: mockSetEstadoLiga,
     setCampeonClubId: mockSetCampeonClubId,
+    setCampeonNombre: mockSetCampeonNombre,
+    setCampeonAvatar: mockSetCampeonAvatar,
   }),
   useLigaWSContext: () => ({
     socket: {
@@ -151,6 +164,65 @@ describe('LeagueLobbyStartedContainer', () => {
     consoleSpy.mockRestore();
   });
 
+  describe('liga finalizada', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      window.close = vi.fn();
+      mockNavigate.mockClear();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      mockLigaState.estadoLiga = null;
+      mockLigaState.campeonNombre = null;
+      mockLigaState.campeonAvatar = null;
+    });
+
+    it('no muestra el pop up mientras la liga está iniciada', () => {
+      mockLigaState.estadoLiga = 'INICIADA';
+
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.queryByText('Liga Finalizada')).not.toBeInTheDocument();
+    });
+
+    it('muestra el pop up con el nombre y el avatar del campeón', () => {
+      mockLigaState.estadoLiga = 'FINALIZADA';
+      mockLigaState.campeonNombre = 'River Plate';
+      mockLigaState.campeonAvatar = 'river.png';
+
+      const { container } = render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.getByText('Liga Finalizada')).toBeInTheDocument();
+      expect(screen.getByText('Campeón: River Plate')).toBeInTheDocument();
+      expect(container.querySelector('.liga-finalizada-avatar')).toHaveAttribute('src', 'river.png');
+    });
+
+    it('el botón Volver cierra la pestaña', () => {
+      mockLigaState.estadoLiga = 'FINALIZADA';
+      mockLigaState.campeonNombre = 'River Plate';
+
+      render(<LeagueLobbyStartedContainer />);
+      screen.getByRole('button', { name: 'Volver' }).click();
+
+      expect(window.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('si la pestaña no se puede cerrar, el botón Volver navega al home', async () => {
+      mockLigaState.estadoLiga = 'FINALIZADA';
+      mockLigaState.campeonNombre = 'River Plate';
+
+      render(<LeagueLobbyStartedContainer />);
+      screen.getByRole('button', { name: 'Volver' }).click();
+
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      expect(mockNavigate).toHaveBeenCalledWith('/home');
+    });
+  });
+
   describe('eventos WebSocket', () => {
     it('vuelve a pedir el fixture y guarda la fecha al recibir inicio_fecha', async () => {
       render(<LeagueLobbyStartedContainer />);
@@ -214,12 +286,15 @@ describe('LeagueLobbyStartedContainer', () => {
           event: 'liga_finalizada',
           estado: 'FINALIZADA',
           campeon_club_id: 1,
+          campeon: { club_id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
           clasificacion: [{ posicion: 1, club_id: 1 }],
         });
       });
 
       expect(mockSetEstadoLiga).toHaveBeenCalledWith('FINALIZADA');
       expect(mockSetCampeonClubId).toHaveBeenCalledWith(1);
+      expect(mockSetCampeonNombre).toHaveBeenCalledWith('Boca Juniors');
+      expect(mockSetCampeonAvatar).toHaveBeenCalledWith('boca.png');
       expect(mockSetTablaPosiciones).toHaveBeenCalledWith([{ posicion: 1, club_id: 1 }]);
     });
   });
