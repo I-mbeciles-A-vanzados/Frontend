@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
+import HttpService from '../Services/HttpService';
 import { useUserContext, useFutGameContext, ClubSocketContext} from './createContext';
 
 export const ClubWSProv = ({ children }) => {
@@ -12,7 +13,8 @@ export const ClubWSProv = ({ children }) => {
         clubInfo, 
         setListaClubes, listaClubes, 
         setListaClubesInvitados, 
-        setListaInvitacionesRecibidas 
+        setListaInvitacionesRecibidas,
+        setListaLigas
     } = useUserContext();
     const { setPartidoId } = useFutGameContext();
     const clubId = clubInfo?.id;
@@ -118,12 +120,26 @@ export const ClubWSProv = ({ children }) => {
             }
         };
 
+        // Vuelve a pedir la lista de ligas para reflejar el cambio de estado
+        const handleActualizarLigas = async () => {
+            try {
+                const token = localStorage.getItem("token");
+                const ligas = await HttpService.obtenerLigas(token);
+                setListaLigas(ligas);
+            } catch (error) {
+                console.error("Error al actualizar la lista de ligas", error);
+            }
+        };
+
         // Suscripción a eventos
         clubWSocketService.on('amistoso.aceptado', handleAceptado);
         clubWSocketService.on('amistoso_rechazado', handleRechazado);
         clubWSocketService.on('amistoso.rechazado', handleRechazado);
         clubWSocketService.on('amistoso.invitacion_creada', handleInvitacionesRecibidas);
         clubWSocketService.on('nuevo_club', handleNuevoClub);
+        clubWSocketService.on('nueva_liga', handleActualizarLigas);
+        clubWSocketService.on('liga_iniciada', handleActualizarLigas);
+        clubWSocketService.on('liga_finalizada', handleActualizarLigas);
 
         // Conexión al canal
         clubWSocketService.connect(`ws/${clubId}`);
@@ -135,10 +151,13 @@ export const ClubWSProv = ({ children }) => {
         clubWSocketService.off('amistoso.rechazado', handleRechazado);
         clubWSocketService.off('amistoso.invitacion_creada', handleInvitacionesRecibidas);
         clubWSocketService.off('amistoso.aceptado', handleAceptado);
+        clubWSocketService.off('nueva_liga', handleActualizarLigas);
+        clubWSocketService.off('liga_iniciada', handleActualizarLigas);
+        clubWSocketService.off('liga_finalizada', handleActualizarLigas);
         clubWSocketService.disconnect();
         };
         // 3. Matriz de dependencias fija (evita reconexiones continuas y limpia el error de hooks)
-    }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, navigate]);
+    }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, setListaLigas, navigate]);
 
     return (
         <ClubSocketContext.Provider value={{
