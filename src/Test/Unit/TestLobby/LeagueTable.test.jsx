@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import TablaPosiciones from '../../../Containers/Leagues/Components/LeagueTable';
+import LeagueTable from '../../../Containers/Leagues/Components/LeagueTable';
 
 const tabla = [
   {
@@ -19,15 +19,15 @@ const tabla = [
   },
 ];
 
-describe('TablaPosiciones', () => {
+describe('LeagueTable', () => {
   it('muestra el título de la tabla', () => {
-    render(<TablaPosiciones tabla={tabla} />);
+    render(<LeagueTable tabla={tabla} />);
 
     expect(screen.getByText('TABLA DE PUNTUACIÓN')).toBeInTheDocument();
   });
 
   it('muestra una fila por club con sus estadísticas', () => {
-    render(<TablaPosiciones tabla={tabla} />);
+    render(<LeagueTable tabla={tabla} />);
 
     expect(screen.getByText('Boca Juniors')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe('TablaPosiciones', () => {
   });
 
   it('no renderiza nada si no hay tabla', () => {
-    const { container } = render(<TablaPosiciones tabla={null} />);
+    const { container } = render(<LeagueTable tabla={null} />);
 
     expect(container).toBeEmptyDOMElement();
   });
