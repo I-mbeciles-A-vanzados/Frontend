@@ -10,9 +10,9 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
   const [seleccionar, setSeleccionar] = useState({
         titularesIds: [],
         suplentesIds: [],
-        comportamientosSeleccionados: [],
+        comportamientosSeleccionados: {},
         isFormValid: false,
-    });
+  });
 
   const [mensajeError, setMensajeError] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -24,9 +24,8 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
     ...(alineacion?.suplentes)
   ].map((item) => {
     const jId = Number(item.id_jugador);
-
-    const infoJugador = jugadores?.find((j) => Number(j.id) === jId);
-    const jNombre = infoJugador?.nombre_jugador;
+    const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+    const jNombre = infoJugador?.nombre;
     const jDorsal = infoJugador?.dorsal;
 
     return {
