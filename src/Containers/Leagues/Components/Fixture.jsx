@@ -42,7 +42,10 @@ export default function Fixture({ fixture }) {
                         <div key={partido.partido_id} className="fixture-partido">
                             {renderClub(partido.club_creador_nombre, partido.club_creador_avatar)}
                             <span className="fixture-estado">
-                                {partido.estado}
+                                {/* Mostramos el resultado del partido si está finalizado y tiene goles */}
+                                {partido.estado == "FINALIZADO" && partido.goles_club_creador != null
+                                    ? `${partido.goles_club_creador} - ${partido.goles_club_invitado}`
+                                    : partido.estado}
                             </span>
                             {renderClub(partido.club_invitado_nombre, partido.club_invitado_avatar)}
                         </div>
