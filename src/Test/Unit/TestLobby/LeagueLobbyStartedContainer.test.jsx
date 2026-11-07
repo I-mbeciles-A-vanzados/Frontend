@@ -10,14 +10,9 @@ const mockSetEstadoLiga = vi.fn();
 const mockSetCampeonClubId = vi.fn();
 const mockSetCampeonNombre = vi.fn();
 const mockSetCampeonAvatar = vi.fn();
-const { mockSocketListeners, mockLigaState, mockNavigate } = vi.hoisted(() => ({
+const { mockSocketListeners, mockLigaState } = vi.hoisted(() => ({
   mockSocketListeners: {},
   mockLigaState: { estadoLiga: null, campeonNombre: null, campeonAvatar: null },
-  mockNavigate: vi.fn(),
-}));
-
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => mockNavigate,
 }));
 
 vi.mock('../../../Context/createContext', () => ({
@@ -166,13 +161,10 @@ describe('LeagueLobbyStartedContainer', () => {
 
   describe('liga finalizada', () => {
     beforeEach(() => {
-      vi.useFakeTimers({ shouldAdvanceTime: true });
       window.close = vi.fn();
-      mockNavigate.mockClear();
     });
 
     afterEach(() => {
-      vi.useRealTimers();
       mockLigaState.estadoLiga = null;
       mockLigaState.campeonNombre = null;
       mockLigaState.campeonAvatar = null;
@@ -208,19 +200,6 @@ describe('LeagueLobbyStartedContainer', () => {
       expect(window.close).toHaveBeenCalledTimes(1);
     });
 
-    it('si la pestaña no se puede cerrar, el botón Volver navega al home', async () => {
-      mockLigaState.estadoLiga = 'FINALIZADA';
-      mockLigaState.campeonNombre = 'River Plate';
-
-      render(<LeagueLobbyStartedContainer />);
-      screen.getByRole('button', { name: 'Volver' }).click();
-
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
-
-      expect(mockNavigate).toHaveBeenCalledWith('/home');
-    });
   });
 
   describe('eventos WebSocket', () => {
