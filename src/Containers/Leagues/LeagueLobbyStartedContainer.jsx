@@ -9,6 +9,7 @@ import LeagueTable from "./Components/LeagueTable";
 import "./../../Styles/LeagueLobby/ClubCard.css";
 import "./../../Styles/LeagueLobby/ClubsLigaList.css";
 import "./../../Styles/LeagueLobby/LeagueLobby.css";
+import "./../../Styles/LeagueLobby/LigaFinalizada.css";
 
 const LeagueLobbyStartedContainer = () => {
 
@@ -16,6 +17,11 @@ const LeagueLobbyStartedContainer = () => {
     ligaId,
     tablaPosiciones,
     setTablaPosiciones,
+    estadoLiga,
+    campeonNombre,
+    setCampeonNombre,
+    campeonAvatar,
+    setCampeonAvatar,
     setLigaClubes,
     setFechaActual,
     setEstadoLiga,
@@ -56,6 +62,8 @@ const LeagueLobbyStartedContainer = () => {
     const handleLigaFinalizada = (data) => {
       setEstadoLiga(data.estado);
       setCampeonClubId(data.campeon_club_id);
+      setCampeonNombre(data.campeon.nombre);
+      setCampeonAvatar(data.campeon.avatar);
       setTablaPosiciones(data.clasificacion);
     };
 
@@ -68,7 +76,7 @@ const LeagueLobbyStartedContainer = () => {
       socket.off("fin_partido", handleFinPartido);
       socket.off("liga_finalizada", handleLigaFinalizada);
     };
-  }, [socket, ligaId, setFixture, setTablaPosiciones, setFechaActual, setEstadoLiga, setCampeonClubId]);
+  }, [socket, ligaId, setFixture, setTablaPosiciones, setFechaActual, setEstadoLiga, setCampeonClubId, setCampeonNombre, setCampeonAvatar]);
 
   useEffect(() => {
     const cargarNombreLiga = async () => {
@@ -119,6 +127,25 @@ const LeagueLobbyStartedContainer = () => {
   return (
     <div className="fondo-lobby-liga">
       <div className="lado-izquierdo"></div>
+
+      {/* Pop up de liga finalizada */}
+      {estadoLiga === "FINALIZADA" && (
+        <div className="liga-finalizada-overlay">
+          <div className="liga-finalizada-modal">
+            <h2>Liga Finalizada</h2>
+
+            {campeonAvatar && (
+              <img src={campeonAvatar} alt={campeonNombre} className="liga-finalizada-avatar" />
+            )}
+
+            <p>Campeón: {campeonNombre}</p>
+
+            <button type="button" className="liga-finalizada-boton" onClick={() => { window.close() }}>
+              Volver
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="lado-derecho">
         <h1 className="club-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
