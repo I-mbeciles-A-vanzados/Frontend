@@ -34,6 +34,25 @@ export const LigaContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : [];
     });
 
+    const [tablaPosiciones, setTablaPosiciones] = useState(() => {
+        const raw = sessionStorage.getItem("tablaPosiciones");
+        return raw ? JSON.parse(raw) : [];
+    });
+
+    const [estadoLiga, setEstadoLiga] = useState(() => {
+        return sessionStorage.getItem("estadoLiga");
+    });
+
+    const [fechaActual, setFechaActual] = useState(() => {
+        const raw = sessionStorage.getItem("fechaActual");
+        return raw ? Number(raw) : null;
+    });
+
+    const [campeonClubId, setCampeonClubId] = useState(() => {
+        const raw = sessionStorage.getItem("campeonClubId");
+        return raw ? Number(raw) : null;
+    });
+
     useEffect(() => {
         if (ligaId) {
             sessionStorage.setItem("ligaId", ligaId);
@@ -78,6 +97,38 @@ export const LigaContextProv = ({ children }) => {
         }
     }, [ligaClubes]);
 
+    useEffect(() => {
+        if (tablaPosiciones) {
+            sessionStorage.setItem("tablaPosiciones", JSON.stringify(tablaPosiciones));
+        } else {
+            sessionStorage.removeItem("tablaPosiciones");
+        }
+    }, [tablaPosiciones]);
+
+    useEffect(() => {
+        if (estadoLiga) {
+            sessionStorage.setItem("estadoLiga", estadoLiga);
+        } else {
+            sessionStorage.removeItem("estadoLiga");
+        }
+    }, [estadoLiga]);
+
+    useEffect(() => {
+        if (fechaActual !== null) {
+            sessionStorage.setItem("fechaActual", String(fechaActual));
+        } else {
+            sessionStorage.removeItem("fechaActual");
+        }
+    }, [fechaActual]);
+
+    useEffect(() => {
+        if (campeonClubId !== null) {
+            sessionStorage.setItem("campeonClubId", String(campeonClubId));
+        } else {
+            sessionStorage.removeItem("campeonClubId");
+        }
+    }, [campeonClubId]);
+
 
     return (
         <LigaContext.Provider
@@ -87,7 +138,11 @@ export const LigaContextProv = ({ children }) => {
                 minEquipos, setMinEquipos,
                 minEquiposLigaId, setMinEquiposLigaId,
                 alineacion, setAlineacion,
-                ligaClubes, setLigaClubes
+                ligaClubes, setLigaClubes,
+                tablaPosiciones, setTablaPosiciones,
+                estadoLiga, setEstadoLiga,
+                fechaActual, setFechaActual,
+                campeonClubId, setCampeonClubId
             }}
         >
             {children}
