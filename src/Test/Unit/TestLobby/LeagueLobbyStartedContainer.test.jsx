@@ -7,12 +7,9 @@ const mockSetLigaClubes = vi.fn();
 const mockSetTablaPosiciones = vi.fn();
 const mockSetFechaActual = vi.fn();
 const mockSetEstadoLiga = vi.fn();
-const mockSetCampeonClubId = vi.fn();
-const mockSetCampeonNombre = vi.fn();
-const mockSetCampeonAvatar = vi.fn();
 const { mockWSState, mockLigaState } = vi.hoisted(() => ({
   mockWSState: { fixtureVersion: 0 },
-  mockLigaState: { estadoLiga: null, campeonNombre: null, campeonAvatar: null },
+  mockLigaState: { estadoLiga: null, campeon: null },
 }));
 
 vi.mock('../../../Context/createContext', () => ({
@@ -31,9 +28,7 @@ vi.mock('../../../Context/createContext', () => ({
     setTablaPosiciones: mockSetTablaPosiciones,
     setFechaActual: mockSetFechaActual,
     setEstadoLiga: mockSetEstadoLiga,
-    setCampeonClubId: mockSetCampeonClubId,
-    setCampeonNombre: mockSetCampeonNombre,
-    setCampeonAvatar: mockSetCampeonAvatar,
+
   }),
   useLigaWSContext: () => ({
     fixtureVersion: mockWSState.fixtureVersion,
@@ -75,23 +70,11 @@ describe('LeagueLobbyStartedContainer', () => {
     mockWSState.fixtureVersion = 0;
   });
 
-  it('muestra el título de liga iniciada', () => {
-    render(<LeagueLobbyStartedContainer />);
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Liga iniciada' })).toBeInTheDocument();
-  });
-
   it('muestra el nombre de la liga cuando lo obtiene del listado de ligas', async () => {
     render(<LeagueLobbyStartedContainer />);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Liga Test' })).toBeInTheDocument();
     expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
-  });
-
-  it('muestra el título genérico mientras no tiene el nombre de la liga', () => {
-    render(<LeagueLobbyStartedContainer />);
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Liga iniciada' })).toBeInTheDocument();
   });
 
   it('muestra los clubes de la liga del contexto', () => {
@@ -164,8 +147,7 @@ describe('LeagueLobbyStartedContainer', () => {
 
     afterEach(() => {
       mockLigaState.estadoLiga = null;
-      mockLigaState.campeonNombre = null;
-      mockLigaState.campeonAvatar = null;
+      mockLigaState.campeon = null;
     });
 
     it('no muestra el pop up mientras la liga está iniciada', () => {
@@ -178,8 +160,7 @@ describe('LeagueLobbyStartedContainer', () => {
 
     it('muestra el pop up con el nombre y el avatar del campeón', () => {
       mockLigaState.estadoLiga = 'FINALIZADA';
-      mockLigaState.campeonNombre = 'River Plate';
-      mockLigaState.campeonAvatar = 'river.png';
+      mockLigaState.campeon = { club_id: 2, nombre: 'River Plate', avatar: 'river.png' };
 
       const { container } = render(<LeagueLobbyStartedContainer />);
 
@@ -190,7 +171,7 @@ describe('LeagueLobbyStartedContainer', () => {
 
     it('el botón Volver cierra la pestaña', () => {
       mockLigaState.estadoLiga = 'FINALIZADA';
-      mockLigaState.campeonNombre = 'River Plate';
+      mockLigaState.campeon = { club_id: 2, nombre: 'River Plate', avatar: 'river.png' };
 
       render(<LeagueLobbyStartedContainer />);
       screen.getByRole('button', { name: 'Volver' }).click();

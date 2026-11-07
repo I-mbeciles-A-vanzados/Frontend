@@ -245,9 +245,11 @@ describe('LigaWSProv y useLigaWSContext', () => {
       });
 
       expect(result.current.ligaContext.estadoLiga).toBe('FINALIZADA');
-      expect(result.current.ligaContext.campeonClubId).toBe(1);
-      expect(result.current.ligaContext.campeonNombre).toBe('Boca Juniors');
-      expect(result.current.ligaContext.campeonAvatar).toBe('boca.png');
+      expect(result.current.ligaContext.campeon).toEqual({
+        club_id: 1,
+        nombre: 'Boca Juniors',
+        avatar: 'boca.png',
+      });
       expect(result.current.ligaContext.tablaPosiciones).toEqual([{ posicion: 1, club_id: 1 }]);
     });
   });
