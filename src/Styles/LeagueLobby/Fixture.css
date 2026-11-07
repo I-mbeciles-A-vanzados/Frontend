@@ -1,0 +1,87 @@
+/* Contenedor principal */
+.fixture-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 44px;
+
+    background-color: var(--yellow2transp);
+    backdrop-filter: blur(12px);
+
+    border-radius: 20px;
+    border: 1px solid var(--yellow);
+
+    margin-top: 24px;
+    width: 100%;
+    max-width: 500px;
+
+    box-sizing: border-box;
+    box-shadow: 0 25px 50px -12px var(--shadow);
+}
+
+/* Título */
+.fixture-container .title-list {
+    color: var(--yellow-text);
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px 0;
+}
+
+.fixture-mensaje {
+    color: var(--yellow-text);
+    text-align: center;
+    margin: 0;
+}
+
+/* Fecha */
+.fixture-fecha {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fixture-fecha-titulo {
+    color: var(--yellow-text);
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Partido */
+.fixture-partido {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 14px;
+    border-radius: 12px;
+    background-color: var(--yellow2transp2);
+    box-sizing: border-box;
+}
+
+.fixture-club {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.fixture-club:last-child {
+    justify-content: flex-end;
+}
+
+.fixture-club-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.fixture-estado {
+    color: var(--yellow-text);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}

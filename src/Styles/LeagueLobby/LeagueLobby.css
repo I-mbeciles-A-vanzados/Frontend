@@ -13,6 +13,31 @@
     justify-items: center;
 }
 
+.lado-derecho {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding-bottom: 400px;
+  padding-left: 200px;
+  box-sizing: border-box;
+}
+
+.lado-derecho > .club-nombre {
+  text-align: center;
+}
+
+.contenido-liga-iniciada {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .modal-abandonar {
     position: fixed;
     top: 0;
