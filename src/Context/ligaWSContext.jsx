@@ -8,7 +8,7 @@ export const LigaWSProv = ({ children }) => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const { ligaId, setLigaId, setLigaClubes } = useLigaContext();
+    const { ligaId, setLigaId, setLigaClubes, setTablaPosiciones } = useLigaContext();
     const [ligaWSocketService] = useState(() => createWSService());
 
     useEffect(() => {
@@ -29,7 +29,8 @@ export const LigaWSProv = ({ children }) => {
             ]);
         }
 
-        const handleLigaIniciada = () => {
+        const handleLigaIniciada = (data) => {
+            setTablaPosiciones(data.clasificacion);
             navigate('/lobby/liga');
         }
 
@@ -48,7 +49,7 @@ export const LigaWSProv = ({ children }) => {
             ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.disconnect();
         };
-    }, [ligaId, ligaWSocketService, navigate]);
+    }, [ligaId, ligaWSocketService, navigate, setTablaPosiciones]);
 
     const conectarLiga = useCallback((id) => {
         if (!id) return;
