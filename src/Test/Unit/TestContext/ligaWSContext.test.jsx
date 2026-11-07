@@ -184,6 +184,72 @@ describe('LigaWSProv y useLigaWSContext', () => {
 
       expect(result.current.ligaContext.tablaPosiciones).toEqual(clasificacion);
     });
+
+    it('guarda la fecha actual y aumenta fixtureVersion al recibir "inicio_fecha"', () => {
+      sessionStorage.setItem('ligaId', '456');
+
+      const { result } = renderHook(
+        () => ({
+          wsContext: useLigaWSContext(),
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+
+      act(() => {
+        eventListeners['inicio_fecha']({ event: 'inicio_fecha', numero_fecha: 3 });
+      });
+
+      expect(result.current.ligaContext.fechaActual).toBe(3);
+      expect(result.current.wsContext.fixtureVersion).toBe(1);
+    });
+
+    it('guarda la tabla y aumenta fixtureVersion al recibir "fin_partido"', () => {
+      sessionStorage.setItem('ligaId', '456');
+
+      const clasificacion = [{ posicion: 1, club_id: 1, puntos: 3 }];
+      const { result } = renderHook(
+        () => ({
+          wsContext: useLigaWSContext(),
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+
+      act(() => {
+        eventListeners['fin_partido']({ event: 'fin_partido', clasificacion });
+      });
+
+      expect(result.current.ligaContext.tablaPosiciones).toEqual(clasificacion);
+      expect(result.current.wsContext.fixtureVersion).toBe(1);
+    });
+
+    it('guarda FINALIZADA y el campeón al recibir "liga_finalizada"', () => {
+      sessionStorage.setItem('ligaId', '456');
+
+      const { result } = renderHook(
+        () => ({
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+
+      act(() => {
+        eventListeners['liga_finalizada']({
+          event: 'liga_finalizada',
+          estado: 'FINALIZADA',
+          campeon_club_id: 1,
+          campeon: { club_id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
+          clasificacion: [{ posicion: 1, club_id: 1 }],
+        });
+      });
+
+      expect(result.current.ligaContext.estadoLiga).toBe('FINALIZADA');
+      expect(result.current.ligaContext.campeonClubId).toBe(1);
+      expect(result.current.ligaContext.campeonNombre).toBe('Boca Juniors');
+      expect(result.current.ligaContext.campeonAvatar).toBe('boca.png');
+      expect(result.current.ligaContext.tablaPosiciones).toEqual([{ posicion: 1, club_id: 1 }]);
+    });
   });
 
   describe('Desmontaje', () => {
