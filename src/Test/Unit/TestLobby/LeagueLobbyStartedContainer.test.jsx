@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import LeagueLobbyStartedContainer from '../../../Containers/Leagues/LeagueLobbyStartedContainer';
 import HttpService from '../../../Services/HttpService';
 import { useLigaContext, useLigaWSContext, useUserContext } from '../../../Context/createContext';
@@ -112,38 +112,6 @@ describe('LeagueLobbyStartedContainer', () => {
     expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
   });
 
-  it('muestra los clubes de la liga del contexto', () => {
-    const { container } = render(<LeagueLobbyStartedContainer />);
-
-    const listaClubesEl = container.querySelector('.clubs-liga-list');
-    expect(listaClubesEl).toBeInTheDocument();
-
-    expect(within(listaClubesEl).getByText('Club Uno')).toBeInTheDocument();
-    expect(within(listaClubesEl).getByText('Club Dos')).toBeInTheDocument();
-  });
-
-  it('carga los clubes de la liga con el token y el ligaId, y los guarda en el contexto', async () => {
-      const setLigaClubesMock = vi.fn();
-      useLigaContext.mockReturnValue({
-          ligaId: '10',
-          ligaClubes: [],
-          setLigaClubes: setLigaClubesMock,
-      });
-
-      HttpService.obtenerClubesLiga.mockResolvedValueOnce({
-          clubes_liga: [{ id: 1, nombre: 'Club Uno', avatar: 'logo1.png' }],
-      });
-
-      render(<LeagueLobbyStartedContainer />);
-
-    await waitFor(() => {
-      expect(HttpService.obtenerClubesLiga).toHaveBeenCalledWith('mock-token', '10');
-      expect(setLigaClubesMock).toHaveBeenCalledWith([
-          { id: 1, nombre: 'Club Uno', avatar: 'logo1.png' },
-      ]);
-    });
-    });
-
     it('renderiza TarjetaClub pasándole clubInfo, comportamientos y estado del dropdown', () => {
         render(<LeagueLobbyStartedContainer />);
 
@@ -181,21 +149,12 @@ describe('LeagueLobbyStartedContainer', () => {
         );
     });
 
-    it('captura errores en la consola si HttpService.obtenerClubesLiga falla', async () => {
-        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-        HttpService.obtenerClubesLiga.mockRejectedValueOnce(new Error('Network Error'));
+  it('no muestra la lista de clubes participantes', () => {
+    const { container } = render(<LeagueLobbyStartedContainer />);
 
-        render(<LeagueLobbyStartedContainer />);
-
-        await waitFor(() => {
-            expect(consoleErrorSpy).toHaveBeenCalledWith(
-                'Error al cargar datos de la liga iniciada',
-                expect.any(Error)
-            );
-        });
-
-        consoleErrorSpy.mockRestore();
-    });
+    expect(container.querySelector('.clubs-liga-list')).not.toBeInTheDocument();
+    expect(screen.queryByText('CLUBES PARTICIPANTES')).not.toBeInTheDocument();
+  });
 
   it('pide el fixture una sola vez con el ligaId y el token al montarse', async () => {
     render(<LeagueLobbyStartedContainer />);
@@ -222,11 +181,11 @@ describe('LeagueLobbyStartedContainer', () => {
     expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(1);
   });
 
-  it('no se rompe si falla la carga del fixture y deja los clubes visibles', async () => {
+  it('no se rompe si falla la carga del fixture', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     HttpService.obtenerFixture.mockRejectedValue(new Error('Error de red'));
 
-    const { container } = render(<LeagueLobbyStartedContainer />);
+    render(<LeagueLobbyStartedContainer />);
 
     await waitFor(() => {
       expect(consoleSpy).toHaveBeenCalledWith(
@@ -235,8 +194,6 @@ describe('LeagueLobbyStartedContainer', () => {
       );
     });
 
-    const listaClubesEl = container.querySelector('.clubs-liga-list');
-    expect(within(listaClubesEl).getByText('Club Uno')).toBeInTheDocument();
     expect(screen.queryByText('Fecha 1')).not.toBeInTheDocument();
 
     consoleSpy.mockRestore();
