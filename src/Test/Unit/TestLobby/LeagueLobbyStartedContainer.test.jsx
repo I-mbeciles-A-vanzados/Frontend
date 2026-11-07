@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import LeagueLobbyStartedContainer from '../../../Containers/Leagues/LeagueLobbyStartedContainer';
 import HttpService from '../../../Services/HttpService';
 
 const mockSetLigaClubes = vi.fn();
+const mockSetTablaPosiciones = vi.fn();
+const mockSetFechaActual = vi.fn();
+const mockSetEstadoLiga = vi.fn();
+const mockSetCampeonClubId = vi.fn();
+const { mockSocketListeners } = vi.hoisted(() => ({ mockSocketListeners: {} }));
 
 vi.mock('../../../Context/createContext', () => ({
   useLigaContext: () => ({
@@ -13,6 +18,20 @@ vi.mock('../../../Context/createContext', () => ({
       { id: 2, nombre: 'River Plate', avatar: 'river.png' },
     ],
     setLigaClubes: mockSetLigaClubes,
+    tablaPosiciones: [
+      { posicion: 1, club_id: 1, nombre: 'Boca Juniors', avatar: 'boca.png', partidos_jugados: 0, victorias: 0, empates: 0, derrotas: 0, goles_a_favor: 0, goles_en_contra: 0, diferencia_gol: 0, puntos: 0 },
+      { posicion: 2, club_id: 2, nombre: 'River Plate', avatar: 'river.png', partidos_jugados: 0, victorias: 0, empates: 0, derrotas: 0, goles_a_favor: 0, goles_en_contra: 0, diferencia_gol: 0, puntos: 0 },
+    ],
+    setTablaPosiciones: mockSetTablaPosiciones,
+    setFechaActual: mockSetFechaActual,
+    setEstadoLiga: mockSetEstadoLiga,
+    setCampeonClubId: mockSetCampeonClubId,
+  }),
+  useLigaWSContext: () => ({
+    socket: {
+      on: (evento, callback) => { mockSocketListeners[evento] = callback; },
+      off: (evento) => { delete mockSocketListeners[evento]; },
+    },
   }),
 }));
 
@@ -130,5 +149,78 @@ describe('LeagueLobbyStartedContainer', () => {
     expect(screen.queryByText('Fecha 1')).not.toBeInTheDocument();
 
     consoleSpy.mockRestore();
+  });
+
+  describe('eventos WebSocket', () => {
+    it('vuelve a pedir el fixture y guarda la fecha al recibir inicio_fecha', async () => {
+      render(<LeagueLobbyStartedContainer />);
+      await screen.findByText('PENDIENTE');
+
+      HttpService.obtenerFixture.mockResolvedValue({
+        liga_id: 123,
+        fechas: [{ numero_fecha: 1, partidos: [{ ...fixtureConPartidos.fechas[0].partidos[0], estado: 'JUGANDO' }] }],
+      });
+
+      await act(async () => {
+        mockSocketListeners['inicio_fecha']({
+          event: 'inicio_fecha',
+          numero_fecha: 1,
+          partidos: [{ partido_id: 10 }],
+        });
+      });
+
+      expect(await screen.findByText('JUGANDO')).toBeInTheDocument();
+      expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(2);
+      expect(mockSetFechaActual).toHaveBeenCalledWith(1);
+    });
+
+    it('guarda la tabla y vuelve a pedir el fixture al recibir fin_partido', async () => {
+      render(<LeagueLobbyStartedContainer />);
+      await screen.findByText('PENDIENTE');
+
+      const clasificacion = [{ posicion: 1, club_id: 1, puntos: 3 }];
+      HttpService.obtenerFixture.mockResolvedValue({
+        liga_id: 123,
+        fechas: [{
+          numero_fecha: 1,
+          partidos: [{
+            ...fixtureConPartidos.fechas[0].partidos[0],
+            estado: 'FINALIZADO',
+            goles_club_creador: 2,
+            goles_club_invitado: 1,
+          }],
+        }],
+      });
+
+      await act(async () => {
+        mockSocketListeners['fin_partido']({
+          event: 'fin_partido',
+          partido_id: 10,
+          resultado: { goles_club_creador: 2, goles_club_invitado: 1 },
+          clasificacion,
+        });
+      });
+
+      expect(await screen.findByText('2 - 1')).toBeInTheDocument();
+      expect(mockSetTablaPosiciones).toHaveBeenCalledWith(clasificacion);
+      expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(2);
+    });
+
+    it('guarda FINALIZADA y el campeón al recibir liga_finalizada', () => {
+      render(<LeagueLobbyStartedContainer />);
+
+      act(() => {
+        mockSocketListeners['liga_finalizada']({
+          event: 'liga_finalizada',
+          estado: 'FINALIZADA',
+          campeon_club_id: 1,
+          clasificacion: [{ posicion: 1, club_id: 1 }],
+        });
+      });
+
+      expect(mockSetEstadoLiga).toHaveBeenCalledWith('FINALIZADA');
+      expect(mockSetCampeonClubId).toHaveBeenCalledWith(1);
+      expect(mockSetTablaPosiciones).toHaveBeenCalledWith([{ posicion: 1, club_id: 1 }]);
+    });
   });
 });

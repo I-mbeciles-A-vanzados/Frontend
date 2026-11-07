@@ -162,6 +162,28 @@ describe('LigaWSProv y useLigaWSContext', () => {
 
       expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
     });
+
+    it('guarda la clasificación inicial en el contexto al recibir "liga_iniciada"', () => {
+      sessionStorage.setItem('ligaId', '456');
+
+      const clasificacion = [
+        { posicion: 1, club_id: 1, nombre: 'Boca', avatar: 'boca.png', puntos: 0 },
+        { posicion: 2, club_id: 2, nombre: 'River', avatar: 'river.png', puntos: 0 },
+      ];
+
+      const { result } = renderHook(
+        () => ({
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+
+      act(() => {
+        eventListeners['liga_iniciada']({ event: 'liga_iniciada', clasificacion });
+      });
+
+      expect(result.current.ligaContext.tablaPosiciones).toEqual(clasificacion);
+    });
   });
 
   describe('Desmontaje', () => {
