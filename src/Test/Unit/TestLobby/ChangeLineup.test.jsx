@@ -76,9 +76,9 @@ describe('CambiarAlineacion', () => {
         ],
         token: 'fake-token-abc',
         jugadores: [
-            { id: 1, nombre_jugador: 'Messi', dorsal: 10 },
-            { id: 2, nombre_jugador: 'De Paul', dorsal: 7 },
-            { id: 3, nombre_jugador: 'Dibu', dorsal: 23 },
+            { jugador_id: 1, nombre: 'Messi', dorsal: 10 },
+            { jugador_id: 2, nombre: 'De Paul', dorsal: 7 },
+            { jugador_id: 3, nombre: 'Dibu', dorsal: 23 },
         ],
     };
 
