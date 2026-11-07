@@ -4,7 +4,7 @@ import "./../../../Styles/LeagueLobby/TablaPosiciones.css";
     Componente que renderiza la tabla de puntuación de la liga.
     Recibe la clasificación como una lista de objetos ordenada por posición.
 */
-export default function TablaPosiciones({ tabla }) {
+export default function LeagueTable({ tabla }) {
     if (!tabla) return null;
 
     return (
