@@ -44,7 +44,7 @@
 }
 
 /* --- Botones --- */
-.btn-comportamientos {
+.boton-en-tarjeta-club {
     padding: 14px 0;
     border: 1px solid #ccff00b0;
     border-radius: 12px;
@@ -58,7 +58,7 @@
     transition: all 0.3s ease;
 }
 
-.btn-comportamientos:hover {
+.boton-en-tarjeta-club:hover {
     background-color: #92eb25;
     color: #305800c0;
 }
@@ -67,19 +67,16 @@
    DROPDOWN COMPONENT
    ============================================= */
 
-/* Wrapper: ocupa todo el ancho y sirve de ancla para el dropdown */
 .dropdown-contenedor {
     width: 100%;
     position: relative;
 }
 
-/* El botón principal dentro del header ocupa todo el ancho */
 .dropdown-contenedor > button:first-child{
     width: 100%;
     box-sizing: border-box;
 }
 
-/* Lista del dropdown */
 .dropdown-list {
     background-color: #285801;
     border: 1px solid #124101;
@@ -87,11 +84,9 @@
     padding: 8px 0;
     min-height: 100px;
 
-    /* Animación de apertura */
     animation: fadeSlideDown 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* Scrollbar personalizada (navegadores WebKit) */
 .dropdown-list::-webkit-scrollbar {
     width: 6px;
 }
@@ -126,4 +121,105 @@
 .lista-item:hover {
     background-color: #3d8601;
     color: #FFFFFF;
+}
+
+.modal-alineacion-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.cambiar-alineacion {
+    width: 100%;
+    position: relative;
+}
+
+.cambiar-alineacion > button:first-child{
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.modal-titulo {
+    margin: 0;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+.modal-alineacion-contenedor {
+    background-color: #0c1810;
+    border: 2px solid #00ff66;
+    border-radius: 14px;
+    padding: 1.5rem;
+    width: 90%;
+    max-width: 480px;
+    box-shadow: 0 0 20px rgba(0, 255, 102, 0.2);
+    color: #ffffff;
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-alineacion-encabezado {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.error-mensaje {
+    color: #ff4d4d;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.modal-confirmar-abandonar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content:center;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.boton-cerrar-modal {
+    position: absolute;
+    right: 5px;
+    top: 1px;
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+
+.boton-confirmar-cambio {
+    background: #00ff66;
+    color: #000;
+    font-weight: bold;
+    font-size: 1.1rem;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.boton-confirmar-cambio:disabled {
+    background: #333;
+    color: #777;
+    cursor: not-allowed;
 }

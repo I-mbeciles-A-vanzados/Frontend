@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import LeagueLobbyLayout from './../../../Containers/Leagues/LeagueLobbyLayout';
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import LeagueLobbyLayout from '../../../Containers/Leagues/LeagueLobbyLayout';
+
+// Mock del componente hijo CambiarAlineacion para aislar la prueba del layout
+vi.mock('../../../Containers/Leagues/Components/ChangeLineup', () => ({
+    default: () => <div data-testid="cambiar-alineacion-mock" />,
+}));
 
 describe('LeagueLobbyLayout', () => {
   const clubInfoMock = {
@@ -12,9 +17,10 @@ describe('LeagueLobbyLayout', () => {
     { comportamiento_id: 1, nombre: 'Ofensivo' },
     { comportamiento_id: 2, nombre: 'Defensivo' },
   ];
+
   const ligaClubesMock = [
-    { id: 10, nombre: 'Club1', avatar: 'club1.png' },
-    { id: 11, nombre: 'Club2', avatar: 'club2.png' },
+    { id: 1, nombre: 'Real Madrid', avatar: 'real_madrid_logo.png' },
+    { id: 2, nombre: 'Barcelona', avatar: 'barcelona_logo.png' },
   ];
 
   // Props default
@@ -28,97 +34,108 @@ describe('LeagueLobbyLayout', () => {
     modalAbandonarAbierto: false,
     cerrarModalAbandonar: vi.fn(),
     confirmarAbandonar: vi.fn(),
-    esCreador: false
+    esCreador: false,
+    iniciarLigaClick: vi.fn(),
+    puedeIniciar: false,
   };
 
-  // Render con props default y nuevos
-  const renderComponent = (nuevosProps = {}) => {
-    const props = { ...defaultProps, ...nuevosProps };
-    return render(<LeagueLobbyLayout {...props} />);
-  };
+    it('renderiza la información del club correctamente en la TarjetaClub', () => {
+        const { container } = render(<LeagueLobbyLayout {...defaultProps} />);
 
-  it('renderiza la información del club correctamente', () => {
-    renderComponent();
+        const tarjetaClubEl = container.querySelector('.club');
+        expect(tarjetaClubEl).toBeInTheDocument();
+        expect(within(tarjetaClubEl).getByText('Real Madrid')).toBeInTheDocument();
 
-    expect(screen.getByText('Real Madrid')).toBeInTheDocument();
-    
-    const logoImg = screen.getByRole('img', { name: '' });
-    expect(logoImg).toHaveAttribute('src', 'real_madrid_logo.png');
-  });
+        const logoImg = within(tarjetaClubEl).getByRole('img');
+        expect(logoImg).toHaveAttribute('src', 'real_madrid_logo.png');
+    });
 
   it('llama a handlerDropdownComportamientos al hacer clic en el botón', () => {
     const handlerMock = vi.fn();
-    renderComponent({ handlerDropdownComportamientos: handlerMock });
+    render(
+        <LeagueLobbyLayout
+            {...defaultProps}
+            handlerDropdownComportamientos={handlerMock}
+        />
+    );
 
-    const boton = screen.getByRole('button', { name: /Comportamientos/i });
+    const boton = screen.getByRole('button', { name: /comportamientos/i });
     fireEvent.click(boton);
 
     expect(handlerMock).toHaveBeenCalledTimes(1);
   });
 
   it('no muestra la lista de comportamientos cuando dropdownAbierto es false', () => {
-    renderComponent({ dropdownAbierto: false });
+    render(<LeagueLobbyLayout {...defaultProps} dropdownAbierto={false} />);
 
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.queryByText('Ofensivo')).not.toBeInTheDocument();
   });
 
   it('renderiza la lista de comportamientos correctamente cuando dropdownAbierto es true', () => {
-    renderComponent({ dropdownAbierto: true });
+    render(<LeagueLobbyLayout {...defaultProps} dropdownAbierto={true} />);
 
-    expect(screen.getByRole('list')).toBeInTheDocument();
     expect(screen.getByText('Ofensivo')).toBeInTheDocument();
     expect(screen.getByText('Defensivo')).toBeInTheDocument();
   });
 
-  it('oculta el botón Abandonar si esCreador es true', () => {
-      renderComponent({ esCreador: true });
+  it('muestra el botón Abandonar si esCreador es false', () => {
+      render(<LeagueLobbyLayout {...defaultProps} esCreador={false} />);
 
-      const botonAbandonar = screen.queryByRole('button', { name: /Abandonar/i });
+      const botonAbandonar = screen.getByRole('button', { name: /abandonar/i });
+      expect(botonAbandonar).toBeInTheDocument();
+  });
+
+  it('oculta el botón Abandonar si esCreador es true', () => {
+      render(<LeagueLobbyLayout {...defaultProps} esCreador={true} />);
+
+      const botonAbandonar = screen.queryByRole('button', { name: /abandonar/i });
       expect(botonAbandonar).not.toBeInTheDocument();
   });
 
   it('llama a abandonarLigaClick al hacer clic en el botón Abandonar', () => {
       const abandonarClickMock = vi.fn();
 
-      renderComponent({ esCreador: false, abandonarLigaClick : abandonarClickMock });
+      render(
+          <LeagueLobbyLayout
+              {...defaultProps}
+              esCreador={false}
+              abandonarLigaClick={abandonarClickMock}
+          />
+      );
 
-      const botonAbandonar = screen.getByRole('button', { name: /Abandonar/i });
+      const botonAbandonar = screen.getByRole('button', { name: /abandonar/i });
       fireEvent.click(botonAbandonar);
 
       expect(abandonarClickMock).toHaveBeenCalledTimes(1);
   });
 
   it('renderiza el ModalConfirmacion cuando modalAbandonarAbierto es true', () => {
-    renderComponent({ modalAbandonarAbierto: true });
+    render(<LeagueLobbyLayout {...defaultProps} modalAbandonarAbierto={true} />);
 
-    expect(
-      screen.getByRole('heading', { name: /Abandonar/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/¿Estás seguro que quieres abandonar la liga\?/i)
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /abandonar liga/i })).toBeInTheDocument();
+    expect(screen.getByText(/¿estás seguro que quieres abandonar la liga\?/i)).toBeInTheDocument();
   });
 
   it('no renderiza los elementos del modal cuando modalAbandonarAbierto es false', () => {
-    renderComponent({ modalAbandonarAbierto: false });
+    render(<LeagueLobbyLayout {...defaultProps} modalAbandonarAbierto={false} />);
 
-    expect(
-      screen.queryByRole('heading', { name: /Abandonar/i })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /abandonar liga/i })).not.toBeInTheDocument();
   });
 
   it('ejecuta cerrarModalAbandonar y confirmarAbandonar desde el modal', () => {
     const cerrarMock = vi.fn();
     const confirmarMock = vi.fn();
 
-    renderComponent({ 
-      modalAbandonarAbierto: true,
-      cerrarModalAbandonar : cerrarMock,
-      confirmarAbandonar : confirmarMock
-    });
+    render(
+      <LeagueLobbyLayout
+        {...defaultProps}
+        modalAbandonarAbierto={true}
+        cerrarModalAbandonar={cerrarMock}
+        confirmarAbandonar={confirmarMock}
+      />
+    );
 
-    const modalAcciones = screen.getByRole('heading', { name: /Abandonar/i }).parentElement;
+    const modalAcciones = screen.getByRole('heading', { name: /abandonar liga/i }).parentElement;
     const botonConfirmarModal = modalAcciones.querySelector('.boton-confirmar');
     const botonCancelarModal = modalAcciones.querySelector('.boton-cancelar');
 
@@ -130,16 +147,52 @@ describe('LeagueLobbyLayout', () => {
   });
 
   it('renderiza correctamente la lista de clubes participantes con sus nombres y logos', () => {
-    renderComponent();
+    const { container } = render(<LeagueLobbyLayout {...defaultProps} ligaClubes={ligaClubesMock} />);
 
     expect(screen.getByRole('heading', { level: 2, name: /CLUBES PARTICIPANTES/i })).toBeInTheDocument();
 
-    ligaClubesMock.forEach((club) => {
-      expect(screen.getByText(club.nombre)).toBeInTheDocument();
+    const listaClubesEl = container.querySelector('.clubs-liga-list');
+    expect(listaClubesEl).toBeInTheDocument();
 
-      const logoImg = screen.getByAltText(club.nombre);
-      expect(logoImg).toBeInTheDocument();
+    ligaClubesMock.forEach((club) => {
+      expect(within(listaClubesEl).getByText(club.nombre)).toBeInTheDocument();
+
+      const logoImg = within(listaClubesEl).getByAltText(club.nombre);
       expect(logoImg).toHaveAttribute('src', club.avatar);
     });
-  });
+});
+
+    it('no muestra el botón Iniciar Liga si esCreador es false', () => {
+        render(<LeagueLobbyLayout {...defaultProps} esCreador={false} />);
+
+        const botonIniciar = screen.queryByRole('button', { name: /iniciar liga/i });
+        expect(botonIniciar).not.toBeInTheDocument();
+    });
+
+    it('muestra el botón Iniciar Liga si esCreador es true y está deshabilitado si puedeIniciar es false', () => {
+        render(<LeagueLobbyLayout {...defaultProps} esCreador={true} puedeIniciar={false} />);
+
+        const botonIniciar = screen.getByRole('button', { name: /iniciar liga/i });
+        expect(botonIniciar).toBeInTheDocument();
+        expect(botonIniciar).toBeDisabled();
+    });
+
+    it('habilita el botón Iniciar Liga y llama a iniciarLigaClick al hacer clic cuando puedeIniciar es true', () => {
+        const iniciarClickMock = vi.fn();
+
+        render(
+            <LeagueLobbyLayout
+                {...defaultProps}
+                esCreador={true}
+                puedeIniciar={true}
+                iniciarLigaClick={iniciarClickMock}
+            />
+        );
+
+        const botonIniciar = screen.getByRole('button', { name: /iniciar liga/i });
+        expect(botonIniciar).not.toBeDisabled();
+
+        fireEvent.click(botonIniciar);
+        expect(iniciarClickMock).toHaveBeenCalledTimes(1);
+    });
 });

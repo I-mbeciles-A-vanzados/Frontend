@@ -6,6 +6,10 @@ import { useLigaContext, useLigaWSContext, useUserContext } from '../../Context/
 import HttpService from "../../Services/HttpService";
 import LeagueLobbyLayout from "./LeagueLobbyLayout";
 
+import "./../../Styles/LeagueLobby/ClubCard.css"
+import "./../../Styles/LeagueLobby/ClubsLigaList.css"
+import "./../../Styles/LeagueLobby/LeagueLobby.css"
+
 const LeagueLobbyContainer = () => {
 
   // Datos del usuario y del club activo.

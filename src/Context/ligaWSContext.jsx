@@ -5,11 +5,11 @@ import { createWSService } from '../Services/WSService';
 import { LigaWSContext, useLigaContext } from './createContext';
 
 export const LigaWSProv = ({ children }) => {
+    const { ligaId, setLigaId, setLigaClubes, setPartidoEnCurso } = useLigaContext();
+    const [ligaWSocketService] = useState(() => createWSService());
+
     const location = useLocation();
     const navigate = useNavigate();
-
-    const { ligaId, setLigaId, setLigaClubes } = useLigaContext();
-    const [ligaWSocketService] = useState(() => createWSService());
 
     useEffect(() => {
         if (!ligaId ||
@@ -28,12 +28,16 @@ export const LigaWSProv = ({ children }) => {
             ]);
         }
 
+        const handleInicioSimulacion = () => setPartidoEnCurso(true);
+        const handleFinSimulacion = () => setPartidoEnCurso(false);
         const handleLigaIniciada = () => {
             navigate('/lobby/liga');
         }
 
         // Suscripción a eventos si es necesario
         ligaWSocketService.on('union', handleClubUnido);
+        ligaWSocketService.on('partido_inicio', handleInicioSimulacion);
+        ligaWSocketService.on('partido_finalizado', handleFinSimulacion);
 
         // Suscripción al evento de liga iniciada
         ligaWSocketService.on('liga_iniciada', handleLigaIniciada);
@@ -44,10 +48,13 @@ export const LigaWSProv = ({ children }) => {
         return () => {
             // Limpieza al desmontar o cambiar de liga
             ligaWSocketService.off('union', handleClubUnido);
+            ligaWSocketService.off('partido_inicio', handleInicioSimulacion);
+            ligaWSocketService.off('partido_finalizado', handleFinSimulacion);
+            ligaWSocketService.disconnect();
             ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.disconnect();
         };
-    }, [ligaId, ligaWSocketService, navigate]);
+    }, [ligaId, ligaWSocketService, location.pathname, setLigaClubes, setPartidoEnCurso, navigate]);
 
     const conectarLiga = useCallback((id) => {
         if (!id) return;
