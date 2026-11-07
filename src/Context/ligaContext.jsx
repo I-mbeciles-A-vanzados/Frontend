@@ -48,17 +48,9 @@ export const LigaContextProv = ({ children }) => {
         return raw ? Number(raw) : null;
     });
 
-    const [campeonClubId, setCampeonClubId] = useState(() => {
-        const raw = sessionStorage.getItem("campeonClubId");
-        return raw ? Number(raw) : null;
-    });
-
-    const [campeonNombre, setCampeonNombre] = useState(() => {
-        return sessionStorage.getItem("campeonNombre");
-    });
-
-    const [campeonAvatar, setCampeonAvatar] = useState(() => {
-        return sessionStorage.getItem("campeonAvatar");
+    const [campeon, setCampeon] = useState(() => {
+        const raw = sessionStorage.getItem("campeon");
+        return raw ? JSON.parse(raw) : null;
     });
 
     useEffect(() => {
@@ -130,29 +122,12 @@ export const LigaContextProv = ({ children }) => {
     }, [fechaActual]);
 
     useEffect(() => {
-        if (campeonClubId !== null) {
-            sessionStorage.setItem("campeonClubId", String(campeonClubId));
+        if (campeon) {
+            sessionStorage.setItem("campeon", JSON.stringify(campeon));
         } else {
-            sessionStorage.removeItem("campeonClubId");
+            sessionStorage.removeItem("campeon");
         }
-    }, [campeonClubId]);
-
-    useEffect(() => {
-        if (campeonNombre) {
-            sessionStorage.setItem("campeonNombre", campeonNombre);
-        } else {
-            sessionStorage.removeItem("campeonNombre");
-        }
-    }, [campeonNombre]);
-
-    useEffect(() => {
-        if (campeonAvatar) {
-            sessionStorage.setItem("campeonAvatar", campeonAvatar);
-        } else {
-            sessionStorage.removeItem("campeonAvatar");
-        }
-    }, [campeonAvatar]);
-
+    }, [campeon]);
 
     return (
         <LigaContext.Provider
@@ -166,9 +141,7 @@ export const LigaContextProv = ({ children }) => {
                 tablaPosiciones, setTablaPosiciones,
                 estadoLiga, setEstadoLiga,
                 fechaActual, setFechaActual,
-                campeonClubId, setCampeonClubId,
-                campeonNombre, setCampeonNombre,
-                campeonAvatar, setCampeonAvatar
+                campeon, setCampeon
             }}
         >
             {children}

@@ -15,9 +15,7 @@ export const LigaWSProv = ({ children }) => {
         setTablaPosiciones,
         setFechaActual,
         setEstadoLiga,
-        setCampeonClubId,
-        setCampeonNombre,
-        setCampeonAvatar,
+        setCampeon,
     } = useLigaContext();
     const [ligaWSocketService] = useState(() => createWSService());
     const [fixtureVersion, setFixtureVersion] = useState(0);
@@ -57,9 +55,11 @@ export const LigaWSProv = ({ children }) => {
 
         const handleLigaFinalizada = (data) => {
             setEstadoLiga(data.estado);
-            setCampeonClubId(data.campeon_club_id);
-            setCampeonNombre(data.campeon.nombre);
-            setCampeonAvatar(data.campeon.avatar);
+            setCampeon({
+                club_id: data.campeon_club_id,
+                nombre: data.campeon.nombre,
+                avatar: data.campeon.avatar,
+            });
             setTablaPosiciones(data.clasificacion);
         };
 
@@ -93,9 +93,7 @@ export const LigaWSProv = ({ children }) => {
         setTablaPosiciones,
         setFechaActual,
         setEstadoLiga,
-        setCampeonClubId,
-        setCampeonNombre,
-        setCampeonAvatar,
+        setCampeon,
     ]);
 
     const conectarLiga = useCallback((id) => {

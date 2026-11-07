@@ -17,8 +17,7 @@ const LeagueLobbyStartedContainer = () => {
     ligaId,
     tablaPosiciones,
     estadoLiga,
-    campeonNombre,
-    campeonAvatar,
+    campeon,
     setLigaClubes,
   } = useLigaContext();
   const { fixtureVersion } = useLigaWSContext();
@@ -86,11 +85,11 @@ const LeagueLobbyStartedContainer = () => {
           <div className="liga-finalizada-modal">
             <h2>Liga Finalizada</h2>
 
-            {campeonAvatar && (
-              <img src={campeonAvatar} alt={campeonNombre} className="liga-finalizada-avatar" />
+            {campeon.avatar && (
+              <img src={campeon.avatar} alt={campeon.nombre} className="liga-finalizada-avatar" />
             )}
 
-            <p>Campeón: {campeonNombre}</p>
+            <p>Campeón: {campeon.nombre}</p>
 
             <button type="button" className="liga-finalizada-boton" onClick={() => { window.close() }}>
               Volver
@@ -100,7 +99,7 @@ const LeagueLobbyStartedContainer = () => {
       )}
 
       <div className="lado-derecho">
-        <h1 className="club-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
+        <h1 className="club-nombre">{nombreLiga}</h1>
 
         <div className="contenido-liga-iniciada">
           <LeagueTable
