@@ -72,7 +72,6 @@ const LeagueLobbyStartedContainer = () => {
   return (
     <div className="fondo-lobby-liga">
       <div className="lado-izquierdo">
-        <h1 className="club-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
         <TarjetaClub
           clubInfo = {clubInfo}
           comportamientos = {comportamientos}
@@ -81,10 +80,12 @@ const LeagueLobbyStartedContainer = () => {
         />
       </div>
       <div className="lado-derecho">
+        <h1 className="liga-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
 
         <div className="contenido-liga-iniciada">
           <ClubsLigaList
             clubesLiga={ligaClubes}
+            isLigaIniciada = {true}
           />
 
           <Fixture

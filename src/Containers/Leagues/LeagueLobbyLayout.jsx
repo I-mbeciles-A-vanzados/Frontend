@@ -55,6 +55,7 @@ const LeagueLobbyLayout = ({
       <div className="lado-derecho">
         <ClubsLigaList
           clubesLiga = {ligaClubes}
+          isLigaIniciada = {false}
         />
         {/* Botón para iniciar la liga */}
         {esCreador && (

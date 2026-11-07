@@ -1,10 +1,32 @@
-/* Contenedor principal */
+/* Contenedor principal liga NO iniciada */
 .clubs-liga-list-container {
     display: flex;
     flex-direction: column;
 
     gap: 16px;
     padding: 32px;
+
+    background-color: var(--yellow2transp);
+    backdrop-filter: blur(12px);
+
+    border-radius: 20px;
+    border: 1px solid var(--yellow);
+
+    margin-top: 40px;
+    width: 100%;
+    max-width: 500px;
+
+    box-sizing: border-box;
+    box-shadow: 0 25px 50px -12px var(--shadow);
+}
+
+/* Contenedor principal liga INICIADA*/
+.clubs-liga-iniciada-list-container {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+    padding: 44px;
 
     background-color: var(--yellow2transp);
     backdrop-filter: blur(12px);
@@ -21,7 +43,7 @@
 }
 
 /* Título */
-.clubs-liga-list-container .title-list {
+.title-clubs-list {
     color: var(--yellow-text);
     font-family: 'Inter', 'Outfit', sans-serif;
     font-size: 1.3rem;

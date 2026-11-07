@@ -16,18 +16,21 @@
 .club-nombre {
   justify-content: center;
   position: relative;
-  
+}
+
+.liga-nombre {
+  justify-content: center;
+  position: relative;
+  color: #f7ffa1;
+  margin-top: 40px;
 }
 
 .lado-derecho {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: center;
   width: 100%;
-  min-height: 100vh;
-  padding-bottom: 400px;
-  padding-left: 200px;
+  align-items: center;
   box-sizing: border-box;
 }
 
