@@ -64,18 +64,20 @@ const LeagueLobbyStartedContainer = () => {
 
   return (
     <div className="fondo-lobby-liga">
-      <div className="lado-izquierdo">
-        <h1 className="club-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
-      </div>
+      <div className="lado-izquierdo"></div>
 
       <div className="lado-derecho">
-        <ClubsLigaList
-          clubesLiga={ligaClubes}
-        />
+        <h1 className="club-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
 
-        <Fixture
-          fixture={fixture}
-        />
+        <div className="contenido-liga-iniciada">
+          <ClubsLigaList
+            clubesLiga={ligaClubes}
+          />
+
+          <Fixture
+            fixture={fixture}
+          />
+        </div>
       </div>
     </div>
   );
