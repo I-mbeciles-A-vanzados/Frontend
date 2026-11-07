@@ -8,8 +8,19 @@ export const LigaWSProv = ({ children }) => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const { ligaId, setLigaId, setLigaClubes, setTablaPosiciones } = useLigaContext();
+    const {
+        ligaId,
+        setLigaId,
+        setLigaClubes,
+        setTablaPosiciones,
+        setFechaActual,
+        setEstadoLiga,
+        setCampeonClubId,
+        setCampeonNombre,
+        setCampeonAvatar,
+    } = useLigaContext();
     const [ligaWSocketService] = useState(() => createWSService());
+    const [fixtureVersion, setFixtureVersion] = useState(0);
 
     useEffect(() => {
         const esRutaLiga = location.pathname.startsWith('/liga') ||
@@ -34,11 +45,34 @@ export const LigaWSProv = ({ children }) => {
             navigate('/lobby/liga');
         }
 
+        const handleInicioFecha = (data) => {
+            setFechaActual(data.numero_fecha);
+            setFixtureVersion((v) => v + 1);
+        };
+
+        const handleFinPartido = (data) => {
+            setTablaPosiciones(data.clasificacion);
+            setFixtureVersion((v) => v + 1);
+        };
+
+        const handleLigaFinalizada = (data) => {
+            setEstadoLiga(data.estado);
+            setCampeonClubId(data.campeon_club_id);
+            setCampeonNombre(data.campeon.nombre);
+            setCampeonAvatar(data.campeon.avatar);
+            setTablaPosiciones(data.clasificacion);
+        };
+
         // Suscripción a eventos si es necesario
         ligaWSocketService.on('union', handleClubUnido);
 
         // Suscripción al evento de liga iniciada
         ligaWSocketService.on('liga_iniciada', handleLigaIniciada);
+
+        // Suscripción a eventos de la liga iniciada
+        ligaWSocketService.on('inicio_fecha', handleInicioFecha);
+        ligaWSocketService.on('fin_partido', handleFinPartido);
+        ligaWSocketService.on('liga_finalizada', handleLigaFinalizada);
 
         // Conectamos el WebSocket
         ligaWSocketService.connect(`ws/ligas/${ligaId}`);
@@ -47,9 +81,22 @@ export const LigaWSProv = ({ children }) => {
             // Limpieza al desmontar o cambiar de liga
             ligaWSocketService.off('union', handleClubUnido);
             ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
+            ligaWSocketService.off('inicio_fecha', handleInicioFecha);
+            ligaWSocketService.off('fin_partido', handleFinPartido);
+            ligaWSocketService.off('liga_finalizada', handleLigaFinalizada);
             ligaWSocketService.disconnect();
         };
-    }, [ligaId, ligaWSocketService, navigate, setTablaPosiciones]);
+    }, [
+        ligaId,
+        ligaWSocketService,
+        navigate,
+        setTablaPosiciones,
+        setFechaActual,
+        setEstadoLiga,
+        setCampeonClubId,
+        setCampeonNombre,
+        setCampeonAvatar,
+    ]);
 
     const conectarLiga = useCallback((id) => {
         if (!id) return;
@@ -59,7 +106,8 @@ export const LigaWSProv = ({ children }) => {
     return (
         <LigaWSContext.Provider value={{
         conectarLiga,
-        socket: ligaWSocketService
+        socket: ligaWSocketService,
+        fixtureVersion
         }}>
         {children}
         </LigaWSContext.Provider>
