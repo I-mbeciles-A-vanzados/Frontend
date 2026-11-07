@@ -1,0 +1,37 @@
+.tabla-posiciones-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.tabla-posiciones {
+    width: 100%;
+    border-collapse: collapse;
+    color: #ffffff;
+    font-size: 0.875rem;
+}
+
+.tabla-posiciones th,
+.tabla-posiciones td {
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.tabla-posiciones th {
+    font-weight: 600;
+    opacity: 0.8;
+}
+
+.tabla-posiciones-club {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: left;
+}
+
+.tabla-posiciones-logo {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+}
