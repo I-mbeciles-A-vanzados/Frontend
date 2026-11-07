@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useLigaContext } from '../../Context/createContext';
+import { useLigaContext, useLigaWSContext } from '../../Context/createContext';
 
 import HttpService from "../../Services/HttpService";
 import ClubsLigaList from "./Components/ClubsLigaList";
@@ -12,9 +12,63 @@ import "./../../Styles/LeagueLobby/LeagueLobby.css";
 
 const LeagueLobbyStartedContainer = () => {
 
-  const { ligaId, ligaClubes, setLigaClubes } = useLigaContext();
+  const {
+    ligaId,
+    ligaClubes,
+    setLigaClubes,
+    setTablaPosiciones,
+    setFechaActual,
+    setEstadoLiga,
+    setCampeonClubId,
+  } = useLigaContext();
+  const { socket } = useLigaWSContext();
   const [fixture, setFixture] = useState(null);
   const [nombreLiga, setNombreLiga] = useState(null);
+
+  useEffect(() => {
+    /*
+      Función para recargar el fixture de la liga
+      Llamamos al endpoint cada vez que se recibe un evento de inicio de fecha o fin de partido,
+      para mantener el fixture actualizado, se hizo de esta forma para no hacer una busqueda de los
+      partidos en el fixture y actualizar solo los que cambiaron.
+    */
+    const recargarFixture = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const fixtureLiga = await HttpService.obtenerFixture(ligaId, token);
+
+        setFixture(fixtureLiga);
+      } catch (e) {
+        console.error("Error al recargar el fixture de la liga", e);
+      }
+    };
+
+    const handleInicioFecha = (data) => {
+      setFechaActual(data.numero_fecha);
+      recargarFixture();
+    };
+
+    const handleFinPartido = (data) => {
+      setTablaPosiciones(data.clasificacion);
+      recargarFixture();
+    };
+
+    const handleLigaFinalizada = (data) => {
+      setEstadoLiga(data.estado);
+      setCampeonClubId(data.campeon_club_id);
+      setTablaPosiciones(data.clasificacion);
+    };
+
+    socket.on("inicio_fecha", handleInicioFecha);
+    socket.on("fin_partido", handleFinPartido);
+    socket.on("liga_finalizada", handleLigaFinalizada);
+
+    return () => {
+      socket.off("inicio_fecha", handleInicioFecha);
+      socket.off("fin_partido", handleFinPartido);
+      socket.off("liga_finalizada", handleLigaFinalizada);
+    };
+  }, [socket, ligaId, setFixture, setTablaPosiciones, setFechaActual, setEstadoLiga, setCampeonClubId]);
 
   useEffect(() => {
     const cargarNombreLiga = async () => {
