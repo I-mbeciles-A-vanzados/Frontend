@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { useLigaContext, useLigaWSContext } from '../../Context/createContext';
 
 import HttpService from "../../Services/HttpService";
-import ClubsLigaList from "./Components/ClubsLigaList";
 import Fixture from "./Components/Fixture";
+import LeagueTable from "./Components/LeagueTable";
 
 import "./../../Styles/LeagueLobby/ClubCard.css";
 import "./../../Styles/LeagueLobby/ClubsLigaList.css";
@@ -14,9 +14,9 @@ const LeagueLobbyStartedContainer = () => {
 
   const {
     ligaId,
-    ligaClubes,
-    setLigaClubes,
+    tablaPosiciones,
     setTablaPosiciones,
+    setLigaClubes,
     setFechaActual,
     setEstadoLiga,
     setCampeonClubId,
@@ -124,8 +124,8 @@ const LeagueLobbyStartedContainer = () => {
         <h1 className="club-nombre">{nombreLiga ?? "Liga iniciada"}</h1>
 
         <div className="contenido-liga-iniciada">
-          <ClubsLigaList
-            clubesLiga={ligaClubes}
+          <LeagueTable
+            tabla={tablaPosiciones}
           />
 
           <Fixture
