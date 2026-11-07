@@ -53,6 +53,14 @@ export const LigaContextProv = ({ children }) => {
         return raw ? Number(raw) : null;
     });
 
+    const [campeonNombre, setCampeonNombre] = useState(() => {
+        return sessionStorage.getItem("campeonNombre");
+    });
+
+    const [campeonAvatar, setCampeonAvatar] = useState(() => {
+        return sessionStorage.getItem("campeonAvatar");
+    });
+
     useEffect(() => {
         if (ligaId) {
             sessionStorage.setItem("ligaId", ligaId);
@@ -129,6 +137,22 @@ export const LigaContextProv = ({ children }) => {
         }
     }, [campeonClubId]);
 
+    useEffect(() => {
+        if (campeonNombre) {
+            sessionStorage.setItem("campeonNombre", campeonNombre);
+        } else {
+            sessionStorage.removeItem("campeonNombre");
+        }
+    }, [campeonNombre]);
+
+    useEffect(() => {
+        if (campeonAvatar) {
+            sessionStorage.setItem("campeonAvatar", campeonAvatar);
+        } else {
+            sessionStorage.removeItem("campeonAvatar");
+        }
+    }, [campeonAvatar]);
+
 
     return (
         <LigaContext.Provider
@@ -142,7 +166,9 @@ export const LigaContextProv = ({ children }) => {
                 tablaPosiciones, setTablaPosiciones,
                 estadoLiga, setEstadoLiga,
                 fechaActual, setFechaActual,
-                campeonClubId, setCampeonClubId
+                campeonClubId, setCampeonClubId,
+                campeonNombre, setCampeonNombre,
+                campeonAvatar, setCampeonAvatar
             }}
         >
             {children}
