@@ -141,6 +141,8 @@ export const ClubWSProv = ({ children }) => {
             partidosAbiertosRef.current.add(String(partidoId));
 
             try {
+                // Guardamos el partidoId y ligaId en sessionStorage 
+                sessionStorage.setItem("partidoLiga", JSON.stringify({ partidoId, ligaId: payload.liga_id }));
                 await setPartidoId(partidoId);
                 navigate(`/partido/${partidoId}`);
             } catch (error) {

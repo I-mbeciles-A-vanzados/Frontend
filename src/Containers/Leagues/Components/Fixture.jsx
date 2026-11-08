@@ -64,6 +64,8 @@ export default function Fixture({ fixture }) {
                                         type="button"
                                         className="fixture-boton-ver"
                                         onClick={async () => {
+                                            // Guardamos el partidoId y ligaId en sessionStorage
+                                            sessionStorage.setItem("partidoLiga", JSON.stringify({ partidoId: partido.partido_id, ligaId: fixture.liga_id }));
                                             await setPartidoId(partido.partido_id);
                                             navigate(`/partido/${partido.partido_id}`);
                                         }}
