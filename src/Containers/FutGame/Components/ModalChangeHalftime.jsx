@@ -13,6 +13,7 @@ export default function ModalCambiosEntretiempo({
   clubPropio,
   clubRival,
   clubDer,
+  esParticipante,
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -88,8 +89,12 @@ export default function ModalCambiosEntretiempo({
   return (
     <div className="sub-modal-overlay" role="dialog" aria-modal="true" aria-label="Cambios de jugadores">
       <div className="cambios-entretiempo-container">
-        {renderPanel("Cambios Propios", clubPropio)}
-        {renderPanel("Cambios del Rival", clubRival)}
+        {esParticipante
+          ? renderPanel("Cambios Propios", clubPropio)
+          : renderPanel(`Cambios de ${clubPropio.nombre}`, clubPropio)}
+        {esParticipante
+          ? renderPanel("Cambios del Rival", clubRival)
+          : renderPanel(`Cambios de ${clubRival.nombre}`, clubRival)}
       </div>
     </div>
   );
