@@ -805,3 +805,69 @@ describe('Unirse a una liga', () => {
         expect(botonUnirse).toBeDisabled();
     });
 });
+
+/*
+  ========== TEST: PRUEBA DE COMPORTAMIENTO ==========
+*/
+describe('Prueba de comportamiento', () => {
+    it('ejecuta handlerProbarComportamiento al clickear el boton de ver comportamiento', async () => {
+        // Mock de HttpService.probarComportamiento
+        HttpService.probarComportamiento = vi.fn().mockResolvedValue('partido-prueba-123');
+        const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+        // Render
+        renderHome();
+
+        // Esperamos a que los datos del club y comportamientos se carguen
+        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+
+        // Desplegar el dropdown de Comportamientos
+        const btnDropdown = screen.getByRole('button', { name: /comportamientos/i });
+        fireEvent.click(btnDropdown);
+
+        // Verificar que se listan los comportamientos
+        await waitFor(() => {
+            expect(screen.getByText('Ataque')).toBeInTheDocument();
+        });
+
+        // Clickear botón de ver comportamiento
+        const btnVerComp = screen.getAllByText('👁️‍🗨️')[0];
+        fireEvent.click(btnVerComp);
+
+        // Verificar
+        await waitFor(() => {
+            expect(HttpService.probarComportamiento).toHaveBeenCalledWith('mock-token', 101);
+            expect(setItemSpy).toHaveBeenCalledWith('partidoId', 'partido-prueba-123');
+            expect(window.open).toHaveBeenCalledWith('/prueba_comportamiento', '_blank');
+        });
+    });
+
+    it('maneja el error si HttpService.probarComportamiento falla', async () => {
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        HttpService.probarComportamiento = vi.fn().mockRejectedValue(new Error('500 Server Error'));
+
+        renderHome();
+
+        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+
+        const btnDropdown = screen.getByRole('button', { name: /comportamientos/i });
+        fireEvent.click(btnDropdown);
+
+        await waitFor(() => {
+            expect(screen.getByText('Ataque')).toBeInTheDocument();
+        });
+
+        const btnVerComp = screen.getAllByText('👁️‍🗨️')[0];
+        fireEvent.click(btnVerComp);
+
+        await waitFor(() => {
+            expect(consoleErrorSpy).toHaveBeenCalledWith(
+                'Error al ver prueba de comportamiento:',
+                expect.any(Error)
+            );
+        });
+
+        expect(window.open).not.toHaveBeenCalled();
+        consoleErrorSpy.mockRestore();
+    });
+});

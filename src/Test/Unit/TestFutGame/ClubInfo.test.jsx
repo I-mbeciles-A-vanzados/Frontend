@@ -22,6 +22,7 @@ const renderClubInfo = (overrideProps = {}) =>
       onCambiarComportamiento={vi.fn()}
       onPedirCambio={vi.fn()}
       isClubDerecha={false}
+      isPruebaComp={false}
       {...overrideProps}
     />
   );
@@ -76,6 +77,11 @@ describe('1. ClubInfo - cambio de comportamiento', () => {
     expect(select.value).toBe('');
     consoleError.mockRestore();
   });
+
+  it('1.6 no muestra el selector si isPruebaComp es true', () => {
+    const { container } = renderClubInfo({ isPruebaComp: true });
+    expect(container.querySelector('select')).toBeNull();
+  });
 });
 
 describe('2. ClubInfo - Pedir Cambio', () => {
@@ -99,6 +105,10 @@ describe('2. ClubInfo - Pedir Cambio', () => {
     expect(screen.queryByRole('button', { name: '⇄' })).toBeNull();
   });
 
+  it('2.3 no muestra acciones de cambio si isPruebaComp es true', () => {
+    renderClubInfo({ isPruebaComp: true });
+    expect(screen.queryByRole('button', { name: '⇄' })).toBeNull();
+  });
 });
 
 describe('3. ClubInfo - Indicadores de Cambios Pendientes', () => {
@@ -125,5 +135,13 @@ describe('3. ClubInfo - Indicadores de Cambios Pendientes', () => {
     expect(screen.getByText('11')).toBeInTheDocument();
     expect(screen.getByText('🔺')).toBeInTheDocument();
     expect(screen.getByText('Carlos').closest('.tarjeta-jugador')).toHaveClass('esperando-entrada');
+  });
+
+  it('3.3 no muestra el indicador de salida 🔻 isPruebaComp es true', () => {
+    const cambioPendiente = { titularId: 7, suplenteId: 12 };
+
+    renderClubInfo({ cambioPendiente, isPruebaComp: true });
+
+    expect(screen.queryByText('🔻')).toBeNull();
   });
 });

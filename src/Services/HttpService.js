@@ -230,7 +230,6 @@ const modificarComportamiento = async (comportamientoId, datos, token) => {
   return res.data;
 }
 
-
 const probarComportamiento = async (token, comportamientoId) => {
   const res = await api.post(
     `/usuario/comportamientos/${comportamientoId}/prueba`,
