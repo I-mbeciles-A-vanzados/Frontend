@@ -108,6 +108,34 @@ describe('HttpService.obtenerClub', () => {
   });
 });
 
+describe('HttpService.obtenerListaClubes', () => {
+  it('llama a GET /clubes y retorna la lista de clubes existentes', async () => {
+    const clubesEsperados = [
+      { id: 1, nombre: 'Club A', logo: 'logoA.png' },
+      { id: 2, nombre: 'Club B', logo: 'logoB.png' },
+    ];
+    const token = 'fake-token-listaclubes';
+    mockGet.mockResolvedValue({ data: clubesEsperados });
+
+    const result = await HttpService.obtenerListaClubes(token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/clubes',
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(clubesEsperados);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    const token = 'fake-token-listaclubes';
+    mockGet.mockRejectedValue(new Error('Error al obtener la lista de clubes'));
+
+    await expect(HttpService.obtenerListaClubes(token)).rejects.toThrow(
+      'Error al obtener la lista de clubes'
+    );
+  });
+});
+//COMPORTAMIENTOS
 describe('HttpService.obtenerComportamientos', () => {
   it('llama a GET /usuario/comportamientos y retorna la lista enviando el token', async () => {
     const comportamientosEsperados = [
@@ -171,6 +199,35 @@ describe('HttpService.crearComportamiento', () => {
   });
 });
 
+describe('HttpService.probarComportamiento', () => {
+  it('llama a POST /usuario/comportamientos/:id/prueba con token y retorna prueba_id', async () => {
+    const token = 'token';
+    const comportamientoId = 10;
+    const respuestaMock = { prueba_id: -1 };
+
+    mockPost.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.probarComportamiento(token, comportamientoId);
+
+    expect(mockPost).toHaveBeenCalledWith(
+      '/usuario/comportamientos/10/prueba',
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toBe(-1);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    const token = 'token';
+    mockPost.mockRejectedValue(new Error('Network Error'));
+
+    await expect(
+      HttpService.probarComportamiento(token, 10)
+    ).rejects.toThrow('Network Error');
+  });
+});
+
+//JUGADORES
 describe('HttpService.obtenerJugadores', () => {
   it('llama a GET /club/:id/jugadores y retorna la lista enviando el token', async () => {
     const jugadoresEsperados = [
@@ -231,34 +288,6 @@ describe('HttpService.crearJugador', () => {
 
     // Limpieza
     localStorage.removeItem('token');
-  });
-});
-
-describe('HttpService.obtenerListaClubes', () => {
-  it('llama a GET /clubes y retorna la lista de clubes existentes', async () => {
-    const clubesEsperados = [
-      { id: 1, nombre: 'Club A', logo: 'logoA.png' },
-      { id: 2, nombre: 'Club B', logo: 'logoB.png' },
-    ];
-    const token = 'fake-token-listaclubes';
-    mockGet.mockResolvedValue({ data: clubesEsperados });
-
-    const result = await HttpService.obtenerListaClubes(token);
-
-    expect(mockGet).toHaveBeenCalledWith(
-      '/clubes',
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    expect(result).toEqual(clubesEsperados);
-  });
-
-  it('propaga el error si el servidor falla', async () => {
-    const token = 'fake-token-listaclubes';
-    mockGet.mockRejectedValue(new Error('Error al obtener la lista de clubes'));
-
-    await expect(HttpService.obtenerListaClubes(token)).rejects.toThrow(
-      'Error al obtener la lista de clubes'
-    );
   });
 });
 

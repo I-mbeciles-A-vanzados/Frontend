@@ -34,6 +34,25 @@ export const LigaContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : [];
     });
 
+    const [tablaPosiciones, setTablaPosiciones] = useState(() => {
+        const raw = sessionStorage.getItem("tablaPosiciones");
+        return raw ? JSON.parse(raw) : [];
+    });
+
+    const [estadoLiga, setEstadoLiga] = useState(() => {
+        return sessionStorage.getItem("estadoLiga");
+    });
+
+    const [fechaActual, setFechaActual] = useState(() => {
+        const raw = sessionStorage.getItem("fechaActual");
+        return raw ? Number(raw) : null;
+    });
+
+    const [campeon, setCampeon] = useState(() => {
+        const raw = sessionStorage.getItem("campeon");
+        return raw ? JSON.parse(raw) : null;
+    });
+
     const [partidoEnCurso, setPartidoEnCurso] = useState(() => {
         const raw = sessionStorage.getItem("partidoEnCurso");
         return raw === "true";
@@ -86,6 +105,38 @@ export const LigaContextProv = ({ children }) => {
     }, [ligaClubes]);
 
     useEffect(() => {
+        if (tablaPosiciones) {
+            sessionStorage.setItem("tablaPosiciones", JSON.stringify(tablaPosiciones));
+        } else {
+            sessionStorage.removeItem("tablaPosiciones");
+        }
+    }, [tablaPosiciones]);
+
+    useEffect(() => {
+        if (estadoLiga) {
+            sessionStorage.setItem("estadoLiga", estadoLiga);
+        } else {
+            sessionStorage.removeItem("estadoLiga");
+        }
+    }, [estadoLiga]);
+
+    useEffect(() => {
+        if (fechaActual !== null) {
+            sessionStorage.setItem("fechaActual", String(fechaActual));
+        } else {
+            sessionStorage.removeItem("fechaActual");
+        }
+    }, [fechaActual]);
+
+    useEffect(() => {
+        if (campeon) {
+            sessionStorage.setItem("campeon", JSON.stringify(campeon));
+        } else {
+            sessionStorage.removeItem("campeon");
+        }
+    }, [campeon]);
+
+    useEffect(() => {
         sessionStorage.setItem("partidoEnCurso", String(partidoEnCurso));
     }, [partidoEnCurso]);
 
@@ -99,6 +150,10 @@ export const LigaContextProv = ({ children }) => {
                 minEquiposLigaId, setMinEquiposLigaId,
                 alineacion, setAlineacion,
                 ligaClubes, setLigaClubes,
+                tablaPosiciones, setTablaPosiciones,
+                estadoLiga, setEstadoLiga,
+                fechaActual, setFechaActual,
+                campeon, setCampeon,
                 partidoEnCurso, setPartidoEnCurso
             }}
         >

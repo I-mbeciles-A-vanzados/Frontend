@@ -8,6 +8,7 @@ import { UserContextProv } from '../../../Context/userContext.jsx';
 import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
 
 import { useUserContext, useClubWSocket, UserContext } from '../../../Context/createContext.jsx';
+import HttpService from '../../../Services/HttpService';
 
 // Mocks
 const { mockCreateWSService, mockNavigate, mockLocation } = vi.hoisted(() => ({
@@ -18,6 +19,12 @@ const { mockCreateWSService, mockNavigate, mockLocation } = vi.hoisted(() => ({
 
 vi.mock('../../../Services/WSService', () => ({
   createWSService: mockCreateWSService,
+}));
+
+vi.mock('../../../Services/HttpService', () => ({
+  default: {
+    obtenerLigas: vi.fn(),
+  },
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -49,6 +56,85 @@ const wrapper = ({ children }) => (
     </LigaContextProv>
   </UserContextProv>
 );
+
+describe('ClubWSProv: actualización de la lista de ligas', () => {
+  let mockWSService;
+  let eventListeners;
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+    eventListeners = {};
+
+    mockWSService = {
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      on: vi.fn((event, callback) => {
+        eventListeners[event] = callback;
+      }),
+      off: vi.fn((event) => {
+        delete eventListeners[event];
+      }),
+    };
+
+    mockCreateWSService.mockReturnValue(mockWSService);
+    localStorage.setItem('clubInfo', JSON.stringify({ id: 16, nombre: 'Belgrano' }));
+    localStorage.setItem('token', 'token');
+  });
+
+  it.each(['nueva_liga', 'liga_iniciada', 'liga_finalizada'])(
+    'vuelve a pedir la lista de ligas al recibir "%s"',
+    async (evento) => {
+      const ligasActualizadas = [{ liga_id: 1, nombre_liga: 'Liga Nueva', estado: 'ABIERTA' }];
+      HttpService.obtenerLigas.mockResolvedValue(ligasActualizadas);
+
+      const { result } = renderHook(() => useUserContext(), { wrapper });
+
+      await act(async () => {
+        eventListeners[evento]({ event: evento });
+      });
+
+      await waitFor(() => {
+        expect(result.current.listaLigas).toEqual(ligasActualizadas);
+      });
+      expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
+    }
+  );
+
+  it('no rompe la lista si falla la petición de ligas', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    HttpService.obtenerLigas.mockRejectedValue(new Error('Error de red'));
+
+    const { result } = renderHook(() => useUserContext(), { wrapper });
+    const listaAntes = result.current.listaLigas;
+
+    await act(async () => {
+      eventListeners['nueva_liga']({ event: 'nueva_liga' });
+    });
+
+    await waitFor(() => {
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error al actualizar la lista de ligas',
+        expect.any(Error)
+      );
+    });
+    expect(result.current.listaLigas).toEqual(listaAntes);
+
+    consoleSpy.mockRestore();
+  });
+
+  it('quita los listeners de liga al desmontar', () => {
+    const { unmount } = renderHook(() => useUserContext(), { wrapper });
+
+    unmount();
+
+    expect(mockWSService.off).toHaveBeenCalledWith('nueva_liga', expect.any(Function));
+    expect(mockWSService.off).toHaveBeenCalledWith('liga_iniciada', expect.any(Function));
+    expect(mockWSService.off).toHaveBeenCalledWith('liga_finalizada', expect.any(Function));
+  });
+});
 
 describe('ClubWSProv & useClubWSocket', () => {
   let mockWSService;

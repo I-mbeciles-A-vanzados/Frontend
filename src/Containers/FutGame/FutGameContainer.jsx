@@ -6,15 +6,15 @@ import FutGameLayout from "./FutGameLayout";
 
 export default function Partido() {
     const { token, clubInfo, comportamientos } = useUserContext();
-    const { clubDer, clubIzq,
+    const { partidoId,
+            clubDer, clubIzq,
             golesPorClub,
-            datosFinPartido, setDatosFinPartido,
-            partidoId
+            datosFinPartido, setDatosFinPartido
     } = useFutGameContext();
 
     const { posicionesPartido, timer, cambiosEntretiempo } = useFutGameWSContext();
 
-    const canvasRef = useRef(null);
+    const canvasJugadoresRef = useRef(null);
 
     const cambiarComportamiento = async (jugadorId, comportamientoId) => {
         const respuesta = await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
@@ -31,7 +31,7 @@ export default function Partido() {
     }
 
     useEffect(() => {
-        const canvas = canvasRef.current;
+        const canvas = canvasJugadoresRef.current;
         const dibujo = canvas?.getContext('2d');
         if (!canvas || !dibujo) return undefined;
 
@@ -134,11 +134,12 @@ export default function Partido() {
             comportamientos = {comportamientos}
             onCambiarComportamiento = {cambiarComportamiento}
             handleConfirmarCambio = {handleConfirmarCambio}
-            canvasRef={canvasRef}
+            canvasJugadoresRef={canvasJugadoresRef}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
             timer = {timer}
             cambiosEntretiempo = {cambiosEntretiempo}
+            isPruebaComp = {partidoId < 0}
         />
     );
 }

@@ -1,0 +1,55 @@
+.liga-finalizada-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+}
+
+.liga-finalizada-modal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 32px 40px;
+    min-width: 320px;
+
+    background-color: var(--yellow2transp);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    border: 1px solid var(--yellow);
+    box-shadow: 0 25px 50px -12px var(--shadow);
+
+    color: var(--yellow-text);
+    text-align: center;
+}
+
+.liga-finalizada-modal h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+}
+
+.liga-finalizada-modal p {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.liga-finalizada-avatar {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+}
+
+.liga-finalizada-boton {
+    padding: 10px 32px;
+    border-radius: 12px;
+    border: 1px solid var(--yellow);
+    background-color: var(--yellow2transp2);
+    color: var(--yellow-text);
+    font-weight: 600;
+    cursor: pointer;
+}
