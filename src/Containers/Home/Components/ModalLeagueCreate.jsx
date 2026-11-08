@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "../../../Styles/Home/ModalLeagueCreate.css";
 import PlayersSelect from "./PlayersSelect";
+import { useLigaContext } from "./../../../Context/createContext"
 
 /*
     Componente que muestra un modal con un formulario para crear una liga
@@ -10,11 +11,12 @@ export default function ModalLeagueCreate({
     isOpen = false,
     onClose = () => {},
     onCrearLiga = () => {},
-    setAlineacion,
     jugadores = [],
     comportamientos = [],
     clubId = null,
 }) {
+    const {setAlineacion} = useLigaContext();
+
     const [nombreLiga, setNombreLiga] = useState("");
     const [duracionPartido, setDuracionPartido] = useState("");
     const [minClubes, setMinClubes] = useState("");
@@ -109,12 +111,39 @@ export default function ModalLeagueCreate({
             },
         };
 
+        const titulares = seleccionJugadores.titularesIds.map((id) => {
+            const jId = Number(id);
+            const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+            const cId = seleccionJugadores.comportamientosSeleccionados[id]?.comportamiento_id;
+            const infoComp = comportamientos?.find((c) => Number(c.comportamiento_id) === cId);
+
+            return {
+                jugador_id: jId,
+                nombre: infoJugador?.nombre,
+                dorsal: infoJugador?.dorsal,
+                comportamiento_id: cId,
+                comportamiento_nombre: infoComp?.nombre,
+                pacss: infoJugador?.pacss
+            };
+        });
+        
+        const suplentes = seleccionJugadores.suplentesIds.map((id) => {
+            const jId = Number(id);
+            const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+
+            return {
+                jugador_id: jId,
+                nombre: infoJugador?.nombre,
+                dorsal: infoJugador?.dorsal,
+                comportamiento_id: null,
+                comportamiento_nombre: null,
+                pacss: infoJugador?.pacss
+            };
+        });
+
         setAlineacion({
-            titulares: seleccionJugadores.titularesIds.map((id) => ({
-                    id_jugador: id,
-                    comportamiento: seleccionJugadores.comportamientosSeleccionados[id]
-                })),
-            suplentes: datosLiga.seleccion.suplentes
+            titulares: titulares,
+            suplentes: suplentes
         });
 
         if (privada) {

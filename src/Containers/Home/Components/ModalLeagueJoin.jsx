@@ -54,12 +54,39 @@ export default function ModalLeagueJoin({
 
         if (esPrivada) datos.contrasena = contraseña;
 
+        const titulares = selection.titularesIds.map((id) => {
+            const jId = Number(id);
+            const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+            const cId = selection.comportamientosSeleccionados[id]?.comportamiento_id;
+            const infoComp = comportamientos?.find((c) => Number(c.comportamiento_id) === cId);
+
+            return {
+                jugador_id: jId,
+                nombre: infoJugador?.nombre,
+                dorsal: infoJugador?.dorsal,
+                comportamiento_id: cId,
+                comportamiento_nombre: infoComp?.nombre,
+                pacss: infoJugador?.pacss
+            };
+        });
+        
+        const suplentes = selection.suplentesIds.map((id) => {
+            const jId = Number(id);
+            const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+
+            return {
+                jugador_id: jId,
+                nombre: infoJugador?.nombre,
+                dorsal: infoJugador?.dorsal,
+                comportamiento_id: null,
+                comportamiento_nombre: null,
+                pacss: infoJugador?.pacss
+            };
+        });
+
         setAlineacion({
-            titulares: selection.titularesIds.map((id) => ({
-                    id_jugador: id,
-                    comportamiento: selection.comportamientosSeleccionados[id]
-                })),
-            suplentes: datos.seleccion.suplentes
+            titulares: titulares,
+            suplentes: suplentes
         });
 
         try {
