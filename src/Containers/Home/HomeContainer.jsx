@@ -41,8 +41,7 @@ export default function HomeContainer() {
     const { setPartidoId } = useFutGameContext();
 
     // Datos globales de la liga
-    const { setAlineacion,
-            setLigaClubes,
+    const { setLigaClubes,
             setLigaId,
             setEsCreador,
             setMinEquipos,
@@ -467,7 +466,6 @@ export default function HomeContainer() {
                 isOpen={isModalCrearLigaOpen}
                 onClose={() => setIsModalCrearLigaOpen(false)}
                 onCrearLiga={handlerCrearLiga}
-                setAlineacion={setAlineacion}
                 jugadores={jugadores}
                 comportamientos={comportamientos}
                 /*
