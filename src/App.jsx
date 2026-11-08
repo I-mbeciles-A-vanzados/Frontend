@@ -55,11 +55,15 @@ function App() {
           <Route
             path="/lobby/liga"
             element={
-              <LigaContextProv>
-                <LigaWSProv>
-                  <LeagueLobbyStarted />
-                </LigaWSProv>
-              </LigaContextProv>
+              <FutGameContextProv>
+                <ClubWSProv>
+                  <LigaContextProv>
+                    <LigaWSProv>
+                      <LeagueLobbyStarted />
+                    </LigaWSProv>
+                  </LigaContextProv>
+                </ClubWSProv>
+              </FutGameContextProv>
             }
           />
 
