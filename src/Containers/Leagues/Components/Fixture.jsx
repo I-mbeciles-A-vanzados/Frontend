@@ -1,4 +1,6 @@
-import { abrirPartidoEnNuevaPestana } from "../../../Context/clubWSContext";
+import { useNavigate } from "react-router-dom";
+
+import { useFutGameContext } from "../../../Context/createContext";
 import "./../../../Styles/LeagueLobby/Fixture.css";
 
 /*
@@ -6,6 +8,9 @@ import "./../../../Styles/LeagueLobby/Fixture.css";
     Recibe el fixture del backend, que incluye nombre y escudo de cada club.
 */
 export default function Fixture({ fixture }) {
+    const navigate = useNavigate();
+    const { setPartidoId } = useFutGameContext();
+
     if (!fixture) return null;
 
     if (fixture.fechas.length === 0) {
@@ -53,12 +58,15 @@ export default function Fixture({ fixture }) {
                                         : partido.estado}
                                 </span>
 
-                                {/* Botón para ver el partido en una nueva pestaña si está en curso */}
+                                {/* Botón para ver el partido */}
                                 {partido.estado == "JUGANDO" && (
                                     <button
                                         type="button"
                                         className="fixture-boton-ver"
-                                        onClick={() => abrirPartidoEnNuevaPestana(partido.partido_id)}
+                                        onClick={async () => {
+                                            await setPartidoId(partido.partido_id);
+                                            navigate(`/partido/${partido.partido_id}`);
+                                        }}
                                     >
                                         Ver partido
                                     </button>
