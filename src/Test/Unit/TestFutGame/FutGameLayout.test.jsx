@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within, act } from '@testing-library/react';
+import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FutGameLayout from '../../../Containers/FutGame/FutGameLayout';
 
@@ -249,5 +249,25 @@ describe('Botón volver del partido', () => {
     render(<FutGameLayout {...defaultProps} volverAlLobby={false} />);
 
     expect(screen.queryByRole('button', { name: /volver/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('Cambio rechazado por el backend', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('quita la marca de cambio pendiente si la petición falla', async () => {
+    handleConfirmarCambio.mockResolvedValueOnce(false);
+    render(<FutGameLayout {...defaultProps} />);
+
+    fireEvent.click(screen.getAllByRole('button', { name: '⇄' })[0]);
+    const containerModal = screen.getByText('Pedir cambio').closest('.sub-modal-container');
+    fireEvent.click(within(containerModal).getByText('Suplente Izq').closest('.sub-card'));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar cambio' }));
+
+    await waitFor(() => {
+      expect(screen.queryByText('🔻')).not.toBeInTheDocument();
+    });
   });
 });
