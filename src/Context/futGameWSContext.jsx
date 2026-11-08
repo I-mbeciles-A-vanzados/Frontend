@@ -134,7 +134,7 @@ export const FutGameWSProv = ({ children }) => {
             actualizarPosiciones(posicionesPartido.current, data);
 
             setSegundosTranscurridos(Math.floor(data.tiempo_transcurrido ?? 0));
-            setEstadoPartido("EN_JUEGO");
+            setEstadoPartido(data.estado === "ENTRETIEMPO" ? "PAUSADO" : "EN_JUEGO");
         };
 
         const handleGol = (data) => {
@@ -147,7 +147,11 @@ export const FutGameWSProv = ({ children }) => {
             }));
         };
 
-        const handleTick = (data) => actualizarPosiciones(posicionesPartido.current, data);
+        const handleTick = (data) => {
+            actualizarPosiciones(posicionesPartido.current, data);
+            // El backend no envía ticks durante el entretiempo, así que un tick significa que el partido volvió a correr
+            setEstadoPartido((prev) => (prev == "PAUSADO" ? "EN_JUEGO" : prev));
+        };
 
         const handleEntretiempo = (data) => {
             setClubIzq((prevIzq) => aplicarCambiosEnClub(prevIzq, data.cambios));
