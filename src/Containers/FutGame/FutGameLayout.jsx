@@ -73,14 +73,16 @@ export default function FutGameLayout({
             FutBOT
           </span>
         </a>
-        <button
-          type="button"
-          className="sett-boton-volver"
-          onClick={onVolver}
-          title={volverAlLobby ? "Volver al lobby de la liga" : "Volver al inicio"}
-        >
-          ⤺ {volverAlLobby ? "Volver al lobby" : "Volver"}
-        </button>
+        {volverAlLobby && (
+          <button
+            type="button"
+            className="sett-boton-volver"
+            onClick={onVolver}
+            title="Volver al lobby de la liga"
+          >
+            ⤺ Volver al lobby
+          </button>
+        )}
       </header>
 
       {/* MATCH BANNER */}
