@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useFutGameContext } from "../../../Context/createContext";
 
@@ -14,19 +15,24 @@ function ContenidoFinPartido({ datosFinPartido, onClose }) {
   const navigate = useNavigate();
   const { partidoId } = useFutGameContext();
 
-  // Verificamos si el partido es parte de una liga y si el club actual es participante
+  // Si el partido es de liga, no mostramos el modal y volvemos directo al lobby de la liga
   const partidoLiga = JSON.parse(sessionStorage.getItem("partidoLiga") || "null");
   const esPartidoLiga = partidoLiga && String(partidoLiga.partidoId) === String(partidoId);
 
-  // Función para manejar el botón de volver al lobby de la liga o al Home
+  useEffect(() => {
+    if (!esPartidoLiga) return;
+    onClose();
+    sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
+    navigate("/lobby/liga");
+  }, [esPartidoLiga, partidoLiga?.ligaId]);
+
+  if (esPartidoLiga) {
+    return null;
+  }
+
   const handleVolver = () => {
     onClose();
-    if (esPartidoLiga) {
-      sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
-      navigate("/lobby/liga");
-    } else {
-      navigate("/home");
-    }
+    navigate("/home");
   };
 
   const { resultado, goles_club_izq, goles_club_der, ganador } = datosFinPartido;
@@ -76,17 +82,15 @@ const infoResultado = obtenerInfoResultado();
           </div>
         </div>
 
-        {/* Botón para volver al lobby de la liga o al Home */}
+        {/* Botón para volver al Home */}
         <div className="modal-actions">
           <button
             type="button"
             className="btn-volver-home"
             onClick={handleVolver}
-            title={esPartidoLiga ? "Volver al lobby de la liga" : "Volver al inicio"}
+            title="Volver al inicio"
           >
-            <span className="outfit-font btn-text">
-              {esPartidoLiga ? " ⤺ Volver al lobby de la liga" : " ⤺ Volver a Home"}
-            </span>
+            <span className="outfit-font btn-text"> ⤺ Volver a Home</span>
           </button>
         </div>
       </div>
