@@ -6,10 +6,12 @@ import HttpService from "../../Services/HttpService";
 import ClubsLigaList from "./Components/ClubsLigaList";
 import TarjetaClub from "./Components/ClubCard.jsx";
 import Fixture from "./Components/Fixture";
+import PrevisualizacionAlineacion from "./Components/LineupPreview.jsx"
 
 import "./../../Styles/LeagueLobby/ClubCard.css";
 import "./../../Styles/LeagueLobby/ClubsLigaList.css";
 import "./../../Styles/LeagueLobby/LeagueLobby.css";
+import "./../../Styles/LeagueLobby/LineupPreview.css";
 
 const LeagueLobbyStartedContainer = () => {
 
@@ -78,6 +80,9 @@ const LeagueLobbyStartedContainer = () => {
           dropdownAbierto = {dropdownAbierto}
           handlerDropdownComportamientos = {handlerDropdownComportamientos}
         />
+
+        <PrevisualizacionAlineacion/>
+
       </div>
       <div className="lado-derecho">
         <h1 className="liga-nombre">{nombreLiga ?? "Liga iniciada"}</h1>

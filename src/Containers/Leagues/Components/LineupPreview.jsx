@@ -7,6 +7,8 @@ const PrevisualizacionAlineacion = () => {
   const titulares = alineacion?.titulares;
   const suplentes = alineacion?.suplentes;
 
+  console.log("Dentro de lineup preview", titulares, suplentes);
+
   return (
     <div className="alineacion-lobby-contenedor">
       {/* Titulares */}
