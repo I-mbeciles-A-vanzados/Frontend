@@ -17,7 +17,7 @@ export default function ModalLeagueJoin({
     jugadores = [],
     comportamientos = [],
 }) {
-    const { setAlineacion } = useLigaContext();
+    const { setAlineacion, alineacion } = useLigaContext();
 
     const [selection, setSelection] = useState({
         titularesIds: [],
@@ -54,10 +54,10 @@ export default function ModalLeagueJoin({
 
         if (esPrivada) datos.contrasena = contraseña;
 
-        const titulares = seleccionJugadores.titularesIds.map((id) => {
+        const titulares = selection.titularesIds.map((id) => {
             const jId = Number(id);
             const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
-            const cId = seleccionJugadores.comportamientosSeleccionados[id]?.comportamiento_id;
+            const cId = selection.comportamientosSeleccionados[id]?.comportamiento_id;
             const infoComp = comportamientos?.find((c) => Number(c.comportamiento_id) === cId);
 
             return {
@@ -70,7 +70,7 @@ export default function ModalLeagueJoin({
             };
         });
         
-        const suplentes = seleccionJugadores.suplentesIds.map((id) => {
+        const suplentes = selection.suplentesIds.map((id) => {
             const jId = Number(id);
             const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
 
@@ -88,6 +88,8 @@ export default function ModalLeagueJoin({
             titulares: titulares,
             suplentes: suplentes
         });
+
+        console.log("Dentro de modal league join", alineacion);
 
         try {
             await onUnirse(liga.liga_id, datos)

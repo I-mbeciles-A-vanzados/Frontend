@@ -56,8 +56,12 @@
 }
 
 .redondito-y-nombre {
-  align-content: center;
+  align-items: center;
   text-align: center;
+  max-width: 60px;
+
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .jugador-detalles-lateral {
@@ -102,7 +106,10 @@
   font-size: 1.2rem;
   font-weight: 500;
   overflow: hidden;
-  text-overflow: ellipsis;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .jugador-pacss-lobby {
