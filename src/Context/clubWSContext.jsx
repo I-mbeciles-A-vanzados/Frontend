@@ -128,6 +128,9 @@ export const ClubWSProv = ({ children }) => {
 
         // Maneja el evento de inicio de un partido de liga
         const handlePartidoLigaIniciado = async (payload) => {
+            // La redirección solo ocurre desde el lobby de la liga; en otras páginas el usuario queda donde está
+            if (!location.pathname.startsWith('/lobby/liga')) return;
+
             const partidoId = payload.partido_id;
 
             // Verifica si el club actual participa en el partido de liga
