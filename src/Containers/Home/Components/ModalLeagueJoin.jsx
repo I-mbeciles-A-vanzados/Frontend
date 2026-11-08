@@ -17,7 +17,7 @@ export default function ModalLeagueJoin({
     jugadores = [],
     comportamientos = [],
 }) {
-    const { setAlineacion, alineacion } = useLigaContext();
+    const { setAlineacion } = useLigaContext();
 
     const [selection, setSelection] = useState({
         titularesIds: [],
@@ -88,8 +88,6 @@ export default function ModalLeagueJoin({
             titulares: titulares,
             suplentes: suplentes
         });
-
-        console.log("Dentro de modal league join", alineacion);
 
         try {
             await onUnirse(liga.liga_id, datos)
