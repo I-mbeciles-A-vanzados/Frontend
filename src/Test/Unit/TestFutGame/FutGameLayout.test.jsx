@@ -169,6 +169,7 @@ describe('3. Popup de cambios en el entretiempo', () => {
     ...defaultProps,
     clubPropio: mockClubIzq,
     clubRival: mockClubDer,
+    esParticipante: true,
   };
 
   beforeEach(() => {
@@ -232,5 +233,21 @@ describe('3. Popup de cambios en el entretiempo', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+describe('Botón volver del partido', () => {
+  it('llama a onVolver al pulsar el botón del encabezado en un partido de liga', () => {
+    const onVolver = vi.fn();
+    render(<FutGameLayout {...defaultProps} onVolver={onVolver} volverAlLobby={true} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /volver al lobby/i }));
+
+    expect(onVolver).toHaveBeenCalledTimes(1);
+  });
+
+  it('no muestra el botón volver en un partido amistoso', () => {
+    render(<FutGameLayout {...defaultProps} volverAlLobby={false} />);
+
+    expect(screen.queryByRole('button', { name: /volver/i })).not.toBeInTheDocument();
   });
 });

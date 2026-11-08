@@ -299,6 +299,91 @@ describe('ClubWSProv & useClubWSocket', () => {
         expect(mockNavigate).toHaveBeenCalledWith('/partido/200');
       });
     });
+
+    it('redirige en la misma pestaña solo si el club participa en partido_liga_iniciado', async () => {
+      localStorage.setItem('clubInfo', JSON.stringify({ id: 16 }));
+      mockLocation.mockReturnValue({ pathname: '/lobby/liga' });
+
+      renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      const partidoDelClub = {
+        partido_id: 77,
+        club_creador: { club_id: 16 },
+        club_invitado: { club_id: 99 },
+      };
+      const partidoAjeno = {
+        partido_id: 78,
+        club_creador: { club_id: 50 },
+        club_invitado: { club_id: 51 },
+      };
+
+      await act(async () => {
+        await eventListeners['partido_liga_iniciado'](partidoAjeno);
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await eventListeners['partido_liga_iniciado'](partidoDelClub);
+      });
+      expect(mockNavigate).toHaveBeenCalledWith('/partido/77');
+      mockLocation.mockReturnValue({ pathname: '/' });
+    });
+
+    it('no vuelve a redirigir al partido si el usuario salió de él a propósito', async () => {
+      localStorage.setItem('clubInfo', JSON.stringify({ id: 16 }));
+      sessionStorage.setItem('partidoLigaSalido', '77');
+      mockLocation.mockReturnValue({ pathname: '/lobby/liga' });
+
+      renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      await act(async () => {
+        await eventListeners['partido_liga_iniciado']({
+          partido_id: 77,
+          club_creador: { club_id: 16 },
+          club_invitado: { club_id: 99 },
+        });
+      });
+
+      expect(mockNavigate).not.toHaveBeenCalled();
+      sessionStorage.removeItem('partidoLigaSalido');
+      mockLocation.mockReturnValue({ pathname: '/' });
+    });
+
+    it('no redirige desde /home aunque el club participe en partido_liga_iniciado', async () => {
+      localStorage.setItem('clubInfo', JSON.stringify({ id: 16 }));
+      mockLocation.mockReturnValue({ pathname: '/home' });
+
+      renderHook(
+        () => ({
+          socket: useClubWSocket(),
+          userContext: useUserContext(),
+        }),
+        { wrapper }
+      );
+
+      await act(async () => {
+        await eventListeners['partido_liga_iniciado']({
+          partido_id: 77,
+          club_creador: { club_id: 16 },
+          club_invitado: { club_id: 99 },
+        });
+      });
+
+      expect(mockNavigate).not.toHaveBeenCalled();
+      mockLocation.mockReturnValue({ pathname: '/' });
+    });
   });
 
   describe('Ciclo de vida y Desmontaje', () => {

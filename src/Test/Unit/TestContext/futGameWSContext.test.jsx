@@ -145,6 +145,33 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(posiciones.jugadores[0]).toEqual({ id: 10, dorsal: 1, x: 160, y: 275, targetX: 160, targetY: 275 });
         });
 
+        it('Evento "inicio_partido" de un snapshot en curso conserva marcador y tiempo transcurrido', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(
+                () => ({
+                    ws: useFutGameWSContext(),
+                    game: useFutGameContext(),
+                }),
+                { wrapper }
+            );
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1, nombre: 'Belgrano', titulares: [], suplentes: [] },
+                    club_derecha: { club_id: 2, nombre: 'Talleres', titulares: [], suplentes: [] },
+                    pelota: [50, 25],
+                    Jugadores: [],
+                    goles_por_club: { '1': 2, '2': 1 },
+                    tiempo_transcurrido: 125.4,
+                });
+            });
+
+            expect(result.current.game.golesPorClub).toEqual({ '1': 2, '2': 1 });
+            expect(result.current.ws.timer.segundosTranscurridos).toBe(125);
+            expect(result.current.ws.timer.tiempoFormateado).toBe('02:05');
+        });
+
         it('Evento "tick": actualiza targetX y targetY de pelota y jugadores existentes', () => {
             sessionStorage.setItem('partidoId', '10');
 

@@ -8,6 +8,10 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
 }));
 
+vi.mock('../../../Context/createContext.jsx', () => ({
+  useFutGameContext: () => ({ partidoId: 10 }),
+}));
+
 describe('ModalFinPartido', () => {
   const mockOnClose = vi.fn();
 
@@ -99,5 +103,27 @@ describe('ModalFinPartido', () => {
 
     expect(mockOnClose).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('/home');
+  });
+
+  it('no muestra el modal y redirige directo al lobby si el partido terminado es de liga', () => {
+    sessionStorage.setItem('partidoLiga', JSON.stringify({ partidoId: 10, ligaId: 2 }));
+    const datosFinPartido = {
+      resultado: 'empate',
+      goles_club_izq: 1,
+      goles_club_der: 1,
+    };
+
+    const { container } = render(
+      <ModalFinPartido
+        datosFinPartido={datosFinPartido}
+        onClose={mockOnClose}
+      />
+    );
+
+    expect(container.firstChild).toBeNull();
+    expect(mockOnClose).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem('ligaId')).toBe('2');
+    expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
+    sessionStorage.clear();
   });
 });

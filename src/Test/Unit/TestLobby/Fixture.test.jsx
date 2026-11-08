@@ -1,6 +1,26 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Fixture from '../../../Containers/Leagues/Components/Fixture';
+import { FutGameContext } from '../../../Context/createContext';
+
+const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
+
+vi.mock('react-router-dom', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useNavigate: () => mockNavigate,
+}));
+
+const mockSetPartidoId = vi.fn(() => Promise.resolve());
+
+const renderFixture = (props) =>
+  render(
+    <MemoryRouter>
+      <FutGameContext.Provider value={{ setPartidoId: mockSetPartidoId }}>
+        <Fixture {...props} />
+      </FutGameContext.Provider>
+    </MemoryRouter>
+  );
 
 const fixture = {
   liga_id: 123,
@@ -49,21 +69,26 @@ const fixture = {
 };
 
 describe('Fixture', () => {
+  beforeEach(() => {
+    mockNavigate.mockClear();
+    mockSetPartidoId.mockClear();
+  });
+
   it('no renderiza nada si todavía no hay fixture', () => {
-    const { container } = render(<Fixture fixture={null} />);
+    const { container } = renderFixture({ fixture: null });
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it('muestra las fechas en el orden recibido', () => {
-    render(<Fixture fixture={fixture} />);
+    renderFixture({ fixture });
 
     const titulos = screen.getAllByRole('heading', { level: 3 });
     expect(titulos.map((t) => t.textContent)).toEqual(['Fecha 1', 'Fecha 2']);
   });
 
   it('muestra nombre y escudo de local y visitante tal como vienen en el fixture', () => {
-    render(<Fixture fixture={fixture} />);
+    renderFixture({ fixture });
 
     expect(screen.getByText('Boca Juniors')).toBeInTheDocument();
     expect(screen.getAllByText('River Plate')).toHaveLength(2);
@@ -93,7 +118,7 @@ describe('Fixture', () => {
       ],
     };
 
-    render(<Fixture fixture={fixtureSinEscudo} />);
+    renderFixture({ fixture: fixtureSinEscudo });
 
     expect(screen.getByText('Boca Juniors')).toBeInTheDocument();
     expect(screen.queryByAltText('Boca Juniors')).not.toBeInTheDocument();
@@ -101,7 +126,7 @@ describe('Fixture', () => {
   });
 
   it('muestra el estado de cada partido tal como lo devuelve el endpoint', () => {
-    render(<Fixture fixture={fixture} />);
+    renderFixture({ fixture });
 
     expect(screen.getByText('PENDIENTE')).toBeInTheDocument();
     expect(screen.getByText('INICIADO')).toBeInTheDocument();
@@ -109,9 +134,56 @@ describe('Fixture', () => {
   });
 
   it('muestra el mensaje de problemas cuando no hay fechas', () => {
-    render(<Fixture fixture={{ liga_id: 123, fechas: [] }} />);
+    renderFixture({ fixture: { liga_id: 123, fechas: [] } });
 
     expect(screen.getByText('Problemas para generar los partidos')).toBeInTheDocument();
     expect(screen.queryByText('Fecha 1')).not.toBeInTheDocument();
+  });
+
+  it('muestra el botón "Ver partido" solo para partidos JUGANDO', () => {
+    const fixtureConJugando = {
+      liga_id: 123,
+      fechas: [
+        {
+          numero_fecha: 1,
+          partidos: [
+            { ...fixture.fechas[0].partidos[0], estado: 'JUGANDO' },
+            { ...fixture.fechas[0].partidos[1], estado: 'PENDIENTE' },
+          ],
+        },
+        { numero_fecha: 2, partidos: [{ ...fixture.fechas[1].partidos[0], estado: 'FINALIZADO' }] },
+      ],
+    };
+
+    renderFixture({ fixture: fixtureConJugando });
+
+    expect(screen.getAllByRole('button', { name: 'Ver partido' })).toHaveLength(1);
+  });
+
+  it('no muestra el botón "Ver partido" para partidos PENDIENTE ni FINALIZADO', () => {
+    renderFixture({ fixture });
+
+    expect(screen.queryByRole('button', { name: 'Ver partido' })).not.toBeInTheDocument();
+  });
+
+  it('al pulsar "Ver partido" guarda el partidoId y redirige en la misma pestaña', async () => {
+    const fixtureConJugando = {
+      liga_id: 123,
+      fechas: [
+        {
+          numero_fecha: 1,
+          partidos: [{ ...fixture.fechas[0].partidos[0], estado: 'JUGANDO' }],
+        },
+      ],
+    };
+
+    renderFixture({ fixture: fixtureConJugando });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver partido' }));
+
+    await waitFor(() => {
+      expect(mockSetPartidoId).toHaveBeenCalledWith(10);
+      expect(mockNavigate).toHaveBeenCalledWith('/partido/10');
+    });
   });
 });
