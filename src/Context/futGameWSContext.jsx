@@ -135,6 +135,11 @@ export const FutGameWSProv = ({ children }) => {
 
             setSegundosTranscurridos(Math.floor(data.tiempo_transcurrido ?? 0));
             setEstadoPartido(data.estado === "ENTRETIEMPO" ? "PAUSADO" : "EN_JUEGO");
+
+            // Si entramos durante el entretiempo, mostramos los cambios que ya se hicieron
+            if (data.estado === "ENTRETIEMPO" && Array.isArray(data.cambios_entretiempo)) {
+                setCambiosEntretiempo({ cambios: data.cambios_entretiempo });
+            }
         };
 
         const handleGol = (data) => {
