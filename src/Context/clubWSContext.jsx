@@ -9,7 +9,7 @@ import { ClubSocketContext, useFutGameContext, useUserContext } from './createCo
     Funcion para abrir un partido en una nueva pestaña del navegador.
     Guarda el partidoId en sessionStorage para que la nueva pestaña pueda acceder a él.
 */
-const abrirPartidoEnNuevaPestana = (partidoId) => {
+export const abrirPartidoEnNuevaPestana = (partidoId) => {
     sessionStorage.setItem("partidoId", String(partidoId));
     window.open(`/partido/${partidoId}`, "_blank");
 };
