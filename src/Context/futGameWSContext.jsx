@@ -133,7 +133,7 @@ export const FutGameWSProv = ({ children }) => {
             setGolesPorClub(data.goles_por_club ?? {});
             actualizarPosiciones(posicionesPartido.current, data);
 
-            setSegundosTranscurridos(data.tiempo_transcurrido ?? 0);
+            setSegundosTranscurridos(Math.floor(data.tiempo_transcurrido ?? 0));
             setEstadoPartido("EN_JUEGO");
         };
 
@@ -209,7 +209,7 @@ export const FutGameWSProv = ({ children }) => {
     }, [partidoId, futGameWSocketService]);
 
     const mins = Math.floor(segundosTranscurridos / 60);
-    const segs = segundosTranscurridos % 60;
+    const segs = Math.floor(segundosTranscurridos % 60);
     const tiempoFormateado = `${String(mins).padStart(2, "0")}:${String(segs).padStart(2, "0")}`;
 
     return (
