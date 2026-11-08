@@ -7,16 +7,16 @@ import FutGameLayout from "./FutGameLayout";
 
 export default function Partido() {
     const { token, clubInfo, comportamientos } = useUserContext();
-    const { clubDer, clubIzq,
+    const { partidoId,
+            clubDer, clubIzq,
             golesPorClub,
-            datosFinPartido, setDatosFinPartido,
-            partidoId
+            datosFinPartido, setDatosFinPartido
     } = useFutGameContext();
 
     const { posicionesPartido, timer, cambiosEntretiempo } = useFutGameWSContext();
     const navigate = useNavigate();
 
-    const canvasRef = useRef(null);
+    const canvasJugadoresRef = useRef(null);
 
     // Volver al lobby de la liga si el partido es de liga, o al Home si es un amistoso
     const partidoLiga = JSON.parse(sessionStorage.getItem("partidoLiga") || "null");
@@ -49,7 +49,7 @@ export default function Partido() {
     }
 
     useEffect(() => {
-        const canvas = canvasRef.current;
+        const canvas = canvasJugadoresRef.current;
         const dibujo = canvas?.getContext('2d');
         if (!canvas || !dibujo) return undefined;
 
@@ -156,13 +156,14 @@ export default function Partido() {
             comportamientos = {comportamientos}
             onCambiarComportamiento = {cambiarComportamiento}
             handleConfirmarCambio = {handleConfirmarCambio}
-            canvasRef={canvasRef}
+            canvasJugadoresRef={canvasJugadoresRef}
             datosFinPartido = {datosFinPartido}
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
             timer = {timer}
             cambiosEntretiempo = {cambiosEntretiempo}
             onVolver = {handleVolver}
             volverAlLobby = {esPartidoLiga}
+            isPruebaComp = {partidoId < 0}
         />
     );
 }

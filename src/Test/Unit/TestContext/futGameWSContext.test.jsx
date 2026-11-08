@@ -75,8 +75,8 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
         }
     };
 
-    describe('Conexión y Filtros de Ruta', () => {
-		it('NO conecta al WebSocket si la ruta es /home', () => {
+    describe('Conexión y Filtros de URL', () => {
+		it('NO conecta al WebSocket si la URL es /home', () => {
 			// Definís la ruta en este test sin tocar variables fuera del it
 			vi.mocked(useLocation).mockReturnValue({ pathname: '/home' });
 			sessionStorage.setItem('partidoId', '10');
@@ -87,12 +87,12 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
 			expect(mockWSService.on).not.toHaveBeenCalled();
 		});
 
-		it('Conecta al WebSocket si la ruta es /partido/10', () => {
+		it('Conecta al WebSocket si la URL empieza con /partido', () => {
 			sessionStorage.setItem('partidoId', '10');
 
 			renderHook(() => useFutGameWSContext(), { wrapper });
 
-			expect(mockWSService.connect).toHaveBeenCalledWith('ws/partido/10');
+			expect(mockWSService.connect).toHaveBeenCalledWith('ws/partido/10?token=null');
 		});
     });
 

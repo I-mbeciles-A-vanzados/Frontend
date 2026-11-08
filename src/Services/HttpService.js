@@ -199,20 +199,6 @@ const obtenerComportamientos = async (token) => {
   return res.data;
 }
 
-const modificarComportamiento = async (comportamientoId, datos, token) => {
-  const res = await api.put(
-    `/usuario/comportamientos/${comportamientoId}`,
-    datos,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    }
-  );
-
-  return res.data;
-}
-
 const crearComportamiento = async (nombre, codigo, token) => {
   const res = await api.post(
     "/usuario/comportamientos",
@@ -228,6 +214,33 @@ const crearComportamiento = async (nombre, codigo, token) => {
   );
 
   return res.data;
+}
+
+const modificarComportamiento = async (comportamientoId, datos, token) => {
+  const res = await api.put(
+    `/usuario/comportamientos/${comportamientoId}`,
+    datos,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
+const probarComportamiento = async (token, comportamientoId) => {
+  const res = await api.post(
+    `/usuario/comportamientos/${comportamientoId}/prueba`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data.prueba_id; // se pasa un objeto con prueba_id
 }
 
 /*
@@ -301,7 +314,6 @@ const modificarComportamientoPartido = async (partidoId, jugadorId, idComportami
 }
 
 const pedirCambio = async(token, partidoId, titularId, suplenteId) => {
-  console.log("LLAMADA END", token, partidoId, titularId, suplenteId)
   const res = await api.put(
     `/partidos/${partidoId}/cambio`,
     {
@@ -374,15 +386,16 @@ const HttpService = {
   crearLiga,
   obtenerClub,
   obtenerComportamientos,
-  modificarComportamiento,
-  obtenerJugadores,
-  crearPartidoAmistoso,
-  crearJugador,
   crearComportamiento,
-  modificarComportamientoPartido,
-  pedirCambio,
+  modificarComportamiento,
+  probarComportamiento,
+  obtenerJugadores,
+  crearJugador,
+  crearPartidoAmistoso,
   rechazarInvitacion,
   aceptarInvitacion,
+  modificarComportamientoPartido,
+  pedirCambio,
   obtenerListaClubes,
   obtenerLigas,
   unirseLiga,
