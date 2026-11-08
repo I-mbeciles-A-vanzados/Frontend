@@ -59,7 +59,6 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
     const nuevosTitulares = seleccionar.titularesIds.map((id) => {
       const jId = Number(id);
       const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
-      console.log("InfoJugador en nuevo titular change lineup:", infoJugador);
       const cId = seleccionar.comportamientosSeleccionados[id]?.comportamiento_id;
       const infoComp = comportamientos?.find((c) => Number(c.comportamiento_id) === cId);
 
@@ -76,7 +75,7 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
     const nuevosSuplentes = seleccionar.suplentesIds.map((id) => {
       const jId = Number(id);
       const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
-      console.log("InfoJugador en nuevo suplente change lineup:", infoJugador);
+
 
       return {
         jugador_id: jId,
@@ -90,8 +89,7 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
 
     setAlineacion({
       titulares: nuevosTitulares,
-      suplentes: nuevosSuplentes,
-      comportamientosSeleccionados: seleccionar.comportamientosSeleccionados
+      suplentes: nuevosSuplentes
     });
 
       onClose();
