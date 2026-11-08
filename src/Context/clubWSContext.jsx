@@ -139,6 +139,9 @@ export const ClubWSProv = ({ children }) => {
             // Si el club no participa, no hacemos nada
             if (!participa) return;
 
+            // Si el usuario salió del partido a propósito, no lo volvemos a redirigir al reconectar
+            if (sessionStorage.getItem("partidoLigaSalido") === String(partidoId)) return;
+
             // Evita redirigir más de una vez si el mismo evento llega dos veces
             if (partidosAbiertosRef.current.has(String(partidoId))) return;
             partidosAbiertosRef.current.add(String(partidoId));
