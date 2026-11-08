@@ -1,10 +1,12 @@
 import "./../../Styles/LeagueLobby/ClubCard.css";
 import "./../../Styles/LeagueLobby/ClubsLigaList.css";
 import "./../../Styles/LeagueLobby/LeagueLobby.css";
+import "./../../Styles/LeagueLobby/LineupPreview.css";
 
 import ClubsLigaList from "./Components/ClubsLigaList";
 import ModalConfirmacion from "./Components/ModalConfirmation.jsx"
 import TarjetaClub from "./Components/ClubCard.jsx"
+import PrevisualizacionAlineacion from "./Components/LineupPreview.jsx"
 
 const LeagueLobbyLayout = ({
   clubInfo,
@@ -30,6 +32,8 @@ const LeagueLobbyLayout = ({
           dropdownAbierto = {dropdownAbierto}
           handlerDropdownComportamientos = {handlerDropdownComportamientos}
         />
+
+        <PrevisualizacionAlineacion/>
 
         {/* no muestra el boton al creador */}
         {!esCreador && (

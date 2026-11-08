@@ -1,7 +1,17 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ModalLeagueCreate from '../../../Containers/Home/Components/ModalLeagueCreate.jsx';
+import { LigaContextProv } from '../../../Context/ligaContext.jsx';
+import { useLigaContext } from '../../../Context/createContext.jsx';
+
+vi.mock('../../../Context/createContext.jsx', async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        useLigaContext: vi.fn(),
+    };
+});
 
 /*
     Mockeamos la componente PlayersSelect
@@ -16,9 +26,9 @@ vi.mock('../../../Containers/Home/Components/PlayersSelect.jsx', () => ({
                 titularesIds: [1, 2, 3],
                 suplentesIds: [4, 5, 6],
                 comportamientosSeleccionados: {
-                    1: { comportamiento_id: 101 },
-                    2: { comportamiento_id: 102 },
-                    3: { comportamiento_id: 103 },
+                    1: { comportamiento_id: 101, nombre: 'Ataque' },
+                    2: { comportamiento_id: 102, nombre: 'Defensa' },
+                    3: { comportamiento_id: 103, nombre: 'Equilibrado' },
                 },
                 isFormValid: true,
             });
@@ -39,6 +49,37 @@ const fillValidForm = () => {
     fireEvent.change(document.getElementById('min-clubes'), { target: { value: '3' } });
     fireEvent.change(document.getElementById('max-clubes'), { target: { value: '8' } });
 };
+const handleClose = vi.fn();
+const handleCreate = vi.fn();
+const handleSetAlineacion = vi.fn();
+
+const defaultProps = {
+    isOpen: false,
+    onClose: handleClose,
+    onCrearLiga: handleCreate,
+    setAlineacion: handleSetAlineacion,
+    jugadores: [
+        { jugador_id: 1, nombre: 'Messi', dorsal: 10, pacss: { power: 90 } },
+        { jugador_id: 2, nombre: 'De Paul', dorsal: 7, pacss: { power: 85 } },
+        { jugador_id: 3, nombre: 'Otamendi', dorsal: 19, pacss: { power: 80 } },
+        { jugador_id: 4, nombre: 'Dibu', dorsal: 23, pacss: { power: 88 } },
+        { jugador_id: 5, nombre: 'Juliana', dorsal: 9, pacss: { power: 84 } },
+        { jugador_id: 6, nombre: 'Paredes', dorsal: 5, pacss: { power: 82 } },
+    ],
+    comportamientos: [
+        { comportamiento_id: 101, nombre: 'Ataque' },
+        { comportamiento_id: 102, nombre: 'Defensa' },
+        { comportamiento_id: 103, nombre: 'Equilibrado' },
+    ],
+    clubId: 7,
+};
+
+const renderModalLeagueCreate = (overrideProps = {}) =>
+    render(
+        <LigaContextProv>
+            <ModalLeagueCreate {...defaultProps} {...overrideProps} />
+        </LigaContextProv>
+    );
 
 describe('ModalLeagueCreate', () => {
     /*
@@ -48,41 +89,25 @@ describe('ModalLeagueCreate', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.mocked(useLigaContext).mockReturnValue({
+            setAlineacion: handleSetAlineacion,
+        });
     });
 
     it('no renderiza nada cuando isOpen es false', () => {
-        const { container } = render(
-            <ModalLeagueCreate
-                isOpen={false}
-                onClose={vi.fn()}
-                onCrearLiga={vi.fn()}
-                setAlineacion={vi.fn()}
-            />
-        );
+        renderModalLeagueCreate({ isOpen: false });
 
-        expect(container.firstChild).toBeNull();
+        expect(screen.queryByText(/Creación de Liga/i)).not.toBeInTheDocument();
     });
 
     it('muestra el campo de contraseña cuando la liga es privada y lo pide al enviar', async () => {
-        // Mock para la función onCrearLiga y setAlineacion
-        const handleCreate = vi.fn();
-        const handleSetAlineacion = vi.fn();
-
         // Renderizamos el popup
-        const { container } = render(
-            <ModalLeagueCreate
-                isOpen={true}
-                onClose={vi.fn()}
-                onCrearLiga={handleCreate}
-                setAlineacion={handleSetAlineacion}
-                jugadores={[]}
-                comportamientos={[]}
-                clubId={7}
-            />
-        );
+        renderModalLeagueCreate({
+            isOpen: true,
+        });
 
         // Busca el checkbox de liga privada
-        const privadaInput = container.querySelector('#privada');
+        const privadaInput = document.getElementById('privada');
         // Verifica que el checkbox existe xd
         expect(privadaInput).toBeInTheDocument();
         // Verifica que el campo de contraseña no se muestra, ya que no es privada
@@ -110,42 +135,23 @@ describe('ModalLeagueCreate', () => {
     });
 
     it('oculta el campo de contraseña cuando la liga no es privada', () => {
-        const { container } = render(
-            <ModalLeagueCreate
-                isOpen={true}
-                onClose={vi.fn()}
-                onCrearLiga={vi.fn()}
-                setAlineacion={vi.fn()}
-                jugadores={[]}
-                comportamientos={[]}
-                clubId={7}
-            />
-        );
+        renderModalLeagueCreate({ isOpen: true });
 
+        const privadaInput = document.getElementById('privada');
         expect(document.getElementById('contrasena')).toBeNull();
 
-        fireEvent.click(container.querySelector('#privada'));
+        fireEvent.click(privadaInput);
         expect(document.getElementById('contrasena')).toBeInTheDocument();
 
-        fireEvent.click(container.querySelector('#privada'));
+        fireEvent.click(privadaInput);
         expect(document.getElementById('contrasena')).toBeNull();
     });
 
     it('muestra errores en los campos obligatorios al enviar sin datos', () => {
-        const handleCreate = vi.fn();
-        const handleSetAlineacion = vi.fn();
 
-        render(
-            <ModalLeagueCreate
-                isOpen={true}
-                onClose={vi.fn()}
-                onCrearLiga={handleCreate}
-                setAlineacion={handleSetAlineacion}
-                jugadores={[]}
-                comportamientos={[]}
-                clubId={7}
-            />
-        );
+        renderModalLeagueCreate({
+            isOpen: true
+        });
 
         fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
         expect(screen.getByText(/El nombre de la liga es obligatorio/i)).toBeInTheDocument();
@@ -162,21 +168,10 @@ describe('ModalLeagueCreate', () => {
     });
 
     it('llama a onClose y no hace nada más al hacer click en Cancelar', () => {
-        const handleClose = vi.fn();
-        const handleCreate = vi.fn();
-        const handleSetAlineacion = vi.fn();
 
-        render(
-            <ModalLeagueCreate
-                isOpen={true}
-                onClose={handleClose}
-                onCrearLiga={handleCreate}
-                setAlineacion={handleSetAlineacion}
-                jugadores={[]}
-                comportamientos={[]}
-                clubId={7}
-            />
-        );
+        renderModalLeagueCreate({
+            isOpen: true
+        });
 
         fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
 
@@ -185,49 +180,58 @@ describe('ModalLeagueCreate', () => {
         expect(handleSetAlineacion).not.toHaveBeenCalled();
     });
 
-it('redirecciona a la liga creada cuando onCrearLiga se resuelve correctamente', async () => {
-        const handleCreate = vi.fn().mockResolvedValue({ liga_id: 123 });
-        const handleSetAlineacion = vi.fn();
+    it('redirecciona a la liga creada cuando onCrearLiga se resuelve correctamente', async () => {
+        handleCreate.mockResolvedValueOnce({ liga_id: 123 });
 
-        render(
-            <ModalLeagueCreate
-                isOpen={true}
-                onClose={vi.fn()}
-                onCrearLiga={handleCreate}
-                setAlineacion={handleSetAlineacion}
-                jugadores={[]}
-                comportamientos={[]}
-                clubId={7}
-            />
-        );
+        renderModalLeagueCreate({
+            isOpen: true,
+        });
 
         fillValidForm();
         fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
 
-        expect(handleCreate).toHaveBeenCalledTimes(1);
-        expect(handleSetAlineacion).toHaveBeenCalledTimes(1);
+        await waitFor(() => {
+            expect(handleCreate).toHaveBeenCalledTimes(1);
+        });
     });
 
     it('mantiene el popup abierto y muestra el error si la creación falla', async () => {
-        const handleCreate = vi.fn().mockRejectedValue(new Error('No se pudo crear la liga'));
-        const handleSetAlineacion = vi.fn();
+        handleCreate.mockRejectedValueOnce(new Error('No se pudo crear la liga'));
 
-        render(
-            <ModalLeagueCreate
-                isOpen={true}
-                onClose={vi.fn()}
-                onCrearLiga={handleCreate}
-                setAlineacion={handleSetAlineacion}
-                jugadores={[]}
-                comportamientos={[]}
-                clubId={7}
-            />
-        );
+        renderModalLeagueCreate({
+            isOpen: true,
+        });
 
         fillValidForm();
         fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
 
-        expect(handleCreate).toHaveBeenCalledTimes(1);
-        expect(screen.getByText('Creación de Liga')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(handleCreate).toHaveBeenCalledTimes(1);
+            expect(screen.getByText('Creación de Liga')).toBeInTheDocument();
+        });
+    });
+
+    it('actualiza el contexto de alineación con objetos enriquecidos al crear liga', async () => {
+        handleCreate.mockResolvedValueOnce({ liga_id: 123 });
+
+        renderModalLeagueCreate({ isOpen: true });
+
+        fillValidForm();
+        fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
+
+        await waitFor(() => {
+            expect(handleSetAlineacion).toHaveBeenCalledWith({
+                titulares: [
+                    { jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101, comportamiento_nombre: 'Ataque', pacss: { power: 90 } },
+                    { jugador_id: 2, nombre: 'De Paul', dorsal: 7, comportamiento_id: 102, comportamiento_nombre: 'Defensa', pacss: { power: 85 } },
+                    { jugador_id: 3, nombre: 'Otamendi', dorsal: 19, comportamiento_id: 103, comportamiento_nombre: 'Equilibrado', pacss: { power: 80 } },
+                ],
+                suplentes: [
+                    { jugador_id: 4, nombre: 'Dibu', dorsal: 23, comportamiento_id: null, comportamiento_nombre: null, pacss: { power: 88 } },
+                    { jugador_id: 5, nombre: 'Juliana', dorsal: 9, comportamiento_id: null, comportamiento_nombre: null, pacss: { power: 84 } },
+                    { jugador_id: 6, nombre: 'Paredes', dorsal: 5, comportamiento_id: null, comportamiento_nombre: null, pacss: { power: 82 } },
+                ],
+            });
+        });
     });
 });

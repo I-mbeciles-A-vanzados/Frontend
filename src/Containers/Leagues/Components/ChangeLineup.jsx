@@ -19,26 +19,13 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const jugadoresAlineacion = [
-    ...(alineacion?.titulares),
-    ...(alineacion?.suplentes)
-  ].map((item) => {
-    const jId = Number(item.id_jugador);
-    const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
-    const jNombre = infoJugador?.nombre;
-    const jDorsal = infoJugador?.dorsal;
-
-    return {
-      ...item,
-      ...infoJugador,
-      jugador_id: jId,
-      nombre: jNombre,
-      dorsal: jDorsal
-    };
-  });
-
   const clubId = clubInfo.id;
   const formCompleto = seleccionar.isFormValid;
+
+  const jugadoresAlineacionActual = [
+    ...(alineacion?.titulares),
+    ...(alineacion?.suplentes)
+  ];
 
   const handleConfirmar = async (e) => {
     e.preventDefault();
@@ -69,28 +56,48 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
         token
       );
       
-    const nuevosTitulares = jugadoresAlineacion.filter((j) =>
-      seleccionar.titularesIds.includes(j.jugador_id)
-    );
-    const nuevosSuplentes = jugadoresAlineacion.filter((j) =>
-      seleccionar.suplentesIds.includes(j.jugador_id)
-    );
+    const nuevosTitulares = seleccionar.titularesIds.map((id) => {
+      const jId = Number(id);
+      const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+      const cId = seleccionar.comportamientosSeleccionados[id]?.comportamiento_id;
+      const infoComp = comportamientos?.find((c) => Number(c.comportamiento_id) === cId);
+
+      return {
+        jugador_id: jId,
+        nombre: infoJugador?.nombre,
+        dorsal: infoJugador?.dorsal,
+        comportamiento_id: cId,
+        comportamiento_nombre: infoComp?.nombre,
+        pacss: infoJugador?.pacss
+      };
+    });
+        
+    const nuevosSuplentes = seleccionar.suplentesIds.map((id) => {
+      const jId = Number(id);
+      const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+
+
+      return {
+        jugador_id: jId,
+        nombre: infoJugador?.nombre,
+        dorsal: infoJugador?.dorsal,
+        comportamiento_id: null,
+        comportamiento_nombre: null,
+        pacss: infoJugador?.pacss
+      };
+    });
 
     setAlineacion({
-      ...alineacion,
       titulares: nuevosTitulares,
-      suplentes: nuevosSuplentes,
-      comportamientosSeleccionados: seleccionar.comportamientosSeleccionados
+      suplentes: nuevosSuplentes
     });
 
       onClose();
     }
       catch (error) {
-        const mensajeServidor =
-          error.response?.data?.detail ||
-          "Error al intentar cambiar alineación";
+        const detalleError = error.response?.data?.detail || error.message || "Error al intentar cambiar alineación";
 
-        console.error("Detalle de error:", mensajeServidor);
+        console.error("Detalle de error:", detalleError);
       } finally {
         setGuardando(false);
       }
@@ -110,7 +117,7 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
 
         <PlayersSelect
           key={isOpen ? "modal-open" : "modal-closed"}
-          jugadores={jugadoresAlineacion}
+          jugadores={jugadoresAlineacionActual}
           comportamientos={comportamientos}
           onSelectionChange={setSeleccionar}
         />

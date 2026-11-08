@@ -6,10 +6,12 @@ import { useLigaContext, useLigaWSContext, useUserContext } from '../../Context/
 import HttpService from "../../Services/HttpService";
 import TarjetaClub from "./Components/ClubCard.jsx";
 import Fixture from "./Components/Fixture";
+import PrevisualizacionAlineacion from "./Components/LineupPreview.jsx"
 import LeagueTable from "./Components/LeagueTable";
 
 import "./../../Styles/LeagueLobby/ClubCard.css";
 import "./../../Styles/LeagueLobby/LeagueLobby.css";
+import "./../../Styles/LeagueLobby/LineupPreview.css";
 import "./../../Styles/LeagueLobby/LigaFinalizada.css";
 
 const LeagueLobbyStartedContainer = () => {
@@ -96,6 +98,9 @@ const LeagueLobbyStartedContainer = () => {
           dropdownAbierto = {dropdownAbierto}
           handlerDropdownComportamientos = {handlerDropdownComportamientos}
         />
+
+        <PrevisualizacionAlineacion/>
+
       </div>
 
       {/* Pop up de liga finalizada */}

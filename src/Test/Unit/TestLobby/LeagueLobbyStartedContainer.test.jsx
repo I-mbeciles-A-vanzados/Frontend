@@ -50,6 +50,7 @@ vi.mock('../../../Containers/Leagues/Components/ClubCard.jsx', () => ({
         );
     },
 }));
+
 const fixtureConPartidos = {
   liga_id: 10,
   fechas: [
@@ -80,6 +81,7 @@ describe('LeagueLobbyStartedContainer', () => {
         setFechaActual: mockSetFechaActual,
         setEstadoLiga: mockSetEstadoLiga,
         setCampeon: mockSetCampeon,
+        alineacion: { titulares: [], suplentes: [] },
         ...mockLigaState,
     }));
 
@@ -321,6 +323,76 @@ describe('LeagueLobbyStartedContainer', () => {
 
       expect(await screen.findByText('JUGANDO')).toBeInTheDocument();
       expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  // Pruebas de integración de visualización de alineación de jugadores
+  describe('Visualización de la alineación de jugadores', () => {
+    it('renderiza las secciones de Titulares y Suplentes en la previsualización', () => {
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+    });
+
+    it('renderiza los jugadores titulares y suplentes cuando existen en el contexto', () => {
+      useLigaContext.mockReturnValue({
+        ligaId: '10',
+        ligaClubes: [],
+        setLigaClubes: mockSetLigaClubes,
+        tablaPosiciones: [],
+        setTablaPosiciones: mockSetTablaPosiciones,
+        setFechaActual: mockSetFechaActual,
+        setEstadoLiga: mockSetEstadoLiga,
+        alineacion: {
+          titulares: [
+            {
+              jugador_id: 1,
+              nombre: 'Lionel Messi',
+              dorsal: 10,
+              comportamiento_id: 101,
+              pacss: { power: 90, agility: 95, control: 99, speed: 88, strength: 82 },
+            },
+          ],
+          suplentes: [
+            {
+              jugador_id: 2,
+              nombre: 'Angel Di Maria',
+              dorsal: 11,
+              comportamiento_id: null,
+              pacss: { power: 80, agility: 90, control: 92, speed: 85, strength: 70 },
+            },
+          ],
+        },
+        ...mockLigaState,
+      });
+
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+      expect(screen.getByText('10')).toBeInTheDocument();
+
+      expect(screen.getByText('Angel Di Maria')).toBeInTheDocument();
+      expect(screen.getByText('11')).toBeInTheDocument();
+    });
+
+    it('renderiza la previsualización vacía cuando titulares y suplentes no contienen elementos', () => {
+      useLigaContext.mockReturnValue({
+        ligaId: '10',
+        ligaClubes: [],
+        setLigaClubes: mockSetLigaClubes,
+        tablaPosiciones: [],
+        setTablaPosiciones: mockSetTablaPosiciones,
+        setFechaActual: mockSetFechaActual,
+        setEstadoLiga: mockSetEstadoLiga,
+        alineacion: { titulares: [], suplentes: [] },
+        ...mockLigaState,
+      });
+
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
     });
   });
 });
