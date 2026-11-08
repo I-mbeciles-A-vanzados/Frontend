@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useFutGameContext, useFutGameWSContext, useUserContext } from '../../Context/createContext';
 import HttpService from '../../Services/HttpService';
 
@@ -13,8 +14,23 @@ export default function Partido() {
     } = useFutGameContext();
 
     const { posicionesPartido, timer, cambiosEntretiempo } = useFutGameWSContext();
+    const navigate = useNavigate();
 
     const canvasRef = useRef(null);
+
+    // Volver al lobby de la liga si el partido es de liga, o al Home si es un amistoso
+    const partidoLiga = JSON.parse(sessionStorage.getItem("partidoLiga") || "null");
+    const esPartidoLiga = partidoLiga && String(partidoLiga.partidoId) === String(partidoId);
+
+    const handleVolver = () => {
+        if (esPartidoLiga) {
+            sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
+            sessionStorage.setItem("partidoLigaSalido", String(partidoId));
+            navigate("/lobby/liga");
+        } else {
+            navigate("/home");
+        }
+    };
 
     const cambiarComportamiento = async (jugadorId, comportamientoId) => {
         const respuesta = await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
@@ -143,6 +159,8 @@ export default function Partido() {
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
             timer = {timer}
             cambiosEntretiempo = {cambiosEntretiempo}
+            onVolver = {handleVolver}
+            volverAlLobby = {esPartidoLiga}
         />
     );
 }

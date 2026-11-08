@@ -29,6 +29,8 @@ export default function FutGameLayout({
   clubPropio,
   clubRival,
   esParticipante,
+  onVolver,
+  volverAlLobby,
 }) {
 
   const { tiempoFormateado = "00:00", estadoPartido } = timer;
@@ -71,6 +73,14 @@ export default function FutGameLayout({
             FutBOT
           </span>
         </a>
+        <button
+          type="button"
+          className="sett-boton-volver"
+          onClick={onVolver}
+          title={volverAlLobby ? "Volver al lobby de la liga" : "Volver al inicio"}
+        >
+          ⤺ {volverAlLobby ? "Volver al lobby" : "Volver"}
+        </button>
       </header>
 
       {/* MATCH BANNER */}
