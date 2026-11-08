@@ -24,7 +24,8 @@ vi.mock('../../../Context/createContext', () => ({
         { id: 2, nombre: 'River Plate', avatar: 'river.png' }
     ],
     setLigaClubes: vi.fn(),
-    esCreador: false
+    esCreador: false,
+    alineacion: { titulares: [], suplentes: [] }
   })
 }));
 

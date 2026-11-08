@@ -6,9 +6,13 @@ import { useLigaContext } from '../../../Context/createContext.jsx';
 
 const state = vi.hoisted(() => ({ formValido: true }));
 
-vi.mock('../../../Context/createContext.jsx', () => ({
-    useLigaContext: vi.fn(),
-}));
+vi.mock('../../../Context/createContext.jsx', async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        useLigaContext: vi.fn(),
+    };
+});
 
 vi.mock('../../../Containers/Home/Components/PlayersSelect', () => ({
     default: ({ onSelectionChange }) => {
@@ -51,13 +55,32 @@ const datosEsperadosAPI = (clubId, data = {}) => ({
     ...data,
 });
 
+const mockJugadores = [
+    { jugador_id: 1, nombre: 'Messi', dorsal: 10, pacss: { speed: 90 } },
+    { jugador_id: 2, nombre: 'De Paul', dorsal: 7, pacss: { speed: 85 } },
+    { jugador_id: 3, nombre: 'Di Maria', dorsal: 11, pacss: { speed: 88 } },
+    { jugador_id: 4, nombre: 'Dibu', dorsal: 23, pacss: { speed: 70 } },
+    { jugador_id: 5, nombre: 'Cuti', dorsal: 13, pacss: { speed: 75 } },
+    { jugador_id: 6, nombre: 'Molina', dorsal: 26, pacss: { speed: 82 } },
+];
+
+const mockComportamientos = [
+    { comportamiento_id: 101, nombre: 'Ataque' },
+    { comportamiento_id: 102, nombre: 'Defensivo' },
+    { comportamiento_id: 103, nombre: 'Equilibrado' },
+];
+
 const alineacionEsperadaContext = {
     titulares: [
-        { id_jugador: 1, comportamiento: { comportamiento_id: 101, nombre: 'Ataque' } },
-        { id_jugador: 2, comportamiento: { comportamiento_id: 102, nombre: 'Defensivo' } },
-        { id_jugador: 3, comportamiento: { comportamiento_id: 103, nombre: 'Equilibrado' } },
+        { jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101, comportamiento_nombre: 'Ataque', pacss: { speed: 90 } },
+        { jugador_id: 2, nombre: 'De Paul', dorsal: 7, comportamiento_id: 102, comportamiento_nombre: 'Defensivo', pacss: { speed: 85 } },
+        { jugador_id: 3, nombre: 'Di Maria', dorsal: 11, comportamiento_id: 103, comportamiento_nombre: 'Equilibrado', pacss: { speed: 88 } },
     ],
-    suplentes: [{ id_jugador: 4 }, { id_jugador: 5 }, { id_jugador: 6 }],
+    suplentes: [
+        { jugador_id: 4, nombre: 'Dibu', dorsal: 23, comportamiento_id: null, comportamiento_nombre: null, pacss: { speed: 70 } },
+        { jugador_id: 5, nombre: 'Cuti', dorsal: 13, comportamiento_id: null, comportamiento_nombre: null, pacss: { speed: 75 } },
+        { jugador_id: 6, nombre: 'Molina', dorsal: 26, comportamiento_id: null, comportamiento_nombre: null, pacss: { speed: 82 } },
+    ],
 };
 
 const renderModal = (props = {}) => render(
@@ -67,8 +90,8 @@ const renderModal = (props = {}) => render(
         liga={ligaPublica}
         clubId={7}
         onUnirse={vi.fn().mockResolvedValue({})}
-        jugadores={[]}
-        comportamientos={[]}
+        jugadores={mockJugadores}
+        comportamientos={mockComportamientos}
         {...props}
     />
 )
@@ -193,5 +216,15 @@ describe('ModalLeagueJoin', () => {
         expect(onCloseMock).toHaveBeenCalledTimes(1);
         expect(inputPass.value).toBe('');
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('envía los datos de alineación mapeados y enriquecidos a setAlineacion al unirse', async () => {
+        const onUnirseMock = vi.fn().mockResolvedValue({ ok: true });
+        renderModal({ onUnirse: onUnirseMock });
+
+        fireEvent.click(screen.getByRole('button', { name: /Aceptar/i }));
+        await waitFor(() => {
+            expect(mockSetAlineacion).toHaveBeenCalledWith(alineacionEsperadaContext);
+        });
     });
 });

@@ -111,21 +111,9 @@ describe('CambiarAlineacion', () => {
         expect(mockPlayersSelectProps).toHaveBeenCalledWith(
             expect.objectContaining({
                 jugadores: [
-                    expect.objectContaining({
-                        jugador_id: 1,
-                        nombre: 'Messi',
-                        dorsal: 10,
-                    }),
-                    expect.objectContaining({
-                        jugador_id: 2,
-                        nombre: 'De Paul',
-                        dorsal: 7,
-                    }),
-                    expect.objectContaining({
-                        jugador_id: 3,
-                        nombre: 'Dibu',
-                        dorsal: 23,
-                    }),
+                    { id_jugador: '1', id_comportamiento: 101 },
+                    { id_jugador: '2', id_comportamiento: 102 },
+                    { id_jugador: '3' },
                 ],
                 comportamientos: defaultUserContext.comportamientos,
             })
@@ -156,7 +144,7 @@ describe('CambiarAlineacion', () => {
         expect(botonConfirmar).toBeDisabled();
     });
 
-    it('envía los datos a HttpService, actualiza la alineación y cierra el modal al confirmar', async () => {
+    it('ejecuta setAlineacion con los arreglos de titulares y suplentes mapeados con sus datos completos', async () => {
         HttpService.cambiarAlineacion.mockResolvedValueOnce({ ok: true });
 
         render(<CambiarAlineacion isOpen={true} onClose={mockOnClose} />);
@@ -183,11 +171,11 @@ describe('CambiarAlineacion', () => {
             expect(mockSetAlineacion).toHaveBeenCalledWith({
                 ...defaultLigaContext.alineacion,
                 titulares: [
-                    expect.objectContaining({ jugador_id: 1, nombre: 'Messi' }),
-                    expect.objectContaining({ jugador_id: 2, nombre: 'De Paul' }),
+                    expect.objectContaining({ jugador_id: 1, nombre: 'Messi', dorsal: 10 }),
+                    expect.objectContaining({ jugador_id: 2, nombre: 'De Paul', dorsal: 7 }),
                 ],
                 suplentes: [
-                    expect.objectContaining({ jugador_id: 3, nombre: 'Dibu' }),
+                    expect.objectContaining({ jugador_id: 3, nombre: 'Dibu', dorsal: 23 }),
                 ],
                 comportamientosSeleccionados: {
                     1: { comportamiento_id: 101, nombre: 'Ataque' },
