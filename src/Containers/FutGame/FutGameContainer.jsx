@@ -40,9 +40,11 @@ export default function Partido() {
     const handleConfirmarCambio = async (titularId, suplenteId) => {
         try{
             await HttpService.pedirCambio(token, partidoId, titularId, suplenteId);
+            return true;
         }
         catch (e){
             console.error("Error al pedir cambio", e);
+            return false;
         }
     }
 
