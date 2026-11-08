@@ -28,6 +28,7 @@ export default function FutGameLayout({
   cambiosEntretiempo,
   clubPropio,
   clubRival,
+  esParticipante,
 }) {
 
   const { tiempoFormateado = "00:00", estadoPartido } = timer;
@@ -207,6 +208,7 @@ export default function FutGameLayout({
         clubPropio = {clubPropio}
         clubRival = {clubRival}
         clubDer = {clubDer}
+        esParticipante = {esParticipante}
       />
 
       <ModalFinPartido
