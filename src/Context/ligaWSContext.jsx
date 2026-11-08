@@ -43,6 +43,9 @@ export const LigaWSProv = ({ children }) => {
         const handleFinSimulacion = () => setPartidoEnCurso(false);
 
         const handleLigaIniciada = (data) => {
+            // Solo reaccionamos a la liga que esta pestaña está mostrando
+            if (String(data.liga_id) !== String(ligaId)) return;
+
             setTablaPosiciones(data.clasificacion);
             navigate('/lobby/liga');
         }
