@@ -524,6 +524,70 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(result.current.timer.tiempoFormateado).toBe('00:10');
         });
 
+        it('Quien entra durante el entretiempo ve el partido en PAUSADO y no avanza el cronómetro', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'ENTRETIEMPO',
+                    tiempo_transcurrido: 60,
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('PAUSADO');
+
+            act(() => {
+                vi.advanceTimersByTime(5000);
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(60);
+        });
+
+        it('Vuelve a EN_JUEGO al recibir el primer tick después de una pausa', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'ENTRETIEMPO',
+                    tiempo_transcurrido: 60,
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('PAUSADO');
+
+            act(() => {
+                emitEvent('tick', { pelota: [50, 25], Jugadores: [] });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
+        });
+
+        it('Un inicio_partido en juego deja el estado en EN_JUEGO', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'JUGANDO',
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
+        });
+
         it('Detiene el timer al recibir "partido_finalizado"', () => {
             vi.useFakeTimers();
             sessionStorage.setItem('partidoId', '10');
