@@ -122,12 +122,16 @@ export default function Partido() {
     // Determinamos cuál es el club propio y cuál es el rival según la posición del club en la cancha
     const clubPropio = String(clubDer?.id) === String(clubInfo?.id) ? clubDer : clubIzq;
     const clubRival = clubPropio === clubIzq ? clubDer : clubIzq;
+    // Determinamos si el club actual es participante del partido
+    const esParticipante = clubInfo.id != null &&
+        [clubIzq, clubDer].some((club) => String(club.id) === String(clubInfo.id));
 
     return (
         <FutGameLayout
             currentClubId = {clubInfo?.id}
             clubPropio = {clubPropio}
             clubRival = {clubRival}
+            esParticipante = {esParticipante}
             clubDer = {clubDer}
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
