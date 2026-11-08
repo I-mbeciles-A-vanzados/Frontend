@@ -1,6 +1,4 @@
-import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useFutGameContext } from "../../../Context/createContext";
 
 export default function ModalFinPartido({ datosFinPartido, onClose }) {
   if (!datosFinPartido) {
@@ -13,22 +11,6 @@ export default function ModalFinPartido({ datosFinPartido, onClose }) {
 // Componente que muestra el modal con la información del partido finalizado
 function ContenidoFinPartido({ datosFinPartido, onClose }) {
   const navigate = useNavigate();
-  const { partidoId } = useFutGameContext();
-
-  // Si el partido es de liga, no mostramos el modal y volvemos directo al lobby de la liga
-  const partidoLiga = JSON.parse(sessionStorage.getItem("partidoLiga") || "null");
-  const esPartidoLiga = partidoLiga && String(partidoLiga.partidoId) === String(partidoId);
-
-  useEffect(() => {
-    if (!esPartidoLiga) return;
-    onClose();
-    sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
-    navigate("/lobby/liga");
-  }, [esPartidoLiga, partidoLiga?.ligaId]);
-
-  if (esPartidoLiga) {
-    return null;
-  }
 
   const handleVolver = () => {
     onClose();

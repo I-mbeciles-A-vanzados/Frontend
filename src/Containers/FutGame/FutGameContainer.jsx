@@ -32,6 +32,14 @@ export default function Partido() {
         }
     };
 
+    // Al terminar un partido de liga, volvemos directo al lobby sin mostrar el modal de fin de partido
+    useEffect(() => {
+        if (!datosFinPartido || !esPartidoLiga) return;
+        setDatosFinPartido(null);
+        sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
+        navigate("/lobby/liga");
+    }, [datosFinPartido]);
+
     const cambiarComportamiento = async (jugadorId, comportamientoId) => {
         const respuesta = await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
         console.log("Comportamiento cambiado:", respuesta);
