@@ -71,11 +71,12 @@ const LeagueLobbyStartedContainer = () => {
         setNombreLiga(liga?.nombre_liga ?? null);
 
         // Si la liga terminó mientras el usuario no estaba en el lobby, no recibió el evento: lo reconstruimos
-        if (liga?.estado === "FINALIZADA") {
-          setEstadoLiga("FINALIZADA");
-          if (tablaPosiciones?.length) {
-            const primero = tablaPosiciones[0];
-            setCampeon({ club_id: primero.club_id, nombre: primero.nombre, avatar: primero.avatar });
+        if (liga?.estado === "FINALIZADA" && liga.campeon_club_id != null) {
+          const { clubes_liga } = await HttpService.obtenerClubesLiga(token, ligaId);
+          const campeonClub = clubes_liga.find((c) => String(c.id) === String(liga.campeon_club_id));
+          if (campeonClub) {
+            setCampeon({ club_id: campeonClub.id, nombre: campeonClub.nombre, avatar: campeonClub.avatar });
+            setEstadoLiga("FINALIZADA");
           }
         }
       } catch (e) {
@@ -98,7 +99,7 @@ const LeagueLobbyStartedContainer = () => {
       </div>
 
       {/* Pop up de liga finalizada */}
-      {estadoLiga === "FINALIZADA" && (
+      {estadoLiga === "FINALIZADA" && campeon && (
         <div className="liga-finalizada-overlay">
           <div className="liga-finalizada-modal">
             <h2>Liga Finalizada</h2>
