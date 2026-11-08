@@ -5,15 +5,6 @@ import HttpService from '../Services/HttpService';
 import { createWSService } from '../Services/WSService';
 import { ClubSocketContext, useFutGameContext, useUserContext } from './createContext';
 
-/*
-    Funcion para abrir un partido en una nueva pestaña del navegador.
-    Guarda el partidoId en sessionStorage para que la nueva pestaña pueda acceder a él.
-*/
-export const abrirPartidoEnNuevaPestana = (partidoId) => {
-    sessionStorage.setItem("partidoId", String(partidoId));
-    window.open(`/partido/${partidoId}`, "_blank");
-};
-
 export const ClubWSProv = ({ children }) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -136,7 +127,7 @@ export const ClubWSProv = ({ children }) => {
         };
 
         // Maneja el evento de inicio de un partido de liga
-        const handlePartidoLigaIniciado = (payload) => {
+        const handlePartidoLigaIniciado = async (payload) => {
             const partidoId = payload.partido_id;
 
             // Verifica si el club actual participa en el partido de liga
@@ -145,11 +136,16 @@ export const ClubWSProv = ({ children }) => {
             // Si el club no participa, no hacemos nada
             if (!participa) return;
 
-            // Evita abrir más de una pestaña si el mismo evento llega dos veces
+            // Evita redirigir más de una vez si el mismo evento llega dos veces
             if (partidosAbiertosRef.current.has(String(partidoId))) return;
             partidosAbiertosRef.current.add(String(partidoId));
 
-            abrirPartidoEnNuevaPestana(partidoId);
+            try {
+                await setPartidoId(partidoId);
+                navigate(`/partido/${partidoId}`);
+            } catch (error) {
+                console.error("Error al redirigir al partido de liga:", error);
+            }
         };
 
         // Vuelve a pedir la lista de ligas para reflejar el cambio de estado
