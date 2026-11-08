@@ -56,7 +56,9 @@ function App() {
             path="/lobby/liga"
             element={
               <LigaContextProv>
-                <LeagueLobbyStarted />
+                <LigaWSProv>
+                  <LeagueLobbyStarted />
+                </LigaWSProv>
               </LigaContextProv>
             }
           />
