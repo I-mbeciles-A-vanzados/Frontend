@@ -1,3 +1,4 @@
+import { abrirPartidoEnNuevaPestana } from "../../../Context/clubWSContext";
 import "./../../../Styles/LeagueLobby/Fixture.css";
 
 /*
@@ -40,13 +41,29 @@ export default function Fixture({ fixture }) {
                     {/* Renderiza cada partido de la fecha */}
                     {fecha.partidos.map((partido) => (
                         <div key={partido.partido_id} className="fixture-partido">
+
+                            {/* Renderiza el club creador */}
                             {renderClub(partido.club_creador_nombre, partido.club_creador_avatar)}
-                            <span className="fixture-estado">
-                                {/* Mostramos el resultado del partido si está finalizado y tiene goles */}
-                                {partido.estado == "FINALIZADO" && partido.goles_club_creador != null
-                                    ? `${partido.goles_club_creador} - ${partido.goles_club_invitado}`
-                                    : partido.estado}
-                            </span>
+
+                            <div className="fixture-centro">
+                                <span className="fixture-estado">
+                                    {/* Mostramos el resultado del partido si está finalizado y tiene goles */}
+                                    {partido.estado == "FINALIZADO" && partido.goles_club_creador != null
+                                        ? `${partido.goles_club_creador} - ${partido.goles_club_invitado}`
+                                        : partido.estado}
+                                </span>
+
+                                {/* Botón para ver el partido en una nueva pestaña si está en curso */}
+                                {partido.estado == "JUGANDO" && (
+                                    <button
+                                        type="button"
+                                        className="fixture-boton-ver"
+                                        onClick={() => abrirPartidoEnNuevaPestana(partido.partido_id)}
+                                    >
+                                        Ver partido
+                                    </button>
+                                )}
+                            </div>
                             {renderClub(partido.club_invitado_nombre, partido.club_invitado_avatar)}
                         </div>
                     ))}
