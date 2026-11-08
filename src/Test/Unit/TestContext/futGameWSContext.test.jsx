@@ -572,6 +572,41 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
         });
 
+        it('Quien entra durante el entretiempo recibe los cambios ya realizados', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            const cambios = [{ sale: 100, entra: 200, club_id: 1, sale_dorsal: 7, entra_dorsal: 12 }];
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'ENTRETIEMPO',
+                    cambios_entretiempo: cambios,
+                });
+            });
+
+            expect(result.current.cambiosEntretiempo).toEqual({ cambios });
+        });
+
+        it('Un inicio_partido en juego no expone cambios de entretiempo', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'JUGANDO',
+                });
+            });
+
+            expect(result.current.cambiosEntretiempo).toBeNull();
+        });
+
         it('Un inicio_partido en juego deja el estado en EN_JUEGO', () => {
             sessionStorage.setItem('partidoId', '10');
 

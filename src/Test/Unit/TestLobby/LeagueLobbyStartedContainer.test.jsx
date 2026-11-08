@@ -121,17 +121,48 @@ describe('LeagueLobbyStartedContainer', () => {
     expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
   });
 
-  it('muestra el popup de liga finalizada al entrar si la liga ya terminó', async () => {
+  it('muestra el popup de liga finalizada al entrar con el campeón real de la liga', async () => {
     HttpService.obtenerLigas.mockResolvedValue([
-      { liga_id: 10, nombre_liga: 'Liga Test', estado: 'FINALIZADA' },
+      { liga_id: 10, nombre_liga: 'Liga Test', estado: 'FINALIZADA', campeon_club_id: 2 },
     ]);
+    HttpService.obtenerClubesLiga.mockResolvedValue({
+      clubes_liga: [
+        { id: 1, nombre: 'Club Uno', avatar: 'logo1.png' },
+        { id: 2, nombre: 'Club Dos', avatar: 'logo2.png' },
+      ],
+    });
     mockLigaState.estadoLiga = null;
     mockLigaState.campeon = null;
 
     render(<LeagueLobbyStartedContainer />);
 
     await waitFor(() => expect(mockSetEstadoLiga).toHaveBeenCalledWith('FINALIZADA'));
-    expect(mockSetCampeon).toHaveBeenCalledWith({ club_id: 1, nombre: 'Club Uno', avatar: 'logo1.png' });
+    expect(mockSetCampeon).toHaveBeenCalledWith({ club_id: 2, nombre: 'Club Dos', avatar: 'logo2.png' });
+  });
+
+  it('no muestra campeón si el club campeón no está en la lista de clubes', async () => {
+    HttpService.obtenerLigas.mockResolvedValue([
+      { liga_id: 10, nombre_liga: 'Liga Test', estado: 'FINALIZADA', campeon_club_id: 999 },
+    ]);
+    HttpService.obtenerClubesLiga.mockResolvedValue({
+      clubes_liga: [{ id: 1, nombre: 'Club Uno', avatar: 'logo1.png' }],
+    });
+    mockLigaState.estadoLiga = null;
+    mockLigaState.campeon = null;
+
+    render(<LeagueLobbyStartedContainer />);
+
+    await waitFor(() => expect(HttpService.obtenerClubesLiga).toHaveBeenCalled());
+    expect(mockSetCampeon).not.toHaveBeenCalled();
+    expect(mockSetEstadoLiga).not.toHaveBeenCalledWith('FINALIZADA');
+  });
+
+  it('no se rompe si la liga está FINALIZADA pero todavía no hay campeón cargado', () => {
+    mockLigaState.estadoLiga = 'FINALIZADA';
+    mockLigaState.campeon = null;
+
+    expect(() => render(<LeagueLobbyStartedContainer />)).not.toThrow();
+    expect(screen.queryByText('Liga Finalizada')).not.toBeInTheDocument();
   });
 
   it('no marca la liga como finalizada si todavía está iniciada', async () => {
