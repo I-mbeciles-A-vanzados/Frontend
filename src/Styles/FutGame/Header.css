@@ -20,6 +20,24 @@
   padding: 0 24px;
 }
 
+/* Botón volver */
+.sett-boton-volver {
+  margin-left: auto;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.sett-boton-volver:hover {
+  background: var(--green);
+  color: #000;
+}
+
 /* Logo Header*/
 .sett-logo-icon {
   width: 36px;
