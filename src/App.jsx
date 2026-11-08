@@ -50,6 +50,19 @@ function App() {
               </FutGameContextProv>
             }
           />
+          {/* Ruta prueba comportamiento */}
+          <Route
+            path="/prueba_comportamiento"
+            element={
+              <FutGameContextProv>
+                <FutGameWSProv>
+                  <ClubWSProv>
+                    <FutGame />
+                  </ClubWSProv>
+                </FutGameWSProv>
+              </FutGameContextProv>
+            }
+          />
 
           {/* Ruta /lobby/liga (lobby de la liga iniciada, se abre en otra pestaña) */}
           <Route
