@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { LigaContext } from "./createContext";
 
 export const LigaContextProv = ({ children }) => {
@@ -15,6 +15,15 @@ export const LigaContextProv = ({ children }) => {
         return raw === "true";
     });
 
+    const [minEquipos, setMinEquipos] = useState(() => {
+        const raw = sessionStorage.getItem("minEquipos");
+        return raw ? Number(raw) : null;
+    });
+
+    const [minEquiposLigaId, setMinEquiposLigaId] = useState(() => {
+        return sessionStorage.getItem("minEquiposLigaId");
+    });
+
     const [alineacion, setAlineacion] = useState(() => {
         const raw = sessionStorage.getItem("alineacion");
         return raw ? JSON.parse(raw) : [];
@@ -25,17 +34,40 @@ export const LigaContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : [];
     });
 
+    const [partidoEnCurso, setPartidoEnCurso] = useState(() => {
+        const raw = sessionStorage.getItem("partidoEnCurso");
+        return raw === "true";
+    });
+
     useEffect(() => {
         if (ligaId) {
             sessionStorage.setItem("ligaId", ligaId);
         } else {
             sessionStorage.removeItem("ligaId");
+            sessionStorage.removeItem("esCreador");
+            setEsCreador(false);
         }
     }, [ligaId]);
 
     useEffect(() => {
         sessionStorage.setItem("esCreador", String(esCreador));
     }, [esCreador]);
+
+    useEffect(() => {
+        if (minEquipos !== null) {
+            sessionStorage.setItem("minEquipos", String(minEquipos));
+        } else {
+            sessionStorage.removeItem("minEquipos");
+        }
+    }, [minEquipos]);
+
+    useEffect(() => {
+        if (minEquiposLigaId) {
+            sessionStorage.setItem("minEquiposLigaId", minEquiposLigaId);
+        } else {
+            sessionStorage.removeItem("minEquiposLigaId");
+        }
+    }, [minEquiposLigaId]);
 
     useEffect(() => {
         if (alineacion) {
@@ -53,14 +85,21 @@ export const LigaContextProv = ({ children }) => {
         }
     }, [ligaClubes]);
 
+    useEffect(() => {
+        sessionStorage.setItem("partidoEnCurso", String(partidoEnCurso));
+    }, [partidoEnCurso]);
+
 
     return (
         <LigaContext.Provider
             value={{
                 ligaId, setLigaId,
                 esCreador, setEsCreador,
+                minEquipos, setMinEquipos,
+                minEquiposLigaId, setMinEquiposLigaId,
                 alineacion, setAlineacion,
-                ligaClubes, setLigaClubes
+                ligaClubes, setLigaClubes,
+                partidoEnCurso, setPartidoEnCurso
             }}
         >
             {children}

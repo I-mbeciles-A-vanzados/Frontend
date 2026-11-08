@@ -356,6 +356,32 @@ describe('HttpService.unirseLiga', () => {
   });
 });
 
+describe('HttpService.abandonarLiga', () => {
+  it('envía DELETE a /ligas/{ligaId}/{clubId} enviando el token en headers', async () => {
+    const token = 'fake-token-abandonar';
+    const ligaId = 10;
+    const clubId = 7;
+    const respuestaMock = { mensaje: 'Club abandonó la liga correctamente' };
+
+    mockDelete.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.abandonarLiga(ligaId, clubId, token);
+
+    expect(mockDelete).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/${clubId}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si falla la solicitud para abandonar la liga', async () => {
+    const token = 'fake-token-abandonar';
+    mockDelete.mockRejectedValue(new Error('Error al abandonar liga'));
+
+    await expect(HttpService.abandonarLiga(10, 7, token)).rejects.toThrow('Error al abandonar liga');
+  });
+});
+
 describe('HttpService.obtenerClubesLiga', () => {
   it('pega a GET /ligas/{ligaId}/clubes con el token en headers y retorna la lista de clubes', async () => {
     const token = 'token';
@@ -391,6 +417,96 @@ describe('HttpService.obtenerClubesLiga', () => {
     await expect(HttpService.obtenerClubesLiga(token, ligaId)).rejects.toThrow(
       'Error al obtener los clubes de la liga'
     );
+  });
+});
+
+describe('HttpService.cambiarAlineacion', () => {
+  it('envía PUT a /liga/{ligaId}/{clubId}/alineacion con los datos y el token en headers', async () => {
+    const token = 'fake-token-alineacion';
+    const ligaId = 4;
+    const clubId = 12;
+    const datosAlineacion = {
+      titulares: [{ id_jugador: 1, id_comportamiento: 10 }],
+      suplentes: [{ id_jugador: 2 }],
+    };
+    const respuestaMock = { mensaje: 'Alineación modificada con éxito' };
+
+    mockPut.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.cambiarAlineacion(ligaId, clubId, datosAlineacion, token);
+
+    expect(mockPut).toHaveBeenCalledWith(
+      `/liga/${ligaId}/${clubId}/alineacion`,
+      datosAlineacion,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+    it('propaga el error si el backend falla al cambiar la alineación', async () => {
+    const token = 'fake-token-alineacion';
+    mockPut.mockRejectedValue(new Error('Error al modificar la alineación'));
+
+    await expect(
+      HttpService.cambiarAlineacion(4, 12, {}, token)
+    ).rejects.toThrow('Error al modificar la alineación');
+  });
+});
+
+describe('HttpService.obtenerFixture', () => {
+  it('pega a GET /ligas/{ligaId}/fixture con el token en headers y retorna el fixture', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const respuestaMock = {
+      liga_id: 123,
+      fechas: [
+        {
+          numero_fecha: 1,
+          partidos: [
+            { partido_id: 10, club_creador_id: 1, club_invitado_id: 2, estado: 'PENDIENTE' },
+          ],
+        },
+      ],
+    };
+
+    mockGet.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.obtenerFixture(ligaId, token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/fixture`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si la solicitud al backend falla', async () => {
+    const errorMock = new Error('Error al obtener el fixture');
+
+    mockGet.mockRejectedValue(errorMock);
+
+    await expect(HttpService.obtenerFixture('123', 'token')).rejects.toThrow(
+      'Error al obtener el fixture'
+    );
+  });
+});
+
+describe('HttpService.iniciarLiga', () => {
+  it('pega a PUT /ligas/{ligaId}/iniciar con el token en headers', async () => {
+    const token = 'token';
+    const ligaId = '123';
+    const respuestaMock = { message: 'Liga iniciada' };
+
+    mockPut.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.iniciarLiga(ligaId, token);
+
+    expect(mockPut).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/iniciar`,
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
   });
 });
 

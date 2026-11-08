@@ -1,14 +1,15 @@
-import { useEffect, useState, useCallback } from "react";
-import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
-import { useLigaContext, LigaWSContext } from './createContext';
+import { LigaWSContext, useLigaContext } from './createContext';
 
 export const LigaWSProv = ({ children }) => {
-    const location = useLocation();
-
-    const { ligaId, setLigaId, setLigaClubes } = useLigaContext();
+    const { ligaId, setLigaId, setLigaClubes, setPartidoEnCurso } = useLigaContext();
     const [ligaWSocketService] = useState(() => createWSService());
+
+    const location = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (!ligaId ||
@@ -27,8 +28,19 @@ export const LigaWSProv = ({ children }) => {
             ]);
         }
 
+        const handleInicioSimulacion = () => setPartidoEnCurso(true);
+        const handleFinSimulacion = () => setPartidoEnCurso(false);
+        const handleLigaIniciada = () => {
+            navigate('/lobby/liga');
+        }
+
         // Suscripción a eventos si es necesario
         ligaWSocketService.on('union', handleClubUnido);
+        ligaWSocketService.on('partido_inicio', handleInicioSimulacion);
+        ligaWSocketService.on('partido_finalizado', handleFinSimulacion);
+
+        // Suscripción al evento de liga iniciada
+        ligaWSocketService.on('liga_iniciada', handleLigaIniciada);
 
         // Conectamos el WebSocket
         ligaWSocketService.connect(`ws/ligas/${ligaId}`);
@@ -36,9 +48,13 @@ export const LigaWSProv = ({ children }) => {
         return () => {
             // Limpieza al desmontar o cambiar de liga
             ligaWSocketService.off('union', handleClubUnido);
+            ligaWSocketService.off('partido_inicio', handleInicioSimulacion);
+            ligaWSocketService.off('partido_finalizado', handleFinSimulacion);
+            ligaWSocketService.disconnect();
+            ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.disconnect();
         };
-    }, [ligaId, ligaWSocketService]);
+    }, [ligaId, ligaWSocketService, location.pathname, setLigaClubes, setPartidoEnCurso, navigate]);
 
     const conectarLiga = useCallback((id) => {
         if (!id) return;

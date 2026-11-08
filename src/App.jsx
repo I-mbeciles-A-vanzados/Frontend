@@ -11,6 +11,7 @@ import Home from "./Pages/Home";
 import Authentication from "./Pages/Auth";
 import FutGame from "./Pages/FutGame";
 import LeagueLobby from "./Pages/LeagueLobby";
+import LeagueLobbyStarted from "./Pages/LeagueLobbyStarted";
 
 function App() {
   return (
@@ -60,6 +61,16 @@ function App() {
                   </ClubWSProv>
                 </FutGameWSProv>
               </FutGameContextProv>
+            }
+          />
+
+          {/* Ruta /lobby/liga (lobby de la liga iniciada, se abre en otra pestaña) */}
+          <Route
+            path="/lobby/liga"
+            element={
+              <LigaContextProv>
+                <LeagueLobbyStarted />
+              </LigaContextProv>
             }
           />
 

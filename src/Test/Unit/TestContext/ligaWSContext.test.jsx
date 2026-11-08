@@ -1,19 +1,30 @@
+import { act, renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-import { UserContextProv } from '../../../Context/userContext.jsx';
-import { LigaContextProv } from '../../../Context/ligaContext.jsx';
 import { LigaWSProv } from '../../../Context/ligaWSContext.jsx';
-
+import { LigaContextProv } from '../../../Context/ligaContext.jsx';
+import { UserContextProv } from '../../../Context/userContext.jsx';
 import { useLigaContext, useLigaWSContext } from '../../../Context/createContext.jsx';
 
-// Mock createWSService
-const { mockCreateWSService } = vi.hoisted(() => ({
-  mockCreateWSService: vi.fn(),
-}));
+const mockNavigate = vi.fn();
+
+const { mockWSService, mockCreateWSService } = vi.hoisted(() => {
+  const ws = {
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
+  };
+  return {
+    mockWSService: ws,
+    mockCreateWSService: vi.fn(() => ws),
+  };
+});
 
 vi.mock('react-router-dom', () => ({
-    useLocation: () => ({ pathname: '/liga' })
+  useLocation: vi.fn(() => ({ pathname: '/liga/10' })),
+  useNavigate: () => mockNavigate,
 }));
 
 vi.mock('../../../Services/WSService', () => ({
@@ -23,25 +34,24 @@ vi.mock('../../../Services/WSService', () => ({
 // Wrapper para envolver renders en contexto y ws
 const wrapper = ({ children }) => (
   <UserContextProv>
-      <LigaContextProv>
-          <LigaWSProv>
-            {children}
-          </LigaWSProv>
-      </LigaContextProv>
+    <LigaContextProv>
+      <LigaWSProv>
+        {children}
+      </LigaWSProv>
+    </LigaContextProv>
   </UserContextProv>
 );
 
 describe('LigaWSProv y useLigaWSContext', () => {
-  let mockWSService;
+  let currentWSService;
   let eventListeners;
 
   beforeEach(() => {
     sessionStorage.clear();
-    vi.restoreAllMocks();
+    vi.clearAllMocks();
     eventListeners = {};
 
-    // Mock mockWSService
-    mockWSService = {
+    currentWSService = {
       connect: vi.fn(),
       disconnect: vi.fn(),
       on: vi.fn((event, callback) => {
@@ -52,7 +62,8 @@ describe('LigaWSProv y useLigaWSContext', () => {
       }),
     };
 
-    mockCreateWSService.mockReturnValue(mockWSService);
+    mockCreateWSService.mockReturnValue(currentWSService);
+    vi.mocked(useLocation).mockReturnValue({ pathname: '/liga/10' });
   });
 
   afterEach(() => {
@@ -64,8 +75,8 @@ describe('LigaWSProv y useLigaWSContext', () => {
       const { result } = renderHook(() => useLigaWSContext(), { wrapper });
 
       expect(result.current.socket).toBeDefined();
-      expect(mockWSService.connect).not.toHaveBeenCalled();
-      expect(mockWSService.on).not.toHaveBeenCalled();
+      expect(currentWSService.connect).not.toHaveBeenCalled();
+      expect(currentWSService.on).not.toHaveBeenCalled();
     });
 
     it('conecta al WebSocket con la URL ws/ligas/{id} cuando ligaId cambia', () => {
@@ -73,8 +84,8 @@ describe('LigaWSProv y useLigaWSContext', () => {
 
       renderHook(() => useLigaWSContext(), { wrapper });
 
-      expect(mockWSService.connect).toHaveBeenCalledWith('ws/ligas/123');
-      expect(mockWSService.on).toHaveBeenCalledWith('union', expect.any(Function));
+      expect(currentWSService.connect).toHaveBeenCalledWith('ws/ligas/123');
+      expect(currentWSService.on).toHaveBeenCalledWith('union', expect.any(Function));
     });
   });
 
@@ -95,7 +106,7 @@ describe('LigaWSProv y useLigaWSContext', () => {
       });
 
       expect(result.current.ligaContext.ligaId).toBe('999');
-      expect(mockWSService.connect).toHaveBeenCalledWith('ws/ligas/999');
+      expect(currentWSService.connect).toHaveBeenCalledWith('ws/ligas/999');
     });
 
     it('ignora la ejecución de conectarLiga si el id provisto es nulo o undefined', () => {
@@ -105,14 +116,12 @@ describe('LigaWSProv y useLigaWSContext', () => {
         result.current.conectarLiga(null);
       });
 
-      expect(mockWSService.connect).not.toHaveBeenCalled();
+      expect(currentWSService.connect).not.toHaveBeenCalled();
     });
   });
 
   describe('Manejo de Eventos WebSocket', () => {
     it('actualiza la lista de ligaClubes en el contexto al recibir el evento "union"', () => {
-      sessionStorage.setItem('ligaId', '456');
-
       const { result } = renderHook(
         () => ({
           wsContext: useLigaWSContext(),
@@ -120,6 +129,7 @@ describe('LigaWSProv y useLigaWSContext', () => {
         }),
         { wrapper }
       );
+
       act(() => {
         result.current.wsContext.conectarLiga('456');
       });
@@ -145,17 +155,37 @@ describe('LigaWSProv y useLigaWSContext', () => {
         },
       ]);
     });
+
+    it('redirige a /lobby/liga al recibir el evento "liga_iniciada"', () => {
+      const { result } = renderHook(() => useLigaWSContext(), { wrapper });
+
+      act(() => {
+        result.current.conectarLiga('456');
+      });
+
+      act(() => {
+        if (eventListeners['liga_iniciada']) {
+          eventListeners['liga_iniciada']({ event: 'liga_iniciada' });
+        }
+      });
+
+      expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
+    });
   });
 
   describe('Desmontaje', () => {
     it('limpia los listeners y desconecta el WebSocket al desmontar', () => {
-      sessionStorage.setItem('ligaId', '789');
+      sessionStorage.setItem('ligaId', '123');
 
       const { unmount } = renderHook(() => useLigaWSContext(), { wrapper });
 
       unmount();
 
-      expect(mockWSService.disconnect).toHaveBeenCalledTimes(1);
+      expect(currentWSService.off).toHaveBeenCalledWith('union', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('partido_inicio', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('partido_finalizado', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('liga_iniciada', expect.any(Function));
+      expect(currentWSService.disconnect).toHaveBeenCalled();
     });
   });
 });

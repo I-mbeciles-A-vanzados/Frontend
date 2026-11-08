@@ -1,17 +1,19 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import Cancha from "./Components/Cancha";
 import MatchBanner from "./Components/MatchBanner";
 import ClubInfo from "./Components/ClubInfo";
 import Pausa from "./Components/Pause.jsx";
-import ModalChangePlayers from "./Components/ModalChangePlayers";
 import ModalFinPartido from "./Components/FinishedGame";
+import ModalChangePlayers from "./Components/ModalChangePlayers";
+import ModalChangeHalftime from "./Components/ModalChangeHalftime";
 
-import '../../Styles/FutGame/Header.css';
 import '../../Styles/FutGame/ClubInfo.css';
-import '../../Styles/FutGame/FutGame.css';
-import '../../Styles/FutGame/ModalChangePlayers.css';
 import '../../Styles/FutGame/FinishedGame.css';
+import '../../Styles/FutGame/FutGame.css';
+import '../../Styles/FutGame/Header.css';
+import '../../Styles/FutGame/ModalChangePlayers.css';
+import '../../Styles/FutGame/ModalChangesHalftime.css';
 import '../../Styles/FutGame/Pause.css';
 
 export default function FutGameLayout({
@@ -25,6 +27,9 @@ export default function FutGameLayout({
   datosFinPartido,
   onCerrarModalFP,
   timer = {},
+  cambiosEntretiempo,
+  clubPropio,
+  clubRival,
   isPruebaComp
 }) {
 
@@ -134,6 +139,13 @@ export default function FutGameLayout({
           setCambioPendiente({ titularId, suplenteId });
           handleConfirmarCambio(titularSelId, suplenteSelId);
         }}
+      />
+
+      <ModalChangeHalftime
+        cambiosEntretiempo = {cambiosEntretiempo}
+        clubPropio = {clubPropio}
+        clubRival = {clubRival}
+        clubDer = {clubDer}
       />
 
       <ModalFinPartido
