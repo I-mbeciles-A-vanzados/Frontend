@@ -10,7 +10,8 @@ export default function ClubInfo({
   onCambiarComportamiento,
   onPedirCambio,
   cambioPendiente,
-  isClubDerecha
+  isClubDerecha,
+  isPruebaComp
 }) {
 
   // comportamientosJugadores es un objeto que mapea el ID del jugador a su comportamiento seleccionado
@@ -53,7 +54,7 @@ export default function ClubInfo({
               </div>
 
               {/* Botón pedir cambio y tag de cambio */}
-              {currentClubId === clubId && (
+              {currentClubId === clubId && !isPruebaComp && (
                 <div className="acciones-cambio">
                   {estaEsperandoSalida && (
                     <span className="indicador-cambio indicador-salida grotesk-font">🔻</span>
@@ -71,7 +72,7 @@ export default function ClubInfo({
             </div>
 
             {/* Selector de comportamientos */}
-            {currentClubId === clubId && (
+            {(currentClubId === clubId) && !isPruebaComp && (
               <select 
                 className="selector-comportamiento outfit-font txt-white text-sm"
                 value={comportamientosJugadores[jugador.id] ?? jugador.id_comportamiento ?? ""}

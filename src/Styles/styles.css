@@ -47,12 +47,13 @@
 .text-md { font-size: 1.50rem; }
 .text-lg { font-size: 2rem; }
 .text-lg2 { font-size: 2.5rem; }
-.text-xl { font-size: 3rem; }
+.text-xl { font-size: 24px; }
 .text-xxl { font-size: 3.4rem; }
 
 .txt-green { color: var(--green); }
 .txt-red { color: var(--red); }
 .txt-yellow { color: var(--yellow); }
+.txt-yellow2 { color: var(--yellow-text); }
 .txt-white { color: var(--white); }
 .txt-pgreen { color: var(--pant-green); }
 

@@ -295,17 +295,17 @@ export default function HomeContainer() {
     }
 
     // Función para visualizar un comportamiento
-    const handlerVerComportamiento = async (comportamiento) => {
+    const handlerProbarComportamiento = async (comportamiento) => {
         try{
-            const verCompID = await HttpService.verComportamiento(token, comportamiento.comportamiento_id);
+            const verCompID = await HttpService.probarComportamiento(token, comportamiento.comportamiento_id);
             if(verCompID){
                 sessionStorage.setItem("partidoId", verCompID);
 
-                window.open(`/partido/${verCompID}`, '_blank');
+                window.open(`/prueba_comportamiento`, '_blank');
             }
         } catch (error) {
             setPartidoId(null);
-            console.error("Error al aceptar la invitación:", error);
+            console.error("Error al ver prueba de comportamiento:", error);
         }
     }
 
@@ -400,7 +400,7 @@ export default function HomeContainer() {
                     onComportamientoClick={handlerComportamientoClick}
                     onCrearJugadorClick={() => setIsModalCrearJugadorOpen(true)}
                     onModificarComportamientoClick={handlerModificarComportamientoClick}
-                    onVerComportamientoClick={handlerModificarComportamientoClick}
+                    onVerComportamientoClick={handlerProbarComportamiento}
                     onCrearComportamientoClick={handlerCrearComportamientoClick}
                 />
 

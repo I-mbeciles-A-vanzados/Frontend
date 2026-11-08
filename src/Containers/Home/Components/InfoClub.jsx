@@ -40,6 +40,7 @@ export default function InfoClub({
                 onClickBoton={handlerDropdownJugadores}
                 className="btn-jugadores"
                 onCrearClick={onCrearJugadorClick}
+                isComportamientos={false}
             />
 
             {/* Dropdown de comportamientos */}
@@ -53,6 +54,7 @@ export default function InfoClub({
                 onModificarItemClick={onModificarComportamientoClick}
                 onVerComportamientoClick={onVerComportamientoClick}
                 onCrearClick={onCrearComportamientoClick}
+                isComportamientos={true}
             />
         </div>
     )

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import { createWSService } from '../Services/WSService';
-import { useFutGameContext, FutGameWSContext } from "./createContext";
+import { useUserContext, useFutGameContext, FutGameWSContext } from "./createContext";
 
 const guardarDatosClub = (club) => ({
     id: club.club_id,
@@ -103,6 +103,8 @@ export const FutGameWSProv = ({ children }) => {
             setGolesPorClub, setDatosFinPartido
     } = useFutGameContext();
 
+    const {token} = useUserContext();
+
     useEffect(() => {
         let intervalId = null;
 
@@ -119,8 +121,10 @@ export const FutGameWSProv = ({ children }) => {
 
     useEffect(() => {
         if (!partidoId ||
-            !location.pathname.startsWith('/partido')
+            !(location.pathname.startsWith('/partido') ||
+            location.pathname.startsWith('/prueba_comportamiento'))
         ) return;
+
         const handleInicioPartido = (data) => {
             if (!data.club_derecha || !data.club_izquierda) return;
 
@@ -182,7 +186,7 @@ export const FutGameWSProv = ({ children }) => {
         futGameWSocketService.on('entretiempo', handleEntretiempo);
         futGameWSocketService.on('partido_finalizado', handleFinPartido);
 
-        futGameWSocketService.connect(`ws/partido/${partidoId}`)
+        futGameWSocketService.connect(`ws/partido/${partidoId}?token=${encodeURIComponent(token)}`)
 
         return () => {
         futGameWSocketService.off('inicio_partido', handleInicioPartido);

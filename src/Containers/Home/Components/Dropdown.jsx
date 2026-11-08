@@ -11,9 +11,9 @@ export default function Dropdown({
     onItemClick,
     onCrearClick,
     onModificarItemClick,
-    onVerComportamientoClick
+    onVerComportamientoClick,
+    isComportamientos
 }) {
-    console.log(items);
     return (
         <div className="dropdown-container">
             <div className="dropdown-header">
@@ -69,7 +69,7 @@ export default function Dropdown({
                                 )}
 
                                 {/* Botón para modificar un comportamiento (los por defecto no se editan) */}
-                                {!item.es_default && (
+                                {!item.es_default && isComportamientos && (
                                     <button
                                         className="btn-ver-comp"
                                         onClick={(e) => {

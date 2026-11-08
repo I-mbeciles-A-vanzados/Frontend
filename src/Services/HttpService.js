@@ -192,17 +192,17 @@ const modificarComportamiento = async (comportamientoId, datos, token) => {
 }
 
 
-const verComportamiento = async (token, comportamientoId) => {
+const probarComportamiento = async (token, comportamientoId) => {
   const res = await api.post(
-    `/usuario/comportamientos/${comportamientoId}/ver`,
+    `/usuario/comportamientos/${comportamientoId}/prueba`,
+    {},
     {
       headers: {
         Authorization: `Bearer ${token}`
       }
     }
   );
-
-  return res.data;
+  return res.data.prueba_id; // se pasa un objeto con prueba_id
 }
 
 /*
@@ -276,7 +276,6 @@ const modificarComportamientoPartido = async (partidoId, jugadorId, idComportami
 }
 
 const pedirCambio = async(token, partidoId, titularId, suplenteId) => {
-  console.log("LLAMADA END", token, partidoId, titularId, suplenteId)
   const res = await api.put(
     `/partidos/${partidoId}/cambio`,
     {
@@ -347,7 +346,7 @@ const HttpService = {
   obtenerComportamientos,
   crearComportamiento,
   modificarComportamiento,
-  verComportamiento,
+  probarComportamiento,
   obtenerJugadores,
   crearJugador,
   crearPartidoAmistoso,
