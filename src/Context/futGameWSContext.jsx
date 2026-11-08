@@ -129,10 +129,11 @@ export const FutGameWSProv = ({ children }) => {
             setClubDer(guardarDatosClub(data.club_derecha));
             setClubIzq(guardarDatosClub(data.club_izquierda));
 
-            setGolesPorClub({});
+            // Si el snapshot viene de un partido en curso (el usuario entró tarde), usamos su estado actual
+            setGolesPorClub(data.goles_por_club ?? {});
             actualizarPosiciones(posicionesPartido.current, data);
 
-            setSegundosTranscurridos(0);
+            setSegundosTranscurridos(data.tiempo_transcurrido ?? 0);
             setEstadoPartido("EN_JUEGO");
         };
 
@@ -177,7 +178,7 @@ export const FutGameWSProv = ({ children }) => {
                                 goles_club_izq: data.goles_club_izquierda,
                                 resultado: data.resultado
             })
-            
+
             futGameWSocketService.disconnect()
         };
 
