@@ -1,5 +1,4 @@
 const PrevisualizacionJugador = ({jugador}) => {
-  console.log("Dentro de players preview", jugador);
 
   const esTitular = jugador?.comportamiento_id != null;
   const color = esTitular ? "titular" : "suplente";
