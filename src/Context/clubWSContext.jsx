@@ -1,18 +1,33 @@
-import { useEffect, useState, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
-import { createWSService } from '../Services/WSService';
 import HttpService from '../Services/HttpService';
-import { useUserContext, useFutGameContext, ClubSocketContext} from './createContext';
+import { createWSService } from '../Services/WSService';
+import { ClubSocketContext, useFutGameContext, useUserContext } from './createContext';
+
+/*
+    Funcion para abrir un partido en una nueva pestaña del navegador.
+    Guarda el partidoId en sessionStorage para que la nueva pestaña pueda acceder a él.
+*/
+const abrirPartidoEnNuevaPestana = (partidoId) => {
+    sessionStorage.setItem("partidoId", String(partidoId));
+    window.open(`/partido/${partidoId}`, "_blank");
+};
 
 export const ClubWSProv = ({ children }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    /*
+        Usamos useRef para mantener un Set de partidos abiertos y evitar abrir múltiples pestañas para el mismo partido
+        Set es un objeto que permite almacenar valores únicos de cualquier tipo,
+        lo que nos permite verificar rápidamente si un partido ya ha sido abierto en otra pestaña.
+    */
+    const partidosAbiertosRef = useRef(new Set());
 
-    const { 
-        clubInfo, 
-        setListaClubes, listaClubes, 
-        setListaClubesInvitados, 
+    const {
+        clubInfo,
+        setListaClubes, listaClubes,
+        setListaClubesInvitados,
         setListaInvitacionesRecibidas,
         setListaLigas
     } = useUserContext();
@@ -120,6 +135,23 @@ export const ClubWSProv = ({ children }) => {
             }
         };
 
+        // Maneja el evento de inicio de un partido de liga
+        const handlePartidoLigaIniciado = (payload) => {
+            const partidoId = payload.partido_id;
+
+            // Verifica si el club actual participa en el partido de liga
+            const participa = [payload.club_creador.club_id, payload.club_invitado.club_id]
+                .some((id) => String(id) === String(clubId));
+            // Si el club no participa, no hacemos nada
+            if (!participa) return;
+
+            // Evita abrir más de una pestaña si el mismo evento llega dos veces
+            if (partidosAbiertosRef.current.has(String(partidoId))) return;
+            partidosAbiertosRef.current.add(String(partidoId));
+
+            abrirPartidoEnNuevaPestana(partidoId);
+        };
+
         // Vuelve a pedir la lista de ligas para reflejar el cambio de estado
         const handleActualizarLigas = async () => {
             try {
@@ -140,6 +172,7 @@ export const ClubWSProv = ({ children }) => {
         clubWSocketService.on('nueva_liga', handleActualizarLigas);
         clubWSocketService.on('liga_iniciada', handleActualizarLigas);
         clubWSocketService.on('liga_finalizada', handleActualizarLigas);
+        clubWSocketService.on('partido_liga_iniciado', handlePartidoLigaIniciado);
 
         // Conexión al canal
         clubWSocketService.connect(`ws/${clubId}`);
@@ -154,6 +187,7 @@ export const ClubWSProv = ({ children }) => {
         clubWSocketService.off('nueva_liga', handleActualizarLigas);
         clubWSocketService.off('liga_iniciada', handleActualizarLigas);
         clubWSocketService.off('liga_finalizada', handleActualizarLigas);
+        clubWSocketService.off('partido_liga_iniciado', handlePartidoLigaIniciado);
         clubWSocketService.disconnect();
         };
         // 3. Matriz de dependencias fija (evita reconexiones continuas y limpia el error de hooks)
