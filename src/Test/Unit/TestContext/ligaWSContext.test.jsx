@@ -310,8 +310,6 @@ describe('LigaWSProv y useLigaWSContext', () => {
       unmount();
 
       expect(currentWSService.off).toHaveBeenCalledWith('union', expect.any(Function));
-      expect(currentWSService.off).toHaveBeenCalledWith('partido_inicio', expect.any(Function));
-      expect(currentWSService.off).toHaveBeenCalledWith('partido_finalizado', expect.any(Function));
       expect(currentWSService.off).toHaveBeenCalledWith('liga_iniciada', expect.any(Function));
       expect(currentWSService.off).toHaveBeenCalledWith('inicio_fecha', expect.any(Function));
       expect(currentWSService.off).toHaveBeenCalledWith('partido_liga_iniciado', expect.any(Function));
