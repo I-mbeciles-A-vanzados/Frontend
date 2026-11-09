@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ClubInfo from '../../../Containers/FutGame/Components/ClubInfo.jsx';
 
@@ -7,8 +7,20 @@ const comportamientos = [
   { comportamiento_id: 2, nombre: 'Defensivo' },
 ];
 
-const jugadoresTitulares = [{ id: 7, seleccion_partido_id: 42, dorsal: 9, nombre: 'Juan' }];
-const jugadoresSuplentes = [{ id: 12, dorsal: 11, nombre: 'Carlos' }];
+const jugadoresTitulares = [{ 
+  id: 7,
+  seleccion_partido_id: 42,
+  dorsal: 9,
+  nombre: 'Juan',
+  pacss: { power: 60, agility: 60, control: 60, speed: 60, strength: 60 }
+}];
+const jugadoresSuplentes = [{
+  id: 12,
+  seleccion_partido_id: 99,
+  dorsal: 11,
+  nombre: 'Carlos',
+  pacss: { power: 60, agility: 65, control: 70, speed: 55, strength: 50 }
+}];
 
 const renderClubInfo = (overrideProps = {}) =>
   render(
@@ -143,5 +155,91 @@ describe('3. ClubInfo - Indicadores de Cambios Pendientes', () => {
     renderClubInfo({ cambioPendiente, isPruebaComp: true });
 
     expect(screen.queryByText('🔻')).toBeNull();
+  });
+});
+
+describe('4. ClubInfo - PACSS, Estilos por Lado y Coincidencias de Selección', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('4.1 renderiza PACSS de titulares y suplentes con valores correspondientes', () => {
+    const titularesConPacss = [{ 
+      id: 7,
+      seleccion_partido_id: 42,
+      dorsal: 9,
+      nombre: 'Juan',
+      pacss: { power: 60, agility: 60, control: 60, speed: 60, strength: 60 }
+    }];
+
+    const suplentesConPacss = [{
+      id: 12,
+      seleccion_partido_id: 99,
+      dorsal: 11,
+      nombre: 'Carlos',
+      pacss: { power: 60, agility: 65, control: 70, speed: 55, strength: 50 }
+    }];
+
+    renderClubInfo({
+      jugadoresTitulares: titularesConPacss,
+      jugadoresSuplentes: suplentesConPacss,
+    });
+
+    const pacssLabels = ['Power:', 'Agility:', 'Control:', 'Speed:', 'Strength:'];
+
+    // PACSS del titular
+    const tarjetaJuan = screen.getByText('Juan').closest('.tarjeta-jugador');
+    const juanScope = within(tarjetaJuan);
+
+    pacssLabels.forEach((label) => {
+      expect(juanScope.getByText(label)).toBeInTheDocument();
+    });
+    // Todos sus atributos valen 60
+    expect(juanScope.getAllByText('60')).toHaveLength(5);
+
+    // PACSS del suplente
+    const tarjetaCarlos = screen.getByText('Carlos').closest('.tarjeta-jugador');
+    const carlosScope = within(tarjetaCarlos);
+
+    pacssLabels.forEach((label) => {
+      expect(carlosScope.getByText(label)).toBeInTheDocument();
+    });
+
+    expect(carlosScope.getByText('60')).toBeInTheDocument(); // Power
+    expect(carlosScope.getByText('65')).toBeInTheDocument(); // Agility
+    expect(carlosScope.getByText('70')).toBeInTheDocument(); // Control
+    expect(carlosScope.getByText('55')).toBeInTheDocument(); // Speed
+    expect(carlosScope.getByText('50')).toBeInTheDocument(); // Strength
+  });
+
+  it('4.2 aplica las clases circulo-derecho y club-derecho cuando isClubDerecha es true', () => {
+    const { container } = renderClubInfo({ isClubDerecha: true });
+
+    const panel = container.querySelector('.panel-club');
+    expect(panel).toHaveClass('club-derecho');
+
+    const dorsalCirculo = container.querySelector('.dorsal-circulo');
+    expect(dorsalCirculo).toHaveClass('circulo-derecho');
+  });
+
+  it('4.3 aplica las clases circulo-izquierdo y club-izquierdo cuando isClubDerecha es false', () => {
+    const { container } = renderClubInfo({ isClubDerecha: false });
+
+    const panel = container.querySelector('.panel-club');
+    expect(panel).toHaveClass('club-izquierdo');
+
+    const dorsalCirculo = container.querySelector('.dorsal-circulo');
+    expect(dorsalCirculo).toHaveClass('circulo-izquierdo');
+  });
+
+  it('4.4 reconoce cambioPendiente al coincidir por seleccion_partido_id', () => {
+    const cambioPendiente = { titularId: 42, suplenteId: 99 };
+
+    renderClubInfo({
+      cambioPendiente
+    });
+
+    expect(screen.getByText('🔻')).toBeInTheDocument();
+    expect(screen.getByText('🔺')).toBeInTheDocument();
   });
 });

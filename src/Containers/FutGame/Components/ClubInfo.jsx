@@ -49,7 +49,7 @@ export default function ClubInfo({
             {/* Fila del Jugador */}
             <div className="fila-jugador">
               
-              {/* Bloque Izquierdo: Dorsal en círculo + Nombre debajo */}
+              {/* Bloque Izquierdo: Dorsal + Nombre */}
               <div className="jugador-identificador">
                 <div className={`dorsal-circulo outfit-font ${isClubDerecha ? 'circulo-derecho' : 'circulo-izquierdo'}`}>
                   {jugador.dorsal}
@@ -89,7 +89,7 @@ export default function ClubInfo({
                   ))}
                 </select>
 
-                {/* Boton de cambio */}
+                {/* Botón pedir cambio y tag de cambio */}
                 <div className="acciones-cambio">
                   {estaEsperandoSalida && (
                     <span className="indicador-cambio indicador-salida grotesk-font">🔻</span>
@@ -120,6 +120,8 @@ export default function ClubInfo({
         return (
           <div key={jugador.id} className={`tarjeta-jugador ${estaEsperandoEntrada ? 'esperando-entrada' : ''}`}>
             <div className="fila-jugador">
+
+              {/* Bloque Izquierdo: Dorsal + Nombre */}
               <div className="jugador-identificador">
                 <div className={`dorsal-circulo outfit-font ${isClubDerecha ? 'circulo-derecho' : 'circulo-izquierdo'}`}>
                   {jugador.dorsal}
@@ -128,7 +130,8 @@ export default function ClubInfo({
                   {jugador.nombre}
                 </span>
               </div>
-              {/* Bloque Derecho: PACSS + Botón de cambio */}
+
+              {/* Bloque Derecho: PACSS */}
               <div className="lado-derecho-jugador">
                 {jugador.pacss && (
                   <div className="jugador-pacss-partido">
@@ -140,13 +143,12 @@ export default function ClubInfo({
                   </div>
                 )}
               </div>
+              {/* Tag de cambio */}
               {estaEsperandoEntrada && (
                 <span className="indicador-cambio indicador-entrada grotesk-font">🔺</span>
               )}
             </div>
           </div>
-
-          
         );
       })}
     </div>
