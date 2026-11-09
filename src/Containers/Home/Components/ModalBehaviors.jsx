@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "../../../Styles/Home/ModalBehaviors.css";
 
 /*
@@ -7,11 +8,24 @@ import "../../../Styles/Home/ModalBehaviors.css";
 export default function ModalBehaviors({
     isOpen = false,
     onClose = () => { },
-    comportamiento = null
+    comportamiento = null,
+    onEliminar = async () => { }
 }) {
+
+    const [errorEliminar, setErrorEliminar] = useState("");
 
     // Si el modal no esta abierto entonces no se renderiza nada
     if (!isOpen) return null;
+
+    // Si falla la eliminación el modal queda abierto y se muestra el error
+    const handlerEliminar = async () => {
+        setErrorEliminar("");
+        try {
+            await onEliminar(comportamiento);
+        } catch (error) {
+            setErrorEliminar(error?.response?.data?.error || "No se pudo eliminar el comportamiento");
+        }
+    }
 
     return (
         <div
@@ -36,6 +50,20 @@ export default function ModalBehaviors({
                 <div className="codigo-python">
                     <pre><code>{comportamiento.codigo}</code></pre>
                 </div>
+
+                {/* Los comportamientos predeterminados no se pueden eliminar */}
+                {!comportamiento.es_default && (
+                    <button
+                        className="btn-eliminar-comportamiento"
+                        onClick={handlerEliminar}
+                    >
+                        Eliminar
+                    </button>
+                )}
+
+                {errorEliminar && (
+                    <p className="error-eliminar-comportamiento">{errorEliminar}</p>
+                )}
             </div>
         </div>
     )
