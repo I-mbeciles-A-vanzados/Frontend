@@ -133,12 +133,6 @@ export const ClubWSProv = ({ children }) => {
 
             const partidoId = payload.partido_id;
 
-            // Verifica si el club actual participa en el partido de liga
-            const participa = [payload.club_creador.club_id, payload.club_invitado.club_id]
-                .some((id) => String(id) === String(clubId));
-            // Si el club no participa, no hacemos nada
-            if (!participa) return;
-
             // Si el usuario salió del partido a propósito, no lo volvemos a redirigir al reconectar
             if (sessionStorage.getItem("partidoLigaSalido") === String(partidoId)) return;
 
