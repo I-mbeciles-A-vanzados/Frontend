@@ -160,7 +160,7 @@ export const ClubWSProv = ({ children }) => {
         const handleActualizarLigas = async () => {
             try {
                 const token = localStorage.getItem("token");
-                const ligas = await HttpService.obtenerLigas(token);
+                const ligas = await HttpService.obtenerLigas(clubId, token);
                 setListaLigas(ligas);
             } catch (error) {
                 console.error("Error al actualizar la lista de ligas", error);
@@ -171,7 +171,7 @@ export const ClubWSProv = ({ children }) => {
         const handleLigaFinalizada = async () => {
             try {
                 const token = localStorage.getItem("token");
-                const ligas = await HttpService.obtenerLigas(token);
+                const ligas = await HttpService.obtenerLigas(clubId, token);
                 setListaLigas(ligas);
 
                 const ranking = await HttpService.obtenerRanking(token);
