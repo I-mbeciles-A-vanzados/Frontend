@@ -6,7 +6,7 @@ import HttpService from '../../../Services/HttpService';
 const mockConectarLiga = vi.fn();
 
 vi.mock('react-router-dom', () => ({
-  useParams: () => ({ ligaId: '123' }),
+  useParams: () => ({ ligaIdParams: '123' }),
 }));
 
 vi.mock('../../../Context/createContext', () => ({

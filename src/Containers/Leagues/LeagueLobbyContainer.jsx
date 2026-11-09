@@ -25,18 +25,18 @@ const LeagueLobbyContainer = () => {
     minEquiposLigaId,
   } = useLigaContext();
 
-  const { ligaId } = useParams();
+  const { ligaIdParams } = useParams();
   const { conectarLiga } = useLigaWSContext();
   const { ligaClubes, setLigaClubes } = useLigaContext();
 
   useEffect(() => {
-    if (ligaId) {
-      conectarLiga(ligaId);
+    if (ligaIdParams) {
+      conectarLiga(ligaIdParams);
     }
-  }, [ligaId, conectarLiga]);
+  }, [ligaIdParams, conectarLiga]);
 
   const minEquiposValido =
-    minEquipos != null && String(minEquiposLigaId) == String(ligaId);
+    minEquipos != null && String(minEquiposLigaId) == String(ligaIdParams);
 
   const puedeIniciar = minEquiposValido && ligaClubes.length >= minEquipos;
 
@@ -45,7 +45,7 @@ const LeagueLobbyContainer = () => {
     const cargarDatos = async () => {
       try {
         const token = localStorage.getItem("token");
-        const clubesLiga = await HttpService.obtenerClubesLiga(token, ligaId)
+        const clubesLiga = await HttpService.obtenerClubesLiga(token, ligaIdParams)
 
         setLigaClubes(clubesLiga.clubes_liga)
       } catch (e) {
@@ -70,7 +70,7 @@ const LeagueLobbyContainer = () => {
     try {
       const clubId = clubInfo?.id
 
-      await HttpService.abandonarLiga(ligaId, clubId, token);
+      await HttpService.abandonarLiga(ligaIdParams, clubId, token);
 
       setModalAbandonarAbierto(false);
       window.close();
@@ -86,7 +86,7 @@ const LeagueLobbyContainer = () => {
   // Función para iniciar la liga
   const handleIniciarLiga = async () => {
     try{
-      await HttpService.iniciarLiga(ligaId, token)
+      await HttpService.iniciarLiga(ligaIdParams, token)
     } catch (error) {
       console.error("Error al intentar iniciar la liga:", error);
     }
