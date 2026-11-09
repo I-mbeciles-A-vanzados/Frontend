@@ -65,9 +65,12 @@ const LeagueLobbyStartedContainer = () => {
 
   useEffect(() => {
     const cargarNombreLiga = async () => {
+      // El listado de ligas se pide por club, sin club no hay nada que consultar
+      if (!clubInfo?.id) return;
+
       try {
         const token = localStorage.getItem("token");
-        const ligas = await HttpService.obtenerLigas(token);
+        const ligas = await HttpService.obtenerLigas(clubInfo.id, token);
         const liga = ligas.find((l) => String(l.liga_id) === String(ligaId));
 
         setNombreLiga(liga?.nombre_liga ?? null);
@@ -87,7 +90,7 @@ const LeagueLobbyStartedContainer = () => {
     };
 
     cargarNombreLiga();
-  }, [ligaId]);
+  }, [ligaId, clubInfo?.id]);
 
   return (
     <div className="fondo-lobby-liga">
