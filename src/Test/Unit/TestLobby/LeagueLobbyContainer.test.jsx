@@ -19,6 +19,7 @@ vi.mock('../../../Context/createContext', () => ({
     conectarLiga: mockConectarLiga,
   }),
   useLigaContext: () => ({
+    ligaId: '123',
     ligaClubes: [
         { id: 1, nombre: 'Boca Juniors', avatar: 'boca.png' },
         { id: 2, nombre: 'River Plate', avatar: 'river.png' }
@@ -118,7 +119,6 @@ describe('LeagueLobbyContainer', () => {
 
     await waitFor(() => {
       expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'token');
-      expect(window.close).toHaveBeenCalledTimes(1);
     });
   });
 

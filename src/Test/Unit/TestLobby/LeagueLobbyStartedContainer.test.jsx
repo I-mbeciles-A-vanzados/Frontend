@@ -113,7 +113,7 @@ describe('LeagueLobbyStartedContainer', () => {
   it('muestra el título de liga iniciada', () => {
     render(<LeagueLobbyStartedContainer />);
 
-    expect(screen.getByRole('heading', { name: /liga iniciada/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /liga iniciada/i })).toBeInTheDocument();
   });
 
   it('muestra el nombre de la liga cuando lo obtiene del listado de ligas', async () => {
