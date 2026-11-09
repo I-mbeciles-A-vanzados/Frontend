@@ -13,10 +13,8 @@ export default function ClubInfo({
   isClubDerecha,
   isPruebaComp
 }) {
-
-  // comportamientosJugadores es un objeto que mapea el ID del jugador a su comportamiento seleccionado
   const [comportamientosJugadores, setComportamientosJugadores] = useState({});
-  
+
   const handlerCambioComportamiento = async (jugadorId, comportamientoId) => {
     const anterior = comportamientosJugadores[jugadorId];
     try {
@@ -48,13 +46,48 @@ export default function ClubInfo({
           <div key={jugador.id} className={`tarjeta-jugador ${estaEsperandoSalida ? 'esperando-salida' : ''}`}>
             {/* Fila del Jugador */}
             <div className="fila-jugador">
-              <div className="info-jugador grotesk-font txt-white text-sm">
-                <span className="numero-jugador outfit-font txt-pgreen">{jugador.dorsal}</span>
-                <span>{jugador.nombre}</span>
+              
+              {/* Bloque Izquierdo: Dorsal en círculo + Nombre debajo */}
+              <div className="jugador-identificador">
+                <div className={`dorsal-circulo outfit-font ${isClubDerecha ? 'circulo-derecho' : 'circulo-izquierdo'}`}>
+                  {jugador.dorsal}
+                </div>
+                <span className="nombre-jugador grotesk-font txt-white text-sm">
+                  {jugador.nombre}
+                </span>
               </div>
 
-              {/* Botón pedir cambio y tag de cambio */}
-              {currentClubId === clubId && !isPruebaComp && (
+              {/* Bloque Derecho: PACSS */}
+              <div className="lado-derecho-jugador">
+                {jugador.pacss && (
+                  <div className="jugador-pacss-partido">
+                    <div><span>Power:</span> {jugador.pacss.power}</div>
+                    <div><span>Agility:</span> {jugador.pacss.agility}</div>
+                    <div><span>Control:</span> {jugador.pacss.control}</div>
+                    <div><span>Speed:</span> {jugador.pacss.speed}</div>
+                    <div><span>Strength:</span> {jugador.pacss.strength}</div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Selector de comportamientos */}
+            {(currentClubId === clubId) && !isPruebaComp && (
+              <div className="selecComportamientos-cambioJugadores">
+                <select 
+                  className="selector-comportamiento outfit-font txt-white text-sm"
+                  value={comportamientosJugadores[jugador.id] ?? jugador.id_comportamiento ?? ""}
+                  onChange={(e) => handlerCambioComportamiento(jugador.id, Number(e.target.value))}
+                >
+                  <option value="" disabled>Seleccionar comportamiento</option>
+                  {comportamientos.map((comp) => (
+                    <option key={comp.comportamiento_id} value={comp.comportamiento_id}>
+                      {comp.nombre}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Boton de cambio */}
                 <div className="acciones-cambio">
                   {estaEsperandoSalida && (
                     <span className="indicador-cambio indicador-salida grotesk-font">🔻</span>
@@ -68,23 +101,7 @@ export default function ClubInfo({
                     ⇄
                   </button>
                 </div>
-              )}
-            </div>
-
-            {/* Selector de comportamientos */}
-            {(currentClubId === clubId) && !isPruebaComp && (
-              <select 
-                className="selector-comportamiento outfit-font txt-white text-sm"
-                value={comportamientosJugadores[jugador.id] ?? jugador.id_comportamiento ?? ""}
-                onChange={(e) => handlerCambioComportamiento(jugador.id, Number(e.target.value))}
-              >
-                <option value="" disabled>Seleccionar comportamiento</option>
-                {comportamientos.map((comp) => (
-                  <option key={comp.comportamiento_id} value={comp.comportamiento_id}>
-                    {comp.nombre}
-                  </option>
-                ))}
-              </select>
+              </div>
             )}
           </div>
         );
@@ -101,15 +118,33 @@ export default function ClubInfo({
         return (
           <div key={jugador.id} className={`tarjeta-jugador ${estaEsperandoEntrada ? 'esperando-entrada' : ''}`}>
             <div className="fila-jugador">
-              <div className="info-jugador grotesk-font txt-white text-sm">
-                <span className="numero-jugador outfit-font txt-pgreen">{jugador.dorsal}</span>
-                <span>{jugador.nombre}</span>
+              <div className="jugador-identificador">
+                <div className={`dorsal-circulo outfit-font ${isClubDerecha ? 'circulo-derecho' : 'circulo-izquierdo'}`}>
+                  {jugador.dorsal}
+                </div>
+                <span className="nombre-jugador grotesk-font txt-white text-sm">
+                  {jugador.nombre}
+                </span>
+              </div>
+              {/* Bloque Derecho: PACSS + Botón de cambio */}
+              <div className="lado-derecho-jugador">
+                {jugador.pacss && (
+                  <div className="jugador-pacss-partido">
+                    <div><span>Power:</span> {jugador.pacss.power}</div>
+                    <div><span>Agility:</span> {jugador.pacss.agility}</div>
+                    <div><span>Control:</span> {jugador.pacss.control}</div>
+                    <div><span>Speed:</span> {jugador.pacss.speed}</div>
+                    <div><span>Strength:</span> {jugador.pacss.strength}</div>
+                  </div>
+                )}
               </div>
               {estaEsperandoEntrada && (
                 <span className="indicador-cambio indicador-entrada grotesk-font">🔺</span>
               )}
             </div>
           </div>
+
+          
         );
       })}
     </div>
