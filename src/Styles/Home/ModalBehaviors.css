@@ -58,3 +58,24 @@
 .codigo-python pre {
     margin: 0;
 }
+
+.btn-eliminar-comportamiento {
+    margin-top: 16px;
+    padding: 8px 16px;
+    background-color: #c62828;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.btn-eliminar-comportamiento:hover {
+    background-color: #e53935;
+}
+
+.error-eliminar-comportamiento {
+    margin: 12px 0 0;
+    color: #ff8a80;
+}
