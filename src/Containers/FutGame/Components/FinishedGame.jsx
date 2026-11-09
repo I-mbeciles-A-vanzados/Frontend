@@ -4,18 +4,7 @@ export default function ModalFinPartido({ datosFinPartido, onClose }) {
   if (!datosFinPartido) {
     return null;
   }
-
-  return <ContenidoFinPartido datosFinPartido={datosFinPartido} onClose={onClose} />;
-}
-
-// Componente que muestra el modal con la información del partido finalizado
-function ContenidoFinPartido({ datosFinPartido, onClose }) {
   const navigate = useNavigate();
-
-  const handleVolver = () => {
-    onClose();
-    navigate("/home");
-  };
 
   const { resultado, goles_club_izq, goles_club_der, ganador } = datosFinPartido;
 
@@ -69,7 +58,10 @@ const infoResultado = obtenerInfoResultado();
           <button
             type="button"
             className="btn-volver-home"
-            onClick={handleVolver}
+            onClick={() => {
+                  onClose();
+                  navigate("/home");
+            }}
             title="Volver al inicio"
           >
             <span className="outfit-font btn-text"> ⤺ Volver a Home</span>
