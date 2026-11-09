@@ -36,7 +36,9 @@
   gap: 4px;
   margin-top: 8px;
   margin-bottom: 8px;
-  padding: 6px;
+  padding: 4px;
+  padding-top: 8px;
+  padding-right: 16px;
   border-radius: 6px;
   background-color: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -44,27 +46,85 @@
 
 .fila-jugador {
   display: flex;
-  align-items: center;
   justify-content: space-between;
   width: 100%;
 }
 
-.info-jugador {
+.jugador-identificador {
+  flex: 1;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dorsal-circulo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.circulo-izquierdo {
+  background-color: var(--red);
+  color: #ffffff;
+}
+
+.circulo-derecho {
+  background-color: var(--yellow2);
+  color: #000000;
+}
+
+.nombre-jugador {
+  font-size: 0.8rem;
+  text-align: center;
+  padding-top: 10px;
+}
+
+.lado-derecho-jugador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* PACSS */
+.jugador-pacss-partido {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.7rem;
+  color: #ffffff;
+  min-width: 90px;
+}
+
+.jugador-pacss-partido div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.jugador-pacss-partido span {
+  opacity: 0.75;
+}
+
+.selecComportamientos-cambioJugadores {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
-}
-
-.numero-jugador {
-  width: 20px;
-  text-align: center;
+  margin-top: 8px;
+  padding-left: 8px;
+  width: 100%;
 }
 
 /* Selector de comportamiento */
 .selector-comportamiento {
   width: 100%;
   padding: 4px 8px;
+  margin-top: 8px;
   background-color: rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(0, 255, 135, 0.3);
   border-radius: 4px;
@@ -74,7 +134,7 @@
 }
 
 /*------------------
-  BOTONES Y ACCIONES
+  BOTON CAMBIO Y TAG
   ------------------ */
 .boton-cambio {
   background: transparent;
