@@ -368,7 +368,6 @@ const obtenerRanking = async (token) => {
       }
     }
   );
-  console.log(ranking.data);
   return ranking.data;
 }
 

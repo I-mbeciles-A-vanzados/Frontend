@@ -1,6 +1,5 @@
 /* =============================================
    INFO CLUB — Card del club en la pantalla Home
-   Paleta: fondo página #052310 / glassmorphism
    ============================================= */
 
 .InfoClub {
@@ -9,10 +8,7 @@
     align-items: center;
     gap: 16px;
 
-    /* Glassmorphism */
     background-color: #10321b99;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
 
     border-radius: 20px;
     border: 1px solid #ffffff1a;
@@ -29,7 +25,6 @@
     object-fit: contain;
     border: 1px solid #ffffff26;
     border-radius: 50%;
-    /* Modern circle look */
     padding: 8px;
     background-color: #00000033;
 }
