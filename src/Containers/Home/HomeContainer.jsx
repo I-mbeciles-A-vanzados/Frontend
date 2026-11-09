@@ -383,9 +383,12 @@ export default function HomeContainer() {
         const cargarDatosIniciales = async () => {
             try {
                 const data = await HttpService.obtenerClub(token)
+                let miClubId = null;
 
+                // Si el usuario tiene un club, lo guardamos en el contexto y traemos sus jugadores y amistosos pendientes
                 if (data && data.clubs && data.clubs.length > 0) {
                     const miClub = data.clubs[0];
+                    miClubId = miClub.club_id;
                     setClubInfo({
                         id: miClub.club_id,
                         nombre: miClub.nombre,
@@ -409,8 +412,11 @@ export default function HomeContainer() {
                 const ranking = await HttpService.obtenerRanking(token);
                 setListaClubes(ranking.clubs);
 
-                const dataListaLigas = await HttpService.obtenerLigas(token);
-                setListaLigas(dataListaLigas);
+                // El listado de ligas depende del club, ya que indica en cuáles participa
+                if (miClubId != null) {
+                    const dataListaLigas = await HttpService.obtenerLigas(miClubId, token);
+                    setListaLigas(dataListaLigas);
+                }
             } catch (e) {
                 console.error("Error al cargar datos iniciales", e)
             }
