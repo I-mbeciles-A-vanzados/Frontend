@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import { useLigaContext, useLigaWSContext, useUserContext } from '../../Context/createContext';
 
@@ -26,7 +25,6 @@ const LeagueLobbyStartedContainer = () => {
   } = useLigaContext();
   const { clubInfo, comportamientos } = useUserContext();
   const { fixtureVersion } = useLigaWSContext();
-  const navigate = useNavigate();
 
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [fixture, setFixture] = useState(null);
