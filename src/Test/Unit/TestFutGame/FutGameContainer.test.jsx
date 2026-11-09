@@ -2,10 +2,11 @@ import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import FutGameContainer from '../../../Containers/FutGame/FutGameContainer.jsx';
 
-const { mockNavigate, mockSetDatosFinPartido, mockFutGame } = vi.hoisted(() => ({
+const { mockNavigate, mockSetDatosFinPartido, mockFutGame, mockFutLayout } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
   mockSetDatosFinPartido: vi.fn(),
   mockFutGame: { partidoId: 10, datosFinPartido: null },
+  mockFutLayout: { onVolver: null },
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -30,7 +31,10 @@ vi.mock('../../../Context/createContext.jsx', () => ({
 }));
 
 vi.mock('../../../Containers/FutGame/FutGameLayout.jsx', () => ({
-  default: () => null,
+  default: (props) => {
+    mockFutLayout.onVolver = props.onVolver;
+    return null;
+  },
 }));
 
 describe('FutGameContainer: fin de partido', () => {
@@ -49,6 +53,16 @@ describe('FutGameContainer: fin de partido', () => {
 
     expect(mockSetDatosFinPartido).toHaveBeenCalledWith(null);
     expect(sessionStorage.getItem('ligaId')).toBe('2');
+    expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
+  });
+
+  it('el botón volver de un partido de liga guarda la liga y navega al lobby', () => {
+    sessionStorage.setItem('partidoLiga', JSON.stringify({ partidoId: 10, ligaId: 2 }));
+    render(<FutGameContainer />);
+    mockFutLayout.onVolver();
+
+    expect(sessionStorage.getItem('ligaId')).toBe('2');
+    expect(sessionStorage.getItem('partidoLigaSalido')).toBe('10');
     expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
   });
 
