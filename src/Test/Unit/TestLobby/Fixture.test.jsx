@@ -186,4 +186,29 @@ describe('Fixture', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/partido/10');
     });
   });
+
+  describe('botón según el club del usuario', () => {
+    const fixtureJugando = {
+      liga_id: 123,
+      fechas: [
+        {
+          numero_fecha: 1,
+          partidos: [{ ...fixture.fechas[0].partidos[0], estado: 'JUGANDO' }],
+        },
+      ],
+    };
+
+    it('dice "Volver al partido" si el club del usuario juega el partido', () => {
+      renderFixture({ fixture: fixtureJugando, clubId: 2 });
+
+      expect(screen.getByRole('button', { name: 'Volver al partido' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Ver partido' })).not.toBeInTheDocument();
+    });
+
+    it('dice "Ver partido" si el club del usuario no juega el partido', () => {
+      renderFixture({ fixture: fixtureJugando, clubId: 99 });
+
+      expect(screen.getByRole('button', { name: 'Ver partido' })).toBeInTheDocument();
+    });
+  });
 });
