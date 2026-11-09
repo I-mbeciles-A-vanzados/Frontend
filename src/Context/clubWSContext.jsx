@@ -42,11 +42,17 @@ export const ClubWSProv = ({ children }) => {
 
         const handleNuevoClub = (payload) => {
             const nuevoClubRaw = payload?.datos;
+            const posicion = (listaClubes?.length);
             if (nuevoClubRaw) {
                 const clubFormateado = {
-                club_id: nuevoClubRaw.id,
-                nombre: nuevoClubRaw.nombre_club,
-                avatar: nuevoClubRaw.avatar
+                    club_id: nuevoClubRaw.id,
+                    nombre: nuevoClubRaw.nombre_club,
+                    avatar: nuevoClubRaw.avatar,
+                    puntos: 0,
+                    posicion: posicion,
+                    goles_a_favor: 0,
+                    goles_en_contra: 0,
+                    diferencia_de_goles: 0
                 };
 
                 setListaClubes((prev) => [clubFormateado, ...(prev || [])]);
