@@ -90,6 +90,7 @@ const LeagueLobbyContainer = () => {
 
       await HttpService.abandonarLiga(ligaId, clubId, token);
       setModalAbandonarAbierto(false);
+      window.close();
     } catch (error) {
       const mensajeServidor =
         error.response?.data?.detail ||
