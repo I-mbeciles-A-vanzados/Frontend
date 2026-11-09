@@ -165,6 +165,19 @@ const iniciarLiga = async(ligaId, token) => {
   return res.data;
 }
 
+const cancelarLiga = async(ligaId, token) => {
+  const res = await api.post(
+    `/ligas/${ligaId}/cancelar`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data;
+}
+
 /*
     ========== CLUB ==========
 */
@@ -403,7 +416,8 @@ const HttpService = {
   abandonarLiga,
   cambiarAlineacion,
   obtenerFixture,
-  iniciarLiga
+  iniciarLiga,
+  cancelarLiga
 }
 
 export default HttpService

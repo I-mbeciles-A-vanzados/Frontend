@@ -92,6 +92,15 @@ const LeagueLobbyContainer = () => {
     }
   }
 
+  const handleCancelarLiga = async () => {
+    try{
+      await HttpService.cancelarLiga(ligaId, token)
+    } catch (error) {
+      const mensajeError = error.response?.data?.detail || "Error al intentar cancelar la liga:"
+      console.error("Detalle de error:", mensajeError);
+    }
+  }
+
   return (
     <LeagueLobbyLayout
       clubInfo={clubInfo}
@@ -106,6 +115,7 @@ const LeagueLobbyContainer = () => {
       esCreador={esCreador}
       iniciarLigaClick={handleIniciarLiga}
       puedeIniciar={puedeIniciar}
+      cancelarLigaClick={handleCancelarLiga}
     />
   );
 }

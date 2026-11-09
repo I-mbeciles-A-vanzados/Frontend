@@ -21,6 +21,7 @@ const LeagueLobbyLayout = ({
   esCreador,
   iniciarLigaClick,
   puedeIniciar,
+  cancelarLigaClick
 }) => {
 
   return (
@@ -61,17 +62,29 @@ const LeagueLobbyLayout = ({
           clubesLiga = {ligaClubes}
           isLigaIniciada = {false}
         />
-        {/* Botón para iniciar la liga */}
-        {esCreador && (
-          <button
-            type="button"
-            className="boton-iniciar-liga"
-            onClick={iniciarLigaClick}
-            disabled={!puedeIniciar}
-          >
-            Iniciar Liga
-          </button>
-        )}
+        <div className="botones-creador-lobby">
+          {/* Botón para iniciar la liga */}
+          {esCreador && (
+            <button
+              type="button"
+              className="boton-iniciar-liga"
+              onClick={iniciarLigaClick}
+              disabled={!puedeIniciar}
+            >
+              Iniciar Liga
+            </button>
+          )}
+          {/* Botón para cancelar la liga */}
+          {esCreador && (
+            <button
+              type="button"
+              className="boton-cancelar-liga"
+              onClick={cancelarLigaClick}
+            >
+              Cancelar Liga
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
