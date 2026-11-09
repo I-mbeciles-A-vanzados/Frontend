@@ -132,6 +132,7 @@ const LeagueLobbyStartedContainer = () => {
 
           <Fixture
             fixture={fixture}
+            clubId={clubInfo?.id}
           />
         </div>
       </div>
