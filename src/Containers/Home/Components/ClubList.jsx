@@ -9,14 +9,21 @@ export default function ClubList({
   cantidadJugadores,
   onInviteClick
 }) {
+
   if (!clubes || clubes.length === 0) {
     return <p className="grotesk-font txt-white text-sm">No hay clubes disponibles.</p>;
   }
 
+  // Agregar posicion a los clubes
+  const clubesConPosicion = clubes.map((club, index) => ({
+    ...club,
+    posicion: index + 1
+  }));
+
   // Club Propio al inicio del ranking
-  const clubPropio = clubes.find((c) => c.club_id === currentClubId);
-  const otrosClubes = clubes.filter((c) => c.club_id !== currentClubId);
-  const ranking = [clubPropio, ...otrosClubes];
+  const clubPropio = clubesConPosicion.find((c) => c.club_id === currentClubId);
+  const otrosClubes = clubesConPosicion.filter((c) => c.club_id !== currentClubId);
+  const ranking = clubPropio ? [clubPropio, ...otrosClubes] : otrosClubes;
 
   return (
     <div className="sett-club-list-container">
@@ -24,17 +31,39 @@ export default function ClubList({
 
       <div className="sett-club-list">
         {ranking.map((club) => {
+          const esClubPropio = clubPropio?.club_id === club.club_id;
+
+          let clubPosicionCN;
+          switch (club.posicion) {
+            case 1:
+              clubPosicionCN = 'txt-1';
+              break;
+            case 2:
+              clubPosicionCN = 'txt-2';
+              break;
+            case 3:
+              clubPosicionCN = 'txt-3';
+              break;
+            default:
+              clubPosicionCN = 'txt-pgreen';
+              break;
+          }
           return (
             <div
               key={club.club_id}
               className={`${
-                clubPropio.club_id == club.club_id 
+                esClubPropio 
                   ? 'sett-club-card-propio'
                   : 'sett-club-card'
               }`}
             >
-              {/* Información izquierda: Logo + Nombre */}
-              <div className="contenedor-logo-nombre">
+              {/* Información izquierda: posicion + avatar + nombre */}
+              <div className="contenedor-logo-nombre-posicion">
+                <span 
+                  className={`club-posicion outfit-font text-sm2 ${clubPosicionCN}`}>
+                  #{club.posicion}
+                </span>
+
                 <div className="club-logo-wrapper">
                   <img src={club.avatar} alt={club.nombre} className="club-logo" />
                 </div>
@@ -46,7 +75,7 @@ export default function ClubList({
 
               {/* Botón y stats */}
               <div className="club-card-btn-y-stats">
-                {!(clubPropio.club_id == club.club_id ) && (
+                {!esClubPropio && (
                   <div className="sett-club-invite">
                     <button
                       type="button"
@@ -65,18 +94,18 @@ export default function ClubList({
                 <div className="sett-club-stats">
                   <div className="stat-item">
                     <span className="stat-label">PTS</span>
-                    <span className="stat-value txt-yellow">{club.puntos ?? 0}</span>
+                    <span className="stat-value txt-yellow">{club.puntos}</span>
                   </div>
                   <div className="stat-item">
-                    <span className="stat-label">GF</span>
-                    <span className="stat-value txt-white">{club.goles_a_favor ?? 0}</span>
+                    <span className="stat-label">GaF</span>
+                    <span className="stat-value txt-white">{club.goles_a_favor}</span>
                   </div>
                   <div className="stat-item">
-                    <span className="stat-label">GC</span>
-                    <span className="stat-value txt-white">{club.goles_en_contra ?? 0}</span>
+                    <span className="stat-label">GeC</span>
+                    <span className="stat-value txt-white">{club.goles_en_contra}</span>
                   </div>
                   <div className="stat-item">
-                    <span className="stat-label">DG</span>
+                    <span className="stat-label">DdG</span>
                     <span className="stat-value txt-white">{club.diferencia_de_goles}</span>
                   </div>
                 </div>

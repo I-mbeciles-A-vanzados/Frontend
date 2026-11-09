@@ -75,10 +75,11 @@
 }
 
 /* Logo y nombre */
-.contenedor-logo-nombre {
+.contenedor-logo-nombre-posicion {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    padding-left: 4px;
 }
 
 .club-logo-wrapper {
@@ -158,7 +159,6 @@
     font-size: 10px;
     color: rgba(255, 255, 255, 0.6);
     font-weight: 600;
-    text-transform: uppercase;
 }
 
 .stat-value {

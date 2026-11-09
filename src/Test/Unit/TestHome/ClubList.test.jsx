@@ -8,6 +8,7 @@ const mockClubes = [
         nombre: 'Belgrano',
         avatar: 'belgrano.png',
         puntos: 10,
+        posicion: 1,
         goles_a_favor: 5,
         goles_en_contra: 2,
         diferencia_de_goles: 3
@@ -17,6 +18,7 @@ const mockClubes = [
         nombre: 'Talleres',
         avatar: 't.png',
         puntos: 0,
+        posicion: 2,
         goles_a_favor: 0,
         goles_en_contra: 0,
         diferencia_de_goles: 0
@@ -81,18 +83,6 @@ describe('ClubList Component', () => {
         expect(screen.getByText('5')).toBeInTheDocument();  // GF
         expect(screen.getByText('2')).toBeInTheDocument();  // GC
         expect(screen.getByText('3')).toBeInTheDocument();  // DG
-    });
-
-    it('valor por defecto (0) si las estadísticas son null o undefined', () => {
-        const clubesSinStats = [
-            { club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' },
-            { club_id: 2, nombre: 'Talleres', avatar: 't.png' }
-        ];
-
-        clubListRender({ clubes: clubesSinStats });
-
-        const valoresCero = screen.getAllByText('0');
-        expect(valoresCero.length).toBeGreaterThan(0);
     });
 
     // ===================== Tests del botón Invitar =====================
