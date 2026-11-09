@@ -22,12 +22,15 @@ export default function Partido() {
     const partidoLiga = JSON.parse(sessionStorage.getItem("partidoLiga") || "null");
     const esPartidoLiga = partidoLiga && String(partidoLiga.partidoId) === String(partidoId);
 
-    // El botón de volver solo aparece en partidos de liga
+    // En liga vuelve al lobby de la liga; en amistoso abandona el partido y vuelve al Home
     const handleVolver = () => {
-        if (!esPartidoLiga) return;
-        sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
-        sessionStorage.setItem("partidoLigaSalido", String(partidoId));
-        navigate("/lobby/liga");
+        if (esPartidoLiga) {
+            sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
+            sessionStorage.setItem("partidoLigaSalido", String(partidoId));
+            navigate("/lobby/liga");
+        } else {
+            navigate("/home");
+        }
     };
 
     // Al terminar un partido de liga, volvemos directo al lobby sin mostrar el modal de fin de partido
