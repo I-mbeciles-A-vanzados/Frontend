@@ -90,9 +90,18 @@ export default function HomeContainer() {
     const fetchJugadores = async () => {
         try {
             const token = localStorage.getItem("token");
-            const dataJugadores = await HttpService.obtenerJugadores(clubInfo.id, token)
-            console.log("dataJugadores from API:", dataJugadores);
-            setJugadores(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []))
+            await HttpService.obtenerJugadores(clubInfo.id, token)
+            
+            const jugadoresDesempaquetados = listaOriginal.map((j) => {
+                const { pacss, ...restoJugador } = j;
+
+                return {
+                    ...restoJugador,
+                    ...pacss
+                };
+            });
+
+        setJugadores(jugadoresDesempaquetados);
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
         }

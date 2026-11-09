@@ -277,6 +277,30 @@ describe('LigaWSProv y useLigaWSContext', () => {
     });
   });
 
+  it('cierra la ventana y resetea ligaId a null al recibir "liga_cancelada"', () => {
+      const spyWindowClose = vi.spyOn(window, 'close').mockImplementation(() => {});
+      sessionStorage.setItem('ligaId', '456');
+
+      const { result } = renderHook(
+        () => ({
+          wsContext: useLigaWSContext(),
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+
+      act(() => {
+        if (eventListeners['liga_cancelada']) {
+          eventListeners['liga_cancelada']();
+        }
+      });
+
+      expect(spyWindowClose).toHaveBeenCalledTimes(1);
+      expect(result.current.ligaContext.ligaId).toBeNull();
+
+      spyWindowClose.mockRestore();
+    });
+
   describe('Desmontaje', () => {
     it('limpia los listeners y desconecta el WebSocket al desmontar', () => {
       sessionStorage.setItem('ligaId', '123');
@@ -289,6 +313,11 @@ describe('LigaWSProv y useLigaWSContext', () => {
       expect(currentWSService.off).toHaveBeenCalledWith('partido_inicio', expect.any(Function));
       expect(currentWSService.off).toHaveBeenCalledWith('partido_finalizado', expect.any(Function));
       expect(currentWSService.off).toHaveBeenCalledWith('liga_iniciada', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('inicio_fecha', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('partido_liga_iniciado', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('fin_partido', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('liga_finalizada', expect.any(Function));
+      expect(currentWSService.off).toHaveBeenCalledWith('liga_cancelada', expect.any(Function));
       expect(currentWSService.disconnect).toHaveBeenCalled();
     });
   });
