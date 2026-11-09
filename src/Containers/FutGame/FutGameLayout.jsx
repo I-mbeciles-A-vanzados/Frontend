@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import Cancha from "./Components/Cancha";
 import MatchBanner from "./Components/MatchBanner";
 import ClubInfo from "./Components/ClubInfo";
-import Pausa from "./Components/Pause.jsx";
 import ModalFinPartido from "./Components/FinishedGame";
-import ModalChangePlayers from "./Components/ModalChangePlayers";
 import ModalChangeHalftime from "./Components/ModalChangeHalftime";
+import ModalChangePlayers from "./Components/ModalChangePlayers";
+import Pausa from "./Components/Pause.jsx";
 
 import '../../Styles/FutGame/ClubInfo.css';
 import '../../Styles/FutGame/FinishedGame.css';
@@ -30,6 +30,9 @@ export default function FutGameLayout({
   cambiosEntretiempo,
   clubPropio,
   clubRival,
+  esParticipante,
+  onVolver,
+  volverAlLobby,
   isPruebaComp
 }) {
 
@@ -74,6 +77,14 @@ export default function FutGameLayout({
             FutBOT
           </span>
         </a>
+        <button
+          type="button"
+          className="sett-boton-volver"
+          onClick={onVolver}
+          title={volverAlLobby ? "Volver al lobby de la liga" : "Abandonar amistoso"}
+        >
+          ⤺ {volverAlLobby ? "Volver al lobby" : "Abandonar amistoso"}
+        </button>
       </header>
 
       {/* MATCH BANNER */}
@@ -135,9 +146,12 @@ export default function FutGameLayout({
         onClose = {() => { setIsOpenModalChangePlayers(false) }}
         jugadorTitular = {jugadorSeleccionado}
         jugadoresSuplentes = {suplentesDelClub}
-        onConfirmarCambio={(titularSelId, suplenteSelId, titularId, suplenteId) => {
+        onConfirmarCambio={async (titularSelId, suplenteSelId, titularId, suplenteId) => {
           setCambioPendiente({ titularId, suplenteId });
-          handleConfirmarCambio(titularSelId, suplenteSelId);
+          const confirmado = await handleConfirmarCambio(titularSelId, suplenteSelId);
+
+          // Si el cambio no se confirma, se limpia el cambio pendiente
+          if (!confirmado) setCambioPendiente(null);
         }}
       />
 
@@ -146,6 +160,7 @@ export default function FutGameLayout({
         clubPropio = {clubPropio}
         clubRival = {clubRival}
         clubDer = {clubDer}
+        esParticipante = {esParticipante}
       />
 
       <ModalFinPartido

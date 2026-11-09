@@ -8,7 +8,9 @@ const mockSetLigaClubes = vi.fn();
 const mockSetTablaPosiciones = vi.fn();
 const mockSetFechaActual = vi.fn();
 const mockSetEstadoLiga = vi.fn();
-const { mockWSState, mockLigaState } = vi.hoisted(() => ({
+const mockSetCampeon = vi.fn();
+const { mockNavigate, mockWSState, mockLigaState } = vi.hoisted(() => ({
+  mockNavigate: vi.fn(),
   mockWSState: { fixtureVersion: 0 },
   mockLigaState: { estadoLiga: null, campeon: null },
 }));
@@ -17,6 +19,12 @@ vi.mock('../../../Context/createContext', () => ({
     useLigaContext: vi.fn(),
     useLigaWSContext: vi.fn(),
     useUserContext: vi.fn(),
+    useFutGameContext: vi.fn(() => ({ setPartidoId: vi.fn() })),
+}));
+
+vi.mock('react-router-dom', async (importOriginal) => ({
+    ...(await importOriginal()),
+    useNavigate: () => mockNavigate,
 }));
 
 vi.mock('../../../Services/HttpService', () => ({
@@ -42,6 +50,7 @@ vi.mock('../../../Containers/Leagues/Components/ClubCard.jsx', () => ({
         );
     },
 }));
+
 const fixtureConPartidos = {
   liga_id: 10,
   fechas: [
@@ -71,6 +80,8 @@ describe('LeagueLobbyStartedContainer', () => {
         setTablaPosiciones: mockSetTablaPosiciones,
         setFechaActual: mockSetFechaActual,
         setEstadoLiga: mockSetEstadoLiga,
+        setCampeon: mockSetCampeon,
+        alineacion: { titulares: [], suplentes: [] },
         ...mockLigaState,
     }));
 
@@ -110,6 +121,61 @@ describe('LeagueLobbyStartedContainer', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Liga Test' })).toBeInTheDocument();
     expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
+  });
+
+  it('muestra el popup de liga finalizada al entrar con el campeón real de la liga', async () => {
+    HttpService.obtenerLigas.mockResolvedValue([
+      { liga_id: 10, nombre_liga: 'Liga Test', estado: 'FINALIZADA', campeon_club_id: 2 },
+    ]);
+    HttpService.obtenerClubesLiga.mockResolvedValue({
+      clubes_liga: [
+        { id: 1, nombre: 'Club Uno', avatar: 'logo1.png' },
+        { id: 2, nombre: 'Club Dos', avatar: 'logo2.png' },
+      ],
+    });
+    mockLigaState.estadoLiga = null;
+    mockLigaState.campeon = null;
+
+    render(<LeagueLobbyStartedContainer />);
+
+    await waitFor(() => expect(mockSetEstadoLiga).toHaveBeenCalledWith('FINALIZADA'));
+    expect(mockSetCampeon).toHaveBeenCalledWith({ club_id: 2, nombre: 'Club Dos', avatar: 'logo2.png' });
+  });
+
+  it('no muestra campeón si el club campeón no está en la lista de clubes', async () => {
+    HttpService.obtenerLigas.mockResolvedValue([
+      { liga_id: 10, nombre_liga: 'Liga Test', estado: 'FINALIZADA', campeon_club_id: 999 },
+    ]);
+    HttpService.obtenerClubesLiga.mockResolvedValue({
+      clubes_liga: [{ id: 1, nombre: 'Club Uno', avatar: 'logo1.png' }],
+    });
+    mockLigaState.estadoLiga = null;
+    mockLigaState.campeon = null;
+
+    render(<LeagueLobbyStartedContainer />);
+
+    await waitFor(() => expect(HttpService.obtenerClubesLiga).toHaveBeenCalled());
+    expect(mockSetCampeon).not.toHaveBeenCalled();
+    expect(mockSetEstadoLiga).not.toHaveBeenCalledWith('FINALIZADA');
+  });
+
+  it('no se rompe si la liga está FINALIZADA pero todavía no hay campeón cargado', () => {
+    mockLigaState.estadoLiga = 'FINALIZADA';
+    mockLigaState.campeon = null;
+
+    expect(() => render(<LeagueLobbyStartedContainer />)).not.toThrow();
+    expect(screen.queryByText('Liga Finalizada')).not.toBeInTheDocument();
+  });
+
+  it('no marca la liga como finalizada si todavía está iniciada', async () => {
+    HttpService.obtenerLigas.mockResolvedValue([
+      { liga_id: 10, nombre_liga: 'Liga Test', estado: 'INICIADA' },
+    ]);
+
+    render(<LeagueLobbyStartedContainer />);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Liga Test' })).toBeInTheDocument();
+    expect(mockSetEstadoLiga).not.toHaveBeenCalledWith('FINALIZADA');
   });
 
     it('renderiza TarjetaClub pasándole clubInfo, comportamientos y estado del dropdown', () => {
@@ -228,7 +294,7 @@ describe('LeagueLobbyStartedContainer', () => {
       expect(container.querySelector('.liga-finalizada-avatar')).toHaveAttribute('src', 'river.png');
     });
 
-    it('el botón Volver cierra la pestaña', () => {
+    it('el botón Volver cierra la pestaña y limpia el estado de liga finalizada', () => {
       mockLigaState.estadoLiga = 'FINALIZADA';
       mockLigaState.campeon = { club_id: 2, nombre: 'River Plate', avatar: 'river.png' };
 
@@ -236,6 +302,8 @@ describe('LeagueLobbyStartedContainer', () => {
       screen.getByRole('button', { name: 'Volver' }).click();
 
       expect(window.close).toHaveBeenCalledTimes(1);
+      expect(mockSetEstadoLiga).toHaveBeenCalledWith(null);
+      expect(mockSetCampeon).toHaveBeenCalledWith(null);
     });
 
   });
@@ -255,6 +323,76 @@ describe('LeagueLobbyStartedContainer', () => {
 
       expect(await screen.findByText('JUGANDO')).toBeInTheDocument();
       expect(HttpService.obtenerFixture).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  // Pruebas de integración de visualización de alineación de jugadores
+  describe('Visualización de la alineación de jugadores', () => {
+    it('renderiza las secciones de Titulares y Suplentes en la previsualización', () => {
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+    });
+
+    it('renderiza los jugadores titulares y suplentes cuando existen en el contexto', () => {
+      useLigaContext.mockReturnValue({
+        ligaId: '10',
+        ligaClubes: [],
+        setLigaClubes: mockSetLigaClubes,
+        tablaPosiciones: [],
+        setTablaPosiciones: mockSetTablaPosiciones,
+        setFechaActual: mockSetFechaActual,
+        setEstadoLiga: mockSetEstadoLiga,
+        alineacion: {
+          titulares: [
+            {
+              jugador_id: 1,
+              nombre: 'Lionel Messi',
+              dorsal: 10,
+              comportamiento_id: 101,
+              pacss: { power: 90, agility: 95, control: 99, speed: 88, strength: 82 },
+            },
+          ],
+          suplentes: [
+            {
+              jugador_id: 2,
+              nombre: 'Angel Di Maria',
+              dorsal: 11,
+              comportamiento_id: null,
+              pacss: { power: 80, agility: 90, control: 92, speed: 85, strength: 70 },
+            },
+          ],
+        },
+        ...mockLigaState,
+      });
+
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+      expect(screen.getByText('10')).toBeInTheDocument();
+
+      expect(screen.getByText('Angel Di Maria')).toBeInTheDocument();
+      expect(screen.getByText('11')).toBeInTheDocument();
+    });
+
+    it('renderiza la previsualización vacía cuando titulares y suplentes no contienen elementos', () => {
+      useLigaContext.mockReturnValue({
+        ligaId: '10',
+        ligaClubes: [],
+        setLigaClubes: mockSetLigaClubes,
+        tablaPosiciones: [],
+        setTablaPosiciones: mockSetTablaPosiciones,
+        setFechaActual: mockSetFechaActual,
+        setEstadoLiga: mockSetEstadoLiga,
+        alineacion: { titulares: [], suplentes: [] },
+        ...mockLigaState,
+      });
+
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
     });
   });
 });

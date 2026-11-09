@@ -230,6 +230,19 @@ const modificarComportamiento = async (comportamientoId, datos, token) => {
   return res.data;
 }
 
+const eliminarComportamiento = async (comportamientoId, token) => {
+  const res = await api.delete(
+    `/usuario/comportamientos/${comportamientoId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
 const probarComportamiento = async (token, comportamientoId) => {
   const res = await api.post(
     `/usuario/comportamientos/${comportamientoId}/prueba`,
@@ -401,6 +414,7 @@ const HttpService = {
   obtenerComportamientos,
   crearComportamiento,
   modificarComportamiento,
+  eliminarComportamiento,
   probarComportamiento,
   obtenerJugadores,
   crearJugador,

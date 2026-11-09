@@ -41,8 +41,7 @@ export default function HomeContainer() {
     const { setPartidoId } = useFutGameContext();
 
     // Datos globales de la liga
-    const { setAlineacion,
-            setLigaClubes,
+    const { setLigaClubes,
             setLigaId,
             setEsCreador,
             setMinEquipos,
@@ -298,6 +297,18 @@ export default function HomeContainer() {
         return comportamientoModificado;
     }
 
+    // Elimina un comportamiento propio y lo quita de la lista. Si falla, el error llega al modal.
+    const handlerEliminarComportamiento = async (comportamiento) => {
+        const token = localStorage.getItem("token")
+        await HttpService.eliminarComportamiento(comportamiento.comportamiento_id, token)
+
+        setComportamientos((prev) => (prev || []).filter(
+            (c) => c.comportamiento_id !== comportamiento.comportamiento_id
+        ));
+        setIsModalComportamientoOpen(false);
+        setSelectedComportamiento(null);
+    }
+
     // Función para visualizar un comportamiento
     const handlerProbarComportamiento = async (comportamiento) => {
         try{
@@ -440,6 +451,7 @@ export default function HomeContainer() {
                 isOpen={isModalComportamientoOpen}
                 onClose={() => setIsModalComportamientoOpen(false)}
                 comportamiento={selectedComportamiento}
+                onEliminar={handlerEliminarComportamiento}
             />
 
             {/* Modal con un formulario para crear un nuevo comportamiento */}
@@ -483,7 +495,6 @@ export default function HomeContainer() {
                 isOpen={isModalCrearLigaOpen}
                 onClose={() => setIsModalCrearLigaOpen(false)}
                 onCrearLiga={handlerCrearLiga}
-                setAlineacion={setAlineacion}
                 jugadores={jugadores}
                 comportamientos={comportamientos}
                 /*

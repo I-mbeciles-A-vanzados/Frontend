@@ -42,6 +42,7 @@ vi.mock('../../../Services/HttpService.js', () => ({
         obtenerLigas: vi.fn().mockImplementation(() => Promise.resolve([])),
         unirseLiga: vi.fn().mockImplementation(() => Promise.resolve({ ok: true })),
         crearComportamiento: vi.fn().mockImplementation(() => Promise.resolve({ comportamiento_id: 101, nombre: 'Ataque', codigo: 'c1' })),
+        eliminarComportamiento: vi.fn().mockImplementation(() => Promise.resolve({ mensaje: 'Comportamiento eliminado exitosamente' })),
     },
 }));
 
@@ -239,6 +240,67 @@ describe('HomeContainer', () => {
         await waitFor(() => {
             expect(HttpService.crearJugador).toHaveBeenCalled();
         });
+    });
+
+    it('elimina el comportamiento desde el modal, lo quita de la lista y cierra el modal', async () => {
+        renderHome();
+
+        await waitFor(() => {
+            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByText('Comportamientos'));
+
+        await waitFor(() => {
+            expect(screen.getByText('Ataque')).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByText('Ataque'));
+
+        await waitFor(() => {
+            expect(screen.getByRole('heading', { level: 2, name: 'Ataque' })).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+
+        await waitFor(() => {
+            expect(HttpService.eliminarComportamiento).toHaveBeenCalledWith(101, 'mock-token');
+            expect(screen.queryByRole('heading', { level: 2, name: 'Ataque' })).not.toBeInTheDocument();
+            expect(screen.queryByText('Ataque')).not.toBeInTheDocument();
+        });
+
+        expect(screen.getByText('Defensivo')).toBeInTheDocument();
+    });
+
+    it('si falla la eliminación, mantiene el modal abierto y muestra el error', async () => {
+        HttpService.eliminarComportamiento.mockRejectedValueOnce({
+            response: { data: { error: 'No se puede eliminar un comportamiento mientras el usuario está en un partido activo' } }
+        });
+
+        renderHome();
+
+        await waitFor(() => {
+            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByText('Comportamientos'));
+
+        await waitFor(() => {
+            expect(screen.getByText('Ataque')).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByText('Ataque'));
+
+        await waitFor(() => {
+            expect(screen.getByRole('heading', { level: 2, name: 'Ataque' })).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+
+        expect(
+            await screen.findByText('No se puede eliminar un comportamiento mientras el usuario está en un partido activo')
+        ).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Ataque' })).toBeInTheDocument();
     });
 
     it('abre el modal de invitar a amistoso y maneja la invitacion', async () => {

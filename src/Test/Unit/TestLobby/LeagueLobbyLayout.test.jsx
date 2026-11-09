@@ -1,6 +1,14 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import LeagueLobbyLayout from '../../../Containers/Leagues/LeagueLobbyLayout';
+import { useLigaContext } from '../../../Context/createContext';
+
+// Mock del contexto para que PrevisualizacionAlineacion o subcomponentes no fallen
+vi.mock('../../../Context/createContext', () => ({
+  useLigaContext: vi.fn(() => ({
+    alineacion: { titulares: [], suplentes: [] },
+  })),
+}));
 
 // Mock del componente hijo CambiarAlineacion para aislar la prueba del layout
 vi.mock('../../../Containers/Leagues/Components/ChangeLineup', () => ({
@@ -8,6 +16,13 @@ vi.mock('../../../Containers/Leagues/Components/ChangeLineup', () => ({
 }));
 
 describe('LeagueLobbyLayout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useLigaContext).mockReturnValue({
+      alineacion: { titulares: [], suplentes: [] },
+    });
+  });
+
   const clubInfoMock = {
     nombre: 'Real Madrid',
     logo: 'real_madrid_logo.png',
@@ -160,7 +175,7 @@ describe('LeagueLobbyLayout', () => {
       const logoImg = within(listaClubesEl).getByAltText(club.nombre);
       expect(logoImg).toHaveAttribute('src', club.avatar);
     });
-});
+  });
 
     it('no muestra el botón Iniciar Liga si esCreador es false', () => {
         render(<LeagueLobbyLayout {...defaultProps} esCreador={false} />);
@@ -195,4 +210,59 @@ describe('LeagueLobbyLayout', () => {
         fireEvent.click(botonIniciar);
         expect(iniciarClickMock).toHaveBeenCalledTimes(1);
     });
+
+  // Pruebas de integración de visualización de alineación de jugadores
+  describe('Visualización de la alineación de jugadores', () => {
+    it('renderiza las secciones de Titulares y Suplentes en la previsualización', () => {
+      render(<LeagueLobbyLayout {...defaultProps} />);
+
+      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+    });
+
+    it('renderiza la lista de jugadores titulares y suplentes con sus datos desde el contexto', () => {
+      vi.mocked(useLigaContext).mockReturnValue({
+        alineacion: {
+          titulares: [
+            {
+              jugador_id: 1,
+              nombre: 'Lionel Messi',
+              dorsal: 10,
+              comportamiento_id: 101,
+              pacss: { power: 90, agility: 95, control: 99, speed: 88, strength: 82 },
+            },
+          ],
+          suplentes: [
+            {
+              jugador_id: 2,
+              nombre: 'Angel Di Maria',
+              dorsal: 11,
+              comportamiento_id: null,
+              pacss: { power: 80, agility: 90, control: 92, speed: 85, strength: 70 },
+            },
+          ],
+        },
+      });
+
+      render(<LeagueLobbyLayout {...defaultProps} />);
+
+      expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+      expect(screen.getByText('10')).toBeInTheDocument();
+
+      expect(screen.getByText('Angel Di Maria')).toBeInTheDocument();
+      expect(screen.getByText('11')).toBeInTheDocument();
+    });
+
+    it('renderiza la previsualización correctamente sin jugadores cuando titulares y suplentes están vacíos', () => {
+      vi.mocked(useLigaContext).mockReturnValue({
+        alineacion: { titulares: [], suplentes: [] },
+      });
+
+      const { container } = render(<LeagueLobbyLayout {...defaultProps} />);
+
+      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+      expect(container.querySelector('.jugador-lobby')).not.toBeInTheDocument();
+    });
+  });
 });
