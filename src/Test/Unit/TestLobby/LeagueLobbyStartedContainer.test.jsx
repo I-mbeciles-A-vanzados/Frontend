@@ -120,7 +120,7 @@ describe('LeagueLobbyStartedContainer', () => {
     render(<LeagueLobbyStartedContainer />);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Liga Test' })).toBeInTheDocument();
-    expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
+    expect(HttpService.obtenerLigas).toHaveBeenCalledWith(1, 'token');
   });
 
   it('muestra el popup de liga finalizada al entrar con el campeón real de la liga', async () => {

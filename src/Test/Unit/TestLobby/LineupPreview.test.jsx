@@ -31,6 +31,18 @@ describe('PrevisualizacionAlineacion', () => {
         vi.clearAllMocks();
     });
 
+    it('no se rompe si no hay alineación guardada (valor por defecto [])', () => {
+        vi.mocked(useLigaContext).mockReturnValue({
+            alineacion: [],
+        });
+
+        render(<PrevisualizacionAlineacion />);
+
+        expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+        expect(screen.queryAllByTestId('player-preview-mock')).toHaveLength(0);
+    });
+
     it('renderiza correctamente los títulos de titulares y suplentes', () => {
         vi.mocked(useLigaContext).mockReturnValue({
             alineacion: { titulares: [], suplentes: [] },
