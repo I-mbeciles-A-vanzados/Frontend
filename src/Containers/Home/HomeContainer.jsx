@@ -98,6 +98,20 @@ export default function HomeContainer() {
         }
     }
 
+    // Traemos las invitaciones a amistosos pendientes (enviadas y recibidas) del club desde la API
+    const fetchAmistososPendientes = async (clubId) => {
+        try {
+            const token = localStorage.getItem("token");
+            const dataPendientes = await HttpService.obtenerAmistososPendientes(clubId, token);
+            setListaInvitacionesRecibidas(dataPendientes?.recibidas);
+            setListaClubesInvitados(dataPendientes?.enviadas);
+        } catch (e) {
+            console.error("Error al obtener los amistosos pendientes", e);
+            setListaInvitacionesRecibidas([]);
+            setListaClubesInvitados([]);
+        }
+    }
+
     /*
         ========== Handlers ==========
     */
@@ -189,7 +203,7 @@ export default function HomeContainer() {
             const response = await HttpService.crearPartidoAmistoso(clubInfo.id, idInvitado, titulares, suplentes, token);
 
             setListaClubesInvitados(prev => {
-                const exists = prev.find(c => c.club_id === clubAInvitar.club_id);
+                const exists = prev.find(c => (c.club_invitado?.club_id ?? c.club_id) === clubAInvitar.club_id);
                 if (exists) return prev;
                 // Guardamos el clubAInvitar sumándole el partido_id
                 return [...prev, { ...clubAInvitar, partido_id: response.amistoso_id }];
@@ -204,7 +218,7 @@ export default function HomeContainer() {
         try {
             await HttpService.rechazarInvitacion(partidoId, token);
             setListaInvitacionesRecibidas((lista) =>
-                lista.filter((inv) => (inv.partido_id) !== partidoId)
+                lista.filter((inv) => (inv.amistoso_id ?? inv.partido_id) !== partidoId)
             );
         } catch (error) {
             console.error("Error al rechazar la invitación:", error);
@@ -225,7 +239,7 @@ export default function HomeContainer() {
             await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
 
             setListaInvitacionesRecibidas((lista) =>
-                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+                lista.filter((inv) => (inv.amistoso_id ?? inv.partido_id ?? inv.id) !== partidoId)
             );
 
             navigate(`/partido/${partidoId}`);
@@ -386,6 +400,8 @@ export default function HomeContainer() {
                         setJugadores([]);
                     }
 
+                    // Se obtienen los amistosos pendientes (recibidos y enviados) del club
+                    await fetchAmistososPendientes(miClub.club_id);
                     await fetchComportamientos();
                 }
 
