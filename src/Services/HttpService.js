@@ -388,6 +388,19 @@ const aceptarInvitacion = async (partidoId, titulares, suplentes, token) => {
   return res.data;
 };
 
+// Endpoint para obtener las invitaciones a amistosos pendientes (enviadas y recibidas) de un club
+const obtenerAmistososPendientes = async (clubId, token) => {
+  const res = await api.get(
+    `/amistosos/${clubId}/pendientes`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+};
+
 /*
     ========== LIGas ==========
 */
@@ -408,6 +421,7 @@ const HttpService = {
   crearPartidoAmistoso,
   rechazarInvitacion,
   aceptarInvitacion,
+  obtenerAmistososPendientes,
   modificarComportamientoPartido,
   pedirCambio,
   obtenerListaClubes,
