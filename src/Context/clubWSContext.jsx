@@ -192,6 +192,7 @@ export const ClubWSProv = ({ children }) => {
         clubWSocketService.on('amistoso.invitacion_creada', handleInvitacionesRecibidas);
         clubWSocketService.on('nuevo_club', handleNuevoClub);
         clubWSocketService.on('nueva_liga', handleActualizarLigas);
+        clubWSocketService.on('liga_cancelada', handleActualizarLigas);
         clubWSocketService.on('liga_iniciada', handleActualizarLigas);
         clubWSocketService.on('liga_finalizada', handleLigaFinalizada);
         clubWSocketService.on('partido_liga_iniciado', handlePartidoLigaIniciado);

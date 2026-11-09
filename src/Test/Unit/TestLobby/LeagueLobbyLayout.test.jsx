@@ -211,58 +211,80 @@ describe('LeagueLobbyLayout', () => {
         expect(iniciarClickMock).toHaveBeenCalledTimes(1);
     });
 
-  // Pruebas de integración de visualización de alineación de jugadores
-  describe('Visualización de la alineación de jugadores', () => {
+    it('no muestra el botón Cancelar Liga si esCreador es false', () => {
+      render(<LeagueLobbyLayout {...defaultProps} esCreador={false} />);
+
+      const botonCancelar = screen.queryByRole('button', { name: /cancelar liga/i });
+      expect(botonCancelar).not.toBeInTheDocument();
+    });
+
+    it('muestra el botón Cancelar Liga si esCreador es true y llama a cancelarLigaClick al hacer clic', () => {
+      const cancelarClickMock = vi.fn();
+
+      render(
+        <LeagueLobbyLayout
+          {...defaultProps}
+          esCreador={true}
+          cancelarLigaClick={cancelarClickMock}
+        />
+      );
+
+      const botonCancelar = screen.getByRole('button', { name: /cancelar liga/i });
+      expect(botonCancelar).toBeInTheDocument();
+
+      fireEvent.click(botonCancelar);
+      expect(cancelarClickMock).toHaveBeenCalledTimes(1);
+    });
+
     it('renderiza las secciones de Titulares y Suplentes en la previsualización', () => {
-      render(<LeagueLobbyLayout {...defaultProps} />);
+    render(<LeagueLobbyLayout {...defaultProps} />);
 
-      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+  });
+
+  it('renderiza la lista de jugadores titulares y suplentes con sus datos desde el contexto', () => {
+    vi.mocked(useLigaContext).mockReturnValue({
+      alineacion: {
+        titulares: [
+          {
+            jugador_id: 1,
+            nombre: 'Lionel Messi',
+            dorsal: 10,
+            comportamiento_id: 101,
+            pacss: { power: 90, agility: 95, control: 99, speed: 88, strength: 82 },
+          },
+        ],
+        suplentes: [
+          {
+            jugador_id: 2,
+            nombre: 'Angel Di Maria',
+            dorsal: 11,
+            comportamiento_id: null,
+            pacss: { power: 80, agility: 90, control: 92, speed: 85, strength: 70 },
+          },
+        ],
+      },
     });
 
-    it('renderiza la lista de jugadores titulares y suplentes con sus datos desde el contexto', () => {
-      vi.mocked(useLigaContext).mockReturnValue({
-        alineacion: {
-          titulares: [
-            {
-              jugador_id: 1,
-              nombre: 'Lionel Messi',
-              dorsal: 10,
-              comportamiento_id: 101,
-              pacss: { power: 90, agility: 95, control: 99, speed: 88, strength: 82 },
-            },
-          ],
-          suplentes: [
-            {
-              jugador_id: 2,
-              nombre: 'Angel Di Maria',
-              dorsal: 11,
-              comportamiento_id: null,
-              pacss: { power: 80, agility: 90, control: 92, speed: 85, strength: 70 },
-            },
-          ],
-        },
-      });
+    render(<LeagueLobbyLayout {...defaultProps} />);
 
-      render(<LeagueLobbyLayout {...defaultProps} />);
+    expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
+    expect(screen.getByText('10')).toBeInTheDocument();
 
-      expect(screen.getByText('Lionel Messi')).toBeInTheDocument();
-      expect(screen.getByText('10')).toBeInTheDocument();
+    expect(screen.getByText('Angel Di Maria')).toBeInTheDocument();
+    expect(screen.getByText('11')).toBeInTheDocument();
+  });
 
-      expect(screen.getByText('Angel Di Maria')).toBeInTheDocument();
-      expect(screen.getByText('11')).toBeInTheDocument();
+  it('renderiza la previsualización correctamente sin jugadores cuando titulares y suplentes están vacíos', () => {
+    vi.mocked(useLigaContext).mockReturnValue({
+      alineacion: { titulares: [], suplentes: [] },
     });
 
-    it('renderiza la previsualización correctamente sin jugadores cuando titulares y suplentes están vacíos', () => {
-      vi.mocked(useLigaContext).mockReturnValue({
-        alineacion: { titulares: [], suplentes: [] },
-      });
+    const { container } = render(<LeagueLobbyLayout {...defaultProps} />);
 
-      const { container } = render(<LeagueLobbyLayout {...defaultProps} />);
-
-      expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
-      expect(container.querySelector('.jugador-lobby')).not.toBeInTheDocument();
-    });
+    expect(screen.getByRole('heading', { level: 2, name: /TITULARES:/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /SUPLENTES:/i })).toBeInTheDocument();
+    expect(container.querySelector('.jugador-lobby')).not.toBeInTheDocument();
   });
 });

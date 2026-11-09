@@ -10,10 +10,10 @@ const { mockPost, mockGet, mockDelete, mockPut } = vi.hoisted(() => ({
 }));
 
 /* 
-  * Se mockea axios.
-  * Cuando HttpService haga el import axios y llame a axios.create(...), en vez
-  del axios real se va a recibir el mock `create()` que devuelve {post: mockPost}.
-  * mockPost es la función que se ejecuta cada vez que HttpService hace un Post.
+ * Se mockea axios.
+ * Cuando HttpService haga el import axios y llame a axios.create(...), en vez
+   del axios real se va a recibir el mock `create()` que devuelve {post: mockPost}.
+ * mockPost es la función que se ejecuta cada vez que HttpService hace un Post.
 */
 
 vi.mock('axios', () => ({
@@ -482,6 +482,32 @@ describe('HttpService.abandonarLiga', () => {
   });
 });
 
+describe('HttpService.cancelarLiga', () => {
+  it('pega a POST /ligas/{ligaId}/cancelar con el token en headers y retorna los datos', async () => {
+    const token = 'fake-token-cancelar';
+    const ligaId = 10;
+    const respuestaMock = { mensaje: 'liga_cancelada' };
+
+    mockPost.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.cancelarLiga(ligaId, token);
+
+    expect(mockPost).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/cancelar`,
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si falla la solicitud para cancelar la liga', async () => {
+    const token = 'fake-token-cancelar';
+    mockPost.mockRejectedValue(new Error('Error al cancelar la liga'));
+
+    await expect(HttpService.cancelarLiga(10, token)).rejects.toThrow('Error al cancelar la liga');
+  });
+});
+
 describe('HttpService.obtenerClubesLiga', () => {
   it('pega a GET /ligas/{ligaId}/clubes con el token en headers y retorna la lista de clubes', async () => {
     const token = 'token';
@@ -607,6 +633,34 @@ describe('HttpService.iniciarLiga', () => {
       { headers: { Authorization: `Bearer ${token}` } }
     );
     expect(result).toEqual(respuestaMock);
+  });
+});
+
+describe('HttpService.cancelarLiga', () => {
+  it('pega a POST /ligas/{ligaId}/cancelar con el token en headers y retorna los datos', async () => {
+    const token = 'fake-token-cancelar';
+    const ligaId = 10;
+    const respuestaMock = { mensaje: 'liga_cancelada' };
+
+    mockPost.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.cancelarLiga(ligaId, token);
+
+    expect(mockPost).toHaveBeenCalledWith(
+      `/ligas/${ligaId}/cancelar`,
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si falla la solicitud para cancelar la liga', async () => {
+    const token = 'fake-token-cancelar';
+    const errorMock = new Error('Error al cancelar la liga');
+
+    mockPost.mockRejectedValue(errorMock);
+
+    await expect(HttpService.cancelarLiga(10, token)).rejects.toThrow('Error al cancelar la liga');
   });
 });
 
