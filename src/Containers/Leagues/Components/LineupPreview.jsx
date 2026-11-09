@@ -4,8 +4,9 @@ import PrevisualizacionJugador from "./PlayerPreview.jsx"
 const PrevisualizacionAlineacion = () => {
   const { alineacion } = useLigaContext();
 
-  const titulares = alineacion?.titulares;
-  const suplentes = alineacion?.suplentes;
+  // Al reingresar al lobby puede no haber alineación guardada (el valor por defecto es [])
+  const titulares = alineacion?.titulares ?? [];
+  const suplentes = alineacion?.suplentes ?? [];
 
   return (
     <div className="alineacion-lobby-contenedor">
