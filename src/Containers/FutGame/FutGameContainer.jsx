@@ -22,14 +22,12 @@ export default function Partido() {
     const partidoLiga = JSON.parse(sessionStorage.getItem("partidoLiga") || "null");
     const esPartidoLiga = partidoLiga && String(partidoLiga.partidoId) === String(partidoId);
 
+    // El botón de volver solo aparece en partidos de liga
     const handleVolver = () => {
-        if (esPartidoLiga) {
-            sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
-            sessionStorage.setItem("partidoLigaSalido", String(partidoId));
-            navigate("/lobby/liga");
-        } else {
-            navigate("/home");
-        }
+        if (!esPartidoLiga) return;
+        sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
+        sessionStorage.setItem("partidoLigaSalido", String(partidoId));
+        navigate("/lobby/liga");
     };
 
     // Al terminar un partido de liga, volvemos directo al lobby sin mostrar el modal de fin de partido
