@@ -245,10 +245,13 @@ describe('Botón volver del partido', () => {
     expect(onVolver).toHaveBeenCalledTimes(1);
   });
 
-  it('no muestra el botón volver en un partido amistoso', () => {
-    render(<FutGameLayout {...defaultProps} volverAlLobby={false} />);
+  it('muestra "Abandonar amistoso" en un partido amistoso y llama a onVolver', () => {
+    const onVolver = vi.fn();
+    render(<FutGameLayout {...defaultProps} onVolver={onVolver} volverAlLobby={false} />);
 
-    expect(screen.queryByRole('button', { name: /volver/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /abandonar amistoso/i }));
+
+    expect(onVolver).toHaveBeenCalledTimes(1);
   });
 });
 
