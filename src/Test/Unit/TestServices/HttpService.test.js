@@ -135,6 +135,53 @@ describe('HttpService.obtenerListaClubes', () => {
     );
   });
 });
+
+describe('HttpService.obtenerRanking', () => {
+  it('llama a GET /ranking y retorna el ranking de clubes', async () => {
+    const rankingEsperado = {
+      clubs: [
+        {
+          club_id: 1,
+          nombre: 'Belgrano',
+          avatar: 'belgrano.png',
+          puntos: 10,
+          goles_a_favor: 5,
+          goles_en_contra: 2,
+          diferencia_de_goles: 3
+        },
+        {
+          club_id: 2,
+          nombre: 'Talleres',
+          avatar: 't.png',
+          puntos: 0,
+          goles_a_favor: 0,
+          goles_en_contra: 0,
+          diferencia_de_goles: 0
+        }
+      ]
+    };
+    const token = 'fake-token-ranking';
+    mockGet.mockResolvedValue({ data: rankingEsperado });
+
+    const result = await HttpService.obtenerRanking(token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/ranking',
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(rankingEsperado);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    const token = 'fake-token-ranking';
+    mockGet.mockRejectedValue(new Error('Error al obtener el ranking'));
+
+    await expect(HttpService.obtenerRanking(token)).rejects.toThrow(
+      'Error al obtener el ranking'
+    );
+  });
+});
+
 //COMPORTAMIENTOS
 describe('HttpService.obtenerComportamientos', () => {
   it('llama a GET /usuario/comportamientos y retorna la lista enviando el token', async () => {
@@ -659,6 +706,44 @@ describe('HttpService.aceptarInvitacion', () => {
       { headers: { Authorization: `Bearer ${token}` } }
     );
     expect(result).toEqual(respuestaMock);
+  });
+});
+
+describe('HttpService.obtenerAmistososPendientes', () => {
+  it('llama a GET /amistosos/:clubId/pendientes enviando el token y retorna enviadas y recibidas', async () => {
+    const token = 'fake-token-pendientes';
+    const clubId = 10;
+    const respuestaMock = {
+      enviadas: [
+        {
+          amistoso_id: 1,
+          tipo: 'AMISTOSO',
+          estado: 'PENDIENTE',
+          club_creador: { club_id: 10, nombre: 'Mi Club', avatar: 'mi.png' },
+          club_invitado: { club_id: 20, nombre: 'Rival', avatar: 'rival.png' },
+        },
+      ],
+      recibidas: [],
+    };
+
+    mockGet.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.obtenerAmistososPendientes(clubId, token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      `/amistosos/${clubId}/pendientes`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it.each([403, 404])('propaga el error si el servidor responde %s', async (status) => {
+    const errorMock = { response: { status } };
+    mockGet.mockRejectedValue(errorMock);
+
+    await expect(
+      HttpService.obtenerAmistososPendientes(10, 'fake-token-pendientes')
+    ).rejects.toEqual(errorMock);
   });
 });
 

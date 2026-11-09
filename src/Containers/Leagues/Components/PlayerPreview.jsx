@@ -5,7 +5,6 @@ const PrevisualizacionJugador = ({jugador}) => {
 
   const dorsal = jugador?.dorsal;
   const nombre = jugador?.nombre;
-  const pacss = jugador?.pacss;
 
   return (
   <div className="jugador-lobby">
@@ -20,11 +19,11 @@ const PrevisualizacionJugador = ({jugador}) => {
     </div>
     {/* Detalles */}
     <div className="jugador-pacss-lobby">
-      <div><span>Power:</span> {pacss.power}</div>
-      <div><span>Agility:</span> {pacss.agility}</div>
-      <div><span>Control:</span> {pacss.control}</div>
-      <div><span>Speed:</span> {pacss.speed}</div>
-      <div><span>Strength:</span> {pacss.strength}</div>
+      <div><span>Power:</span> {jugador.power}</div>
+      <div><span>Agility:</span> {jugador.agility}</div>
+      <div><span>Control:</span> {jugador.control}</div>
+      <div><span>Speed:</span> {jugador.speed}</div>
+      <div><span>Strength:</span> {jugador.strength}</div>
     </div>
   </div>
   );

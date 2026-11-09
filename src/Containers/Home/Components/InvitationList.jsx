@@ -1,4 +1,3 @@
-import React from 'react';
 import '../../../Styles/Home/InvitationList.css';
 
 export default function ListaInvitaciones({ 
@@ -20,18 +19,21 @@ export default function ListaInvitaciones({
              ) : (
               <div className="lista-invitaciones-scroll">
                 {recibidas.map((inv) => {
+                  const partidoId = inv.amistoso_id ?? inv.partido_id;
+                  const nombreRival = inv.club_creador?.nombre ?? inv.club_creador_nombre;
+                  const avatarRival = inv.club_creador?.avatar ?? inv.club_creador_avatar;
                   return (
-                    <div key={inv.partido_id} className="tarjeta-invitacion">
+                    <div key={partidoId} className="tarjeta-invitacion">
                       <div className="info-invitacion">
-                        {(inv.club_creador_avatar) && (
+                        {avatarRival && (
                           <img
-                            src={inv.club_creador_avatar}
-                            alt={inv.club_creador_nombre}
+                            src={avatarRival}
+                            alt={nombreRival}
                             className="logo-invitacion"
                           />
                         )}
                         <span className="nombre-rival">
-                          {inv.club_creador_nombre}
+                          {nombreRival}
                         </span>
                       </div>
                       <div className="acciones-invitacion">
@@ -45,7 +47,7 @@ export default function ListaInvitaciones({
                         <button
                           type="button"
                           className="boton-rechazar"
-                          onClick={() => alRechazar && alRechazar(inv.partido_id)}
+                          onClick={() => alRechazar && alRechazar(partidoId)}
                         >
                           Rechazar
                         </button>
@@ -64,20 +66,22 @@ export default function ListaInvitaciones({
           <p className="sin-invitaciones">No has enviado invitaciones.</p>
         ) : (
           <div className="lista-invitaciones-scroll">
-            {invitacionesEnviadas.map((inv, index) => {
-              const partidoId = inv.partido_id || inv.id || index;
+            {invitacionesEnviadas.map((inv) => {
+              const partidoId = inv.amistoso_id ?? inv.partido_id;
+              const nombreRival = inv.club_invitado?.nombre ?? inv.nombre;
+              const avatarRival = inv.club_invitado?.avatar ?? inv.avatar;
               return (
                 <div key={partidoId} className="tarjeta-invitacion">
                   <div className="info-invitacion">
-                    {inv.avatar && (
+                    {avatarRival && (
                       <img
-                        src={inv.avatar}
-                        alt={inv.nombre || 'Logo'}
+                        src={avatarRival}
+                        alt={nombreRival || 'Logo'}
                         className="logo-invitacion"
                       />
                     )}
                     <span className="nombre-rival">
-                      {inv.nombre || inv.club_desafiado_nombre || 'Club'}
+                      {nombreRival || 'Club'}
                     </span>
                   </div>
                   <span className="estado-invitacion">

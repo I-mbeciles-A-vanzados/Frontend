@@ -90,11 +90,34 @@ export default function HomeContainer() {
     const fetchJugadores = async () => {
         try {
             const token = localStorage.getItem("token");
-            const dataJugadores = await HttpService.obtenerJugadores(clubInfo.id, token)
-            console.log("dataJugadores from API:", dataJugadores);
-            setJugadores(Array.isArray(dataJugadores) ? dataJugadores : (dataJugadores.jugadores || []))
+            await HttpService.obtenerJugadores(clubInfo.id, token)
+            
+            const jugadoresDesempaquetados = listaOriginal.map((j) => {
+                const { pacss, ...restoJugador } = j;
+
+                return {
+                    ...restoJugador,
+                    ...pacss
+                };
+            });
+
+        setJugadores(jugadoresDesempaquetados);
         } catch (e) {
             console.log("Error al intentar obtener los Jugadores del usuario", e)
+        }
+    }
+
+    // Traemos las invitaciones a amistosos pendientes (enviadas y recibidas) del club desde la API
+    const fetchAmistososPendientes = async (clubId) => {
+        try {
+            const token = localStorage.getItem("token");
+            const dataPendientes = await HttpService.obtenerAmistososPendientes(clubId, token);
+            setListaInvitacionesRecibidas(dataPendientes?.recibidas);
+            setListaClubesInvitados(dataPendientes?.enviadas);
+        } catch (e) {
+            console.error("Error al obtener los amistosos pendientes", e);
+            setListaInvitacionesRecibidas([]);
+            setListaClubesInvitados([]);
         }
     }
 
@@ -104,6 +127,7 @@ export default function HomeContainer() {
 
     // Abre o cierra la lista de comportamientos
     const handlerDropdownComportamientos = async () => {
+        await HttpService.obtenerRanking(token);
         if (!comportamientos || comportamientos.length === 0) {
             await fetchComportamientos()
         }
@@ -189,7 +213,7 @@ export default function HomeContainer() {
             const response = await HttpService.crearPartidoAmistoso(clubInfo.id, idInvitado, titulares, suplentes, token);
 
             setListaClubesInvitados(prev => {
-                const exists = prev.find(c => c.club_id === clubAInvitar.club_id);
+                const exists = prev.find(c => (c.club_invitado?.club_id ?? c.club_id) === clubAInvitar.club_id);
                 if (exists) return prev;
                 // Guardamos el clubAInvitar sumándole el partido_id
                 return [...prev, { ...clubAInvitar, partido_id: response.amistoso_id }];
@@ -204,7 +228,7 @@ export default function HomeContainer() {
         try {
             await HttpService.rechazarInvitacion(partidoId, token);
             setListaInvitacionesRecibidas((lista) =>
-                lista.filter((inv) => (inv.partido_id) !== partidoId)
+                lista.filter((inv) => (inv.amistoso_id ?? inv.partido_id) !== partidoId)
             );
         } catch (error) {
             console.error("Error al rechazar la invitación:", error);
@@ -225,7 +249,7 @@ export default function HomeContainer() {
             await HttpService.aceptarInvitacion(partidoId, titulares, suplentes, token);
 
             setListaInvitacionesRecibidas((lista) =>
-                lista.filter((inv) => (inv.partido_id || inv.id) !== partidoId)
+                lista.filter((inv) => (inv.amistoso_id ?? inv.partido_id ?? inv.id) !== partidoId)
             );
 
             navigate(`/partido/${partidoId}`);
@@ -367,7 +391,6 @@ export default function HomeContainer() {
         // Obtiene el club del usuario y todos los datos necesarios para renderizar
         const cargarDatosIniciales = async () => {
             try {
-                const token = localStorage.getItem("token");
                 const data = await HttpService.obtenerClub(token)
 
                 if (data && data.clubs && data.clubs.length > 0) {
@@ -386,12 +409,14 @@ export default function HomeContainer() {
                         setJugadores([]);
                     }
 
+                    // Se obtienen los amistosos pendientes (recibidos y enviados) del club
+                    await fetchAmistososPendientes(miClub.club_id);
                     await fetchComportamientos();
                 }
 
-                // Obtiene la lista de clubes para mostrarla en el panel lateral.
-                const dataListaClubes = await HttpService.obtenerListaClubes(token);
-                setListaClubes(dataListaClubes.clubs);
+                // Obtiene el ranking.
+                const ranking = await HttpService.obtenerRanking(token);
+                setListaClubes(ranking.clubs);
 
                 const dataListaLigas = await HttpService.obtenerLigas(token);
                 setListaLigas(dataListaLigas);
@@ -444,6 +469,28 @@ export default function HomeContainer() {
                 >
                     Crear Liga
                 </button>
+            </div>
+
+            {/* Lista de clubes / Ranking */}
+            <div className="columnaCentroHome">
+                <ClubList
+                    currentClubId={clubInfo?.id}
+                    clubes={listaClubes}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
+                    onInviteClick={(club) => {
+                        setClubAInvitar(club);
+                        setIsModalInvitarOpen(true);
+                    }}
+                />
+            </div>
+
+            <div className="columnaDerechaHome">
+                <LeaguesList
+                    ligas={listaLigas}
+                    currentClubId={clubInfo?.id}
+                    onUnirseClick={handleUnirseLigaClick}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
+                />
             </div>
 
             {/* Modal para mostrar el detalle de un comportamiento */}
@@ -513,27 +560,6 @@ export default function HomeContainer() {
                 jugadores={jugadores}
                 comportamientos={comportamientos}
             />
-
-            {/* Lista de clubes / Ranking */}
-            <div className="home-center-column">
-                <ClubList
-                    clubes={listaClubes}
-                    clubSeleccionadoId={clubInfo?.id}
-                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
-                    cantidadJugadores={jugadores ? jugadores.length : 0}
-                    onInviteClick={(club) => {
-                        setClubAInvitar(club);
-                        setIsModalInvitarOpen(true);
-                    }}
-                />
-
-                <LeaguesList
-                    ligas={listaLigas}
-                    currentClubId={clubInfo?.id}
-                    onUnirseClick={handleUnirseLigaClick}
-                    cantidadJugadores={jugadores ? jugadores.length : 0}
-                />
-            </div>
         </div>
     );
 }

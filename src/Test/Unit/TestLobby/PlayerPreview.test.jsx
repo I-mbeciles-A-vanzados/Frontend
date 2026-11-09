@@ -8,13 +8,11 @@ describe('PrevisualizacionJugador', () => {
     nombre: 'Lionel Messi',
     dorsal: 10,
     comportamiento_id: 101,
-    pacss: {
-      power: 90,
-      agility: 95,
-      control: 99,
-      speed: 88,
-      strength: 82,
-    },
+    power: 90,
+    agility: 95,
+    control: 99,
+    speed: 88,
+    strength: 82,
   };
 
   const mockJugadorSuplente = {
@@ -22,13 +20,11 @@ describe('PrevisualizacionJugador', () => {
     nombre: 'Angel Di Maria',
     dorsal: 11,
     comportamiento_id: null,
-    pacss: {
-      power: 80,
-      agility: 90,
-      control: 92,
-      speed: 85,
-      strength: 70,
-    },
+    power: 80,
+    agility: 90,
+    control: 92,
+    speed: 85,
+    strength: 70,
   };
 
   it('renderiza la información del jugador correctamente (dorsal, nombre y estadísticas PACSS)', () => {

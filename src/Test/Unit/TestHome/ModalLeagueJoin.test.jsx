@@ -56,12 +56,12 @@ const datosEsperadosAPI = (clubId, data = {}) => ({
 });
 
 const mockJugadores = [
-    { jugador_id: 1, nombre: 'Messi', dorsal: 10, pacss: { speed: 90 } },
-    { jugador_id: 2, nombre: 'De Paul', dorsal: 7, pacss: { speed: 85 } },
-    { jugador_id: 3, nombre: 'Di Maria', dorsal: 11, pacss: { speed: 88 } },
-    { jugador_id: 4, nombre: 'Dibu', dorsal: 23, pacss: { speed: 70 } },
-    { jugador_id: 5, nombre: 'Cuti', dorsal: 13, pacss: { speed: 75 } },
-    { jugador_id: 6, nombre: 'Molina', dorsal: 26, pacss: { speed: 82 } },
+    { jugador_id: 1, nombre: 'Messi', dorsal: 10, speed: { speed: 90 } },
+    { jugador_id: 2, nombre: 'De Paul', dorsal: 7, speed: { speed: 85 } },
+    { jugador_id: 3, nombre: 'Di Maria', dorsal: 11, speed: { speed: 88 } },
+    { jugador_id: 4, nombre: 'Dibu', dorsal: 23, speed: { speed: 70 } },
+    { jugador_id: 5, nombre: 'Cuti', dorsal: 13, speed: { speed: 75 } },
+    { jugador_id: 6, nombre: 'Molina', dorsal: 26, speed: { speed: 82 } },
 ];
 
 const mockComportamientos = [
@@ -72,14 +72,14 @@ const mockComportamientos = [
 
 const alineacionEsperadaContext = {
     titulares: [
-        { jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101, comportamiento_nombre: 'Ataque', pacss: { speed: 90 } },
-        { jugador_id: 2, nombre: 'De Paul', dorsal: 7, comportamiento_id: 102, comportamiento_nombre: 'Defensivo', pacss: { speed: 85 } },
-        { jugador_id: 3, nombre: 'Di Maria', dorsal: 11, comportamiento_id: 103, comportamiento_nombre: 'Equilibrado', pacss: { speed: 88 } },
+        { jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101, comportamiento_nombre: 'Ataque', speed: { speed: 90 } },
+        { jugador_id: 2, nombre: 'De Paul', dorsal: 7, comportamiento_id: 102, comportamiento_nombre: 'Defensivo', speed: { speed: 85 } },
+        { jugador_id: 3, nombre: 'Di Maria', dorsal: 11, comportamiento_id: 103, comportamiento_nombre: 'Equilibrado', speed: { speed: 88 } },
     ],
     suplentes: [
-        { jugador_id: 4, nombre: 'Dibu', dorsal: 23, comportamiento_id: null, comportamiento_nombre: null, pacss: { speed: 70 } },
-        { jugador_id: 5, nombre: 'Cuti', dorsal: 13, comportamiento_id: null, comportamiento_nombre: null, pacss: { speed: 75 } },
-        { jugador_id: 6, nombre: 'Molina', dorsal: 26, comportamiento_id: null, comportamiento_nombre: null, pacss: { speed: 82 } },
+        { jugador_id: 4, nombre: 'Dibu', dorsal: 23, comportamiento_id: null, comportamiento_nombre: null, speed: { speed: 70 } },
+        { jugador_id: 5, nombre: 'Cuti', dorsal: 13, comportamiento_id: null, comportamiento_nombre: null, speed: { speed: 75 } },
+        { jugador_id: 6, nombre: 'Molina', dorsal: 26, comportamiento_id: null, comportamiento_nombre: null, speed: { speed: 82 } },
     ],
 };
 

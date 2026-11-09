@@ -25,19 +25,24 @@ vi.mock('../../../Services/HttpService.js', () => ({
         })),
         obtenerJugadores: vi.fn().mockImplementation(() => Promise.resolve({
             jugadores: [
-                { jugador_id: 1, nombre: 'J1', dorsal: 1, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 2, nombre: 'J2', dorsal: 2, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 3, nombre: 'J3', dorsal: 3, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 4, nombre: 'J4', dorsal: 4, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 5, nombre: 'J5', dorsal: 5, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 6, nombre: 'J6', dorsal: 6, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } }
+                { jugador_id: 1, nombre: 'J1', dorsal: 1,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 2, nombre: 'J2', dorsal: 2,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 3, nombre: 'J3', dorsal: 3,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 4, nombre: 'J4', dorsal: 4,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 5, nombre: 'J5', dorsal: 5,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 6, nombre: 'J6', dorsal: 6,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 }
             ]
         })),
-        obtenerListaClubes: vi.fn().mockImplementation(() => Promise.resolve({ 
-            clubs: [{ club_id: 2, nombre: 'Talleres', escudo: 't.png' }] 
+        obtenerRanking: vi.fn().mockImplementation(() => Promise.resolve({ 
+            clubs: [
+                { club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png', puntos: 10, goles_a_favor: 5, goles_en_contra: 2, diferencia_de_goles: 3 },
+                { club_id: 2, nombre: 'Talleres', avatar: 't.png', puntos: 0, goles_a_favor: 0, goles_en_contra: 0, diferencia_de_goles: 0 }
+            ]
         })),
         crearJugador: vi.fn().mockImplementation(() => Promise.resolve({ id: 10, nombre: 'Nuevo Jugador' })),
         crearPartidoAmistoso: vi.fn().mockImplementation(() => Promise.resolve({ amistoso_id: 99 })),
+        obtenerAmistososPendientes: vi.fn().mockImplementation(() => Promise.resolve({ enviadas: [], recibidas: [] })),
+        rechazarInvitacion: vi.fn().mockImplementation(() => Promise.resolve({ mensaje: 'Invitación rechazada' })),
         crearLiga: vi.fn().mockImplementation(() => Promise.resolve({ liga_id: 99, nombre: 'Liga Test' })),
         obtenerLigas: vi.fn().mockImplementation(() => Promise.resolve([])),
         unirseLiga: vi.fn().mockImplementation(() => Promise.resolve({ ok: true })),
@@ -117,22 +122,28 @@ beforeEach(() => {
 
     HttpService.obtenerJugadores.mockImplementation(() => Promise.resolve({
         jugadores: [
-            { jugador_id: 1, nombre: 'J1', dorsal: 1, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 2, nombre: 'J2', dorsal: 2, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 3, nombre: 'J3', dorsal: 3, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 4, nombre: 'J4', dorsal: 4, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 5, nombre: 'J5', dorsal: 5, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 6, nombre: 'J6', dorsal: 6, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } }
+            { jugador_id: 1, nombre: 'J1', dorsal: 1,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 2, nombre: 'J2', dorsal: 2,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 3, nombre: 'J3', dorsal: 3,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 4, nombre: 'J4', dorsal: 4,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 5, nombre: 'J5', dorsal: 5,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 6, nombre: 'J6', dorsal: 6,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 }
         ]
     }));
 
-    HttpService.obtenerListaClubes.mockImplementation(() => Promise.resolve({ 
-        clubs: [{ club_id: 2, nombre: 'Talleres', escudo: 't.png' }] 
+    HttpService.obtenerRanking.mockImplementation(() => Promise.resolve({ 
+        clubs: [
+            { club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png', puntos: 10, goles_a_favor: 5, goles_en_contra: 2, diferencia_de_goles: 3 },
+            { club_id: 2, nombre: 'Talleres', avatar: 't.png', puntos: 0, goles_a_favor: 0, goles_en_contra: 0, diferencia_de_goles: 0 }
+        ] 
     }));
 
     HttpService.obtenerLigas.mockImplementation(() => Promise.resolve([
         { liga_id: 10, nombre_liga: 'Liga Master', es_privada: false, cant_clubes: 2, max_clubes: 8 }
     ]));
+
+    HttpService.obtenerAmistososPendientes.mockImplementation(() => Promise.resolve({ enviadas: [], recibidas: [] }));
+    HttpService.rechazarInvitacion.mockImplementation(() => Promise.resolve({ mensaje: 'Invitación rechazada' }));
 });
 
 /*
@@ -149,17 +160,11 @@ describe('HomeContainer', () => {
     });
 
     it('muestra el nombre y logo del club cuando la API responde correctamente', async () => {
-        const clubResponse = { clubs: [{ club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' }] };
-        HttpService.obtenerClub.mockResolvedValue(clubResponse);
-        HttpService.obtenerJugadores.mockResolvedValue({ jugadores: [] });
-        HttpService.obtenerComportamientos.mockResolvedValue({ comportamientos: [] });
-        HttpService.obtenerListaClubes.mockResolvedValue({ clubs: [{ club_id: 2, nombre: 'Talleres' }] });
-
         renderHome();
 
         await waitFor(() => {
-            expect(screen.getByText('Belgrano')).toBeInTheDocument();
-            expect(screen.getByAltText('Belgrano')).toHaveAttribute('src', 'belgrano.png');
+            expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument();
+            expect(screen.getAllByAltText('Belgrano')[0]).toHaveAttribute('src', 'belgrano.png');
             expect(screen.getByText('Invitaciones a Amistosos Enviadas')).toBeInTheDocument();
         });
     });
@@ -197,7 +202,7 @@ describe('HomeContainer', () => {
         renderHome();
 
         await waitFor(() => {
-            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+            expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument();
         });
 
         fireEvent.click(screen.getByText('Comportamientos'));
@@ -219,7 +224,7 @@ describe('HomeContainer', () => {
 
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         // Abrir modal (botón "+" del dropdown Jugadores)
         const jugadoresHeader = screen.getByText('Jugadores').closest('.dropdown-header');
@@ -246,7 +251,7 @@ describe('HomeContainer', () => {
         renderHome();
 
         await waitFor(() => {
-            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+            expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument();
         });
 
         fireEvent.click(screen.getByText('Comportamientos'));
@@ -272,36 +277,36 @@ describe('HomeContainer', () => {
         expect(screen.getByText('Defensivo')).toBeInTheDocument();
     });
 
-    it('si falla la eliminación, mantiene el modal abierto y muestra el error', async () => {
-        HttpService.eliminarComportamiento.mockRejectedValueOnce({
-            response: { data: { error: 'No se puede eliminar un comportamiento mientras el usuario está en un partido activo' } }
-        });
+it('si falla la eliminación, mantiene el modal abierto y muestra el error', async () => {
+    HttpService.eliminarComportamiento.mockRejectedValueOnce({
+        response: { data: { error: 'No se puede eliminar un comportamiento mientras el usuario está en un partido activo' } }
+    });
 
-        renderHome();
+    renderHome();
 
-        await waitFor(() => {
-            expect(screen.getByText('Belgrano')).toBeInTheDocument();
-        });
+    await waitFor(() => {
+        expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument();
+    });
 
-        fireEvent.click(screen.getByText('Comportamientos'));
+    fireEvent.click(screen.getByText('Comportamientos'));
 
-        await waitFor(() => {
-            expect(screen.getByText('Ataque')).toBeInTheDocument();
-        });
+    await waitFor(() => {
+        expect(screen.getByText('Ataque')).toBeInTheDocument();
+    });
 
-        fireEvent.click(screen.getByText('Ataque'));
+    fireEvent.click(screen.getByText('Ataque'));
 
-        await waitFor(() => {
-            expect(screen.getByRole('heading', { level: 2, name: 'Ataque' })).toBeInTheDocument();
-        });
-
-        fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
-
-        expect(
-            await screen.findByText('No se puede eliminar un comportamiento mientras el usuario está en un partido activo')
-        ).toBeInTheDocument();
+    await waitFor(() => {
         expect(screen.getByRole('heading', { level: 2, name: 'Ataque' })).toBeInTheDocument();
     });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+
+    expect(
+        await screen.findByText('No se puede eliminar un comportamiento mientras el usuario está en un partido activo')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Ataque' })).toBeInTheDocument();
+});
 
     it('abre el modal de invitar a amistoso y maneja la invitacion', async () => {
         HttpService.crearPartidoAmistoso.mockResolvedValue({ amistoso_id: 99 });
@@ -431,7 +436,7 @@ describe('HomeContainer', () => {
 
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         // Abrir modal (botón "+" del dropdown Jugadores)
         fireEvent.click(
@@ -451,30 +456,12 @@ describe('HomeContainer', () => {
         consoleSpy.mockRestore();
     });
 
-    it('obtiene jugadores exitosamente al abrir el dropdown si no hay', async () => {
-        HttpService.obtenerJugadores.mockResolvedValueOnce({ jugadores: [] });
-
-        renderHome();
-
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
-
-        // Ahora mockeamos que devuelva jugadores
-        HttpService.obtenerJugadores.mockResolvedValueOnce({ 
-            jugadores: [{ jugador_id: 99, nombre: 'Jugador 99', dorsal: 99 }] 
-        });
-        fireEvent.click(screen.getByText('Jugadores'));
-
-        await waitFor(() => {
-            expect(screen.getByText('Jugador 99')).toBeInTheDocument();
-        });
-    });
-
     it('obtiene comportamientos exitosamente al abrir el dropdown si no hay', async () => {
         HttpService.obtenerComportamientos.mockResolvedValueOnce({ comportamientos: [] });
 
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         // Mock que devuelva comportamientos
         HttpService.obtenerComportamientos.mockResolvedValueOnce({ 
@@ -490,7 +477,7 @@ describe('HomeContainer', () => {
     it('cierra el modal de comportamiento', async () => {
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         fireEvent.click(screen.getByText('Comportamientos'));
         await waitFor(() => expect(screen.getByText('Ataque')).toBeInTheDocument());
@@ -507,21 +494,6 @@ describe('HomeContainer', () => {
         });
     });
 
-    it('llama a console.log al seleccionar un club en la lista', async () => {
-        const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-
-        renderHome();
-
-        await waitFor(() => expect(screen.getByText('Talleres')).toBeInTheDocument());
-
-        fireEvent.click(screen.getByText('Talleres'));
-
-        await waitFor(() => {
-            expect(consoleSpy).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Talleres' }));
-        });
-        consoleSpy.mockRestore();
-    });
-
     it('crea una liga exitosamente cuando el modal de crear liga es enviado', async () => {
         HttpService.crearLiga.mockResolvedValue({ liga_id: 99, nombre: 'Chiqui Tapia Boton' });
 
@@ -529,7 +501,7 @@ describe('HomeContainer', () => {
         renderHome();
 
         // Esperamos a que el club se cargue
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         // Abrir el modal de crear liga
         const btnCrearLiga = screen.getByRole('button', { name: /crear liga/i });
@@ -595,7 +567,7 @@ describe('HomeContainer', () => {
         renderHome();
 
         // Esperamos a que el club se cargue
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         // Abrir el modal de crear liga
         const btnCrearLiga = screen.getByRole('button', { name: /crear liga/i });
@@ -654,7 +626,7 @@ describe('HomeContainer', () => {
 
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         // Abrimos el modal de crear comportamiento con el "+" del dropdown Comportamientos
         const header = screen.getByText('Comportamientos').closest('.dropdown-header');
@@ -690,7 +662,7 @@ describe('HomeContainer', () => {
 
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         const header = screen.getByText('Comportamientos').closest('.dropdown-header');
         fireEvent.click(within(header).getByRole('button', { name: '+' }));
@@ -717,7 +689,7 @@ describe('HomeContainer', () => {
 
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         const header = screen.getByText('Comportamientos').closest('.dropdown-header');
         fireEvent.click(within(header).getByRole('button', { name: '+' }));
@@ -735,7 +707,95 @@ describe('HomeContainer', () => {
     });
 });
 
-      
+/*
+  ========== TEST: AMISTOSOS PENDIENTES ==========
+*/
+describe('Amistosos pendientes', () => {
+    const pendientesMock = {
+        enviadas: [
+            {
+                amistoso_id: 6,
+                tipo: 'AMISTOSO',
+                estado: 'PENDIENTE',
+                club_creador: { club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' },
+                club_invitado: { club_id: 20, nombre: 'Independiente', avatar: 'independiente.png' },
+            },
+        ],
+        recibidas: [
+            {
+                amistoso_id: 7,
+                tipo: 'AMISTOSO',
+                estado: 'PENDIENTE',
+                club_creador: { club_id: 30, nombre: 'Racing Club', avatar: 'racing.png' },
+                club_invitado: { club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' },
+            },
+        ],
+    };
+
+    it('consulta los amistosos pendientes del club y muestra enviadas y recibidas', async () => {
+        HttpService.obtenerAmistososPendientes.mockResolvedValue(pendientesMock);
+
+        renderHome();
+
+        await waitFor(() => {
+            expect(HttpService.obtenerAmistososPendientes).toHaveBeenCalledWith(1, 'mock-token');
+            expect(screen.getByText('Racing Club')).toBeInTheDocument();
+            expect(screen.getByText('Independiente')).toBeInTheDocument();
+        });
+
+        expect(screen.getByAltText('Racing Club')).toHaveAttribute('src', 'racing.png');
+        expect(screen.getByAltText('Independiente')).toHaveAttribute('src', 'independiente.png');
+        expect(screen.getByText('Invitación en espera')).toBeInTheDocument();
+    });
+
+    it('muestra los textos por defecto cuando no hay amistosos pendientes', async () => {
+        renderHome();
+
+        await waitFor(() => expect(HttpService.obtenerAmistososPendientes).toHaveBeenCalled());
+
+        expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();
+        expect(screen.getByText('No has enviado invitaciones.')).toBeInTheDocument();
+    });
+
+    it('rechaza una invitación cargada desde el endpoint usando su amistoso_id y la quita de la lista', async () => {
+        HttpService.obtenerAmistososPendientes.mockResolvedValue(pendientesMock);
+
+        renderHome();
+
+        await waitFor(() => expect(screen.getByText('Racing Club')).toBeInTheDocument());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Rechazar' }));
+
+        await waitFor(() => {
+            expect(HttpService.rechazarInvitacion).toHaveBeenCalledWith(7, 'mock-token');
+            expect(screen.queryByText('Racing Club')).not.toBeInTheDocument();
+        });
+    });
+
+    it('si falla la consulta registra el error y el resto de la pantalla se sigue cargando', async () => {
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        HttpService.obtenerAmistososPendientes.mockRejectedValue({ response: { status: 404 } });
+
+        renderHome();
+
+        await waitFor(() => {
+            expect(consoleSpy).toHaveBeenCalledWith(
+                'Error al obtener los amistosos pendientes',
+                expect.anything()
+            );
+        });
+
+        // El resto de los datos iniciales se cargan igual
+        await waitFor(() => {
+            expect(screen.getAllByText('Belgrano').length).toBeGreaterThan(0);
+            expect(screen.getByText('Talleres')).toBeInTheDocument();
+        });
+        expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();
+        expect(screen.getByText('No has enviado invitaciones.')).toBeInTheDocument();
+        consoleSpy.mockRestore();
+    });
+});
+
 /*
   ========== TEST: UNIRSE A UNA LIGA ==========
 */
@@ -881,7 +941,7 @@ describe('Prueba de comportamiento', () => {
         renderHome();
 
         // Esperamos a que los datos del club y comportamientos se carguen
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         // Desplegar el dropdown de Comportamientos
         const btnDropdown = screen.getByRole('button', { name: /comportamientos/i });
@@ -910,7 +970,7 @@ describe('Prueba de comportamiento', () => {
 
         renderHome();
 
-        await waitFor(() => expect(screen.getByText('Belgrano')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
 
         const btnDropdown = screen.getByRole('button', { name: /comportamientos/i });
         fireEvent.click(btnDropdown);

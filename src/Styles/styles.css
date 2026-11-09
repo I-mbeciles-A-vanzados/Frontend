@@ -57,6 +57,9 @@
 .txt-white { color: var(--white); }
 .txt-pgreen { color: var(--pant-green); }
 
+.txt-1 { color: #ffee00f0; }
+.txt-2 { color: #c3d6d1f0; }
+.txt-3 { color: #a06020; }
 /* ==========================================================================
    ESTILOS BASE Y RESET
    ========================================================================== */

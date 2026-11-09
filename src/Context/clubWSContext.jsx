@@ -42,11 +42,17 @@ export const ClubWSProv = ({ children }) => {
 
         const handleNuevoClub = (payload) => {
             const nuevoClubRaw = payload?.datos;
+            const posicion = (listaClubes?.length);
             if (nuevoClubRaw) {
                 const clubFormateado = {
-                club_id: nuevoClubRaw.id,
-                nombre: nuevoClubRaw.nombre_club,
-                avatar: nuevoClubRaw.avatar
+                    club_id: nuevoClubRaw.id,
+                    nombre: nuevoClubRaw.nombre_club,
+                    avatar: nuevoClubRaw.avatar,
+                    puntos: 0,
+                    posicion: posicion,
+                    goles_a_favor: 0,
+                    goles_en_contra: 0,
+                    diferencia_de_goles: 0
                 };
 
                 setListaClubes((prev) => [clubFormateado, ...(prev || [])]);
@@ -110,7 +116,7 @@ export const ClubWSProv = ({ children }) => {
                     const prevLista = Array.isArray(prev) ? prev : [];
 
                     const yaExiste = prevLista.some(
-                        (inv) => String(inv.partido_id) === String(partido.amistoso_id)
+                        (inv) => String(inv.amistoso_id ?? inv.partido_id) === String(partido.amistoso_id)
                     );
 
                     if (yaExiste) {
@@ -161,15 +167,28 @@ export const ClubWSProv = ({ children }) => {
             }
         };
 
+        // Actualiza ranking y listaLigas
+        const handleLigaFinalizada = async () => {
+            try {
+                const token = localStorage.getItem("token");
+                const ligas = await HttpService.obtenerLigas(token);
+                setListaLigas(ligas);
+
+                const ranking = await HttpService.obtenerRanking(token);
+                setListaClubes(ranking.clubs);
+            } catch (error) {
+                console.error("Error al actualizar ranking o listaLigas", error);
+            }
+        };
+
         // Suscripción a eventos
         clubWSocketService.on('amistoso.aceptado', handleAceptado);
-        clubWSocketService.on('amistoso_rechazado', handleRechazado);
         clubWSocketService.on('amistoso.rechazado', handleRechazado);
         clubWSocketService.on('amistoso.invitacion_creada', handleInvitacionesRecibidas);
         clubWSocketService.on('nuevo_club', handleNuevoClub);
         clubWSocketService.on('nueva_liga', handleActualizarLigas);
         clubWSocketService.on('liga_iniciada', handleActualizarLigas);
-        clubWSocketService.on('liga_finalizada', handleActualizarLigas);
+        clubWSocketService.on('liga_finalizada', handleLigaFinalizada);
         clubWSocketService.on('partido_liga_iniciado', handlePartidoLigaIniciado);
 
         // Conexión al canal
@@ -178,7 +197,6 @@ export const ClubWSProv = ({ children }) => {
         // Limpieza al desmontar o cambiar de club
         return () => {
         clubWSocketService.off('nuevo_club', handleNuevoClub);
-        clubWSocketService.off('amistoso_rechazado', handleRechazado);
         clubWSocketService.off('amistoso.rechazado', handleRechazado);
         clubWSocketService.off('amistoso.invitacion_creada', handleInvitacionesRecibidas);
         clubWSocketService.off('amistoso.aceptado', handleAceptado);

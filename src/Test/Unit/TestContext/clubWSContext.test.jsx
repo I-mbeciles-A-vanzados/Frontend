@@ -213,14 +213,24 @@ describe('ClubWSProv & useClubWSocket', () => {
           club_id: 30,
           nombre: 'Club Amistoso',
           avatar: '/src/Images/Shields/escudo1.png',
+          puntos: 0,
+          posicion: 0,
+          goles_a_favor: 0,
+          goles_en_contra: 0,
+          diferencia_de_goles: 0
         },
       ]);
     });
 
-    it('elimina la invitación de listaClubesInvitados al recibir evento amistoso_rechazado', () => {
+    it('elimina la invitación de listaClubesInvitados al recibir evento amistoso.rechazado', () => {
       const mockClub = { id: 16 };
       localStorage.setItem('clubInfo', JSON.stringify(mockClub));
-      const mockInvitaciones = [{ amistoso_id: 100 }, { amistoso_id: 200 }];
+      
+
+      const mockInvitaciones = [
+        { amistoso_id: 100 }, 
+        { amistoso_id: 200 }
+      ];
       sessionStorage.setItem('listaClubesInvitados', JSON.stringify(mockInvitaciones));
 
       const { result } = renderHook(
@@ -234,12 +244,14 @@ describe('ClubWSProv & useClubWSocket', () => {
       const mockPayload = { amistoso: { amistoso_id: 100 } };
 
       act(() => {
-        if (eventListeners['amistoso_rechazado']) {
-          eventListeners['amistoso_rechazado'](mockPayload);
+        if (eventListeners['amistoso.rechazado']) {
+          eventListeners['amistoso.rechazado'](mockPayload);
         }
       });
 
-      expect(result.current.userContext.listaClubesInvitados).toEqual([{ amistoso_id: 200 }]);
+      expect(result.current.userContext.listaClubesInvitados).toEqual([
+        { amistoso_id: 200 }
+      ]);
     });
 
     it('añade una invitación a listaInvitacionesRecibidas al recibir evento amistoso.invitacion_creada', () => {
@@ -455,7 +467,16 @@ describe('ClubWSProv & useClubWSocket', () => {
         }
       });
 
-      expect(result.current.userContext.listaClubes).toEqual([{ club_id: 99, nombre: 'X', avatar: 'Y' }]);
+      expect(result.current.userContext.listaClubes).toEqual([{ 
+        club_id: 99,
+        nombre: 'X',
+        avatar: 'Y',
+        puntos: 0,
+        posicion: 0,
+        goles_a_favor: 0,
+        goles_en_contra: 0,
+        diferencia_de_goles: 0
+      }]);
     });
   });
 

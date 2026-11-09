@@ -40,12 +40,14 @@ export default function ModalFriendlyAccept({
             id_jugador: id
         }));
 
-        const partidoId = invitacion.partido_id;
+        // Se obtiene el ID del partido o amistoso a partir de la invitación
+        const partidoId = invitacion.amistoso_id ?? invitacion.partido_id;
         onAceptarAmistoso(partidoId, titulares, suplentes);
         onClose();
     };
 
-    const nombreRival = invitacion.club_creador_nombre;
+    // Se obtiene el nombre del club rival a partir de la invitación
+    const nombreRival = invitacion.club_creador?.nombre ?? invitacion.club_creador_nombre;
 
     return (
         <div className="div-modalInvitar">

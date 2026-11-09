@@ -1,108 +1,109 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import ClubList from '../../../Containers/Home/Components/ClubList.jsx';
 
+const mockClubes = [
+    { 
+        club_id: 1,
+        nombre: 'Belgrano',
+        avatar: 'belgrano.png',
+        puntos: 10,
+        posicion: 1,
+        goles_a_favor: 5,
+        goles_en_contra: 2,
+        diferencia_de_goles: 3
+    },
+    { 
+        club_id: 2,
+        nombre: 'Talleres',
+        avatar: 't.png',
+        puntos: 0,
+        posicion: 2,
+        goles_a_favor: 0,
+        goles_en_contra: 0,
+        diferencia_de_goles: 0
+    }
+];
+
+const clubListRender = (overrideProps = {}) => render(
+    <ClubList
+        currentClubId={1}
+        clubes={mockClubes}
+        cantidadJugadores={6}
+        {...overrideProps}
+    />
+);
+
 describe('ClubList Component', () => {
-    const mockClubes = [
-        { club_id: 1, nombre: 'Club Atlético 1', avatar: '/logo1.png' },
-        { club_id: 2, nombre: 'Club Atlético 2', avatar: '/logo2.png' },
-    ];
 
     it('muestra el mensaje "No hay clubes disponibles." cuando la lista está vacía', () => {
-        render(<ClubList clubes={[]} />);
+        clubListRender({ clubes: [] });
         expect(screen.getByText('No hay clubes disponibles.')).toBeInTheDocument();
     });
 
     it('muestra el mensaje "No hay clubes disponibles." cuando la prop clubes es undefined/null', () => {
-        render(<ClubList clubes={null} />);
+        clubListRender({ clubes: null });
         expect(screen.getByText('No hay clubes disponibles.')).toBeInTheDocument();
     });
 
     it('renderiza el título y la lista de clubes correctamente', () => {
-        render(<ClubList clubes={mockClubes} />);
+        clubListRender();
 
         // Verifica que el título esté presente
         expect(screen.getByText('INVITAR AMISTOSO')).toBeInTheDocument();
 
         // Verifica que se muestren todos los nombres de los clubes
-        expect(screen.getByText('Club Atlético 1')).toBeInTheDocument();
-        expect(screen.getByText('Club Atlético 2')).toBeInTheDocument();
+        expect(screen.getByText('Belgrano')).toBeInTheDocument();
+        expect(screen.getByText('Talleres')).toBeInTheDocument();
 
         // Verifica que los logos tengan el atributo alt y src correspondiente
-        const imgLogo1 = screen.getByAltText('Club Atlético 1');
-        expect(imgLogo1).toHaveAttribute('src', '/logo1.png');
+        const imgLogo1 = screen.getByAltText('Belgrano');
+        expect(imgLogo1).toHaveAttribute('src', 'belgrano.png');
+
+        const imgLogo2 = screen.getByAltText('Talleres');
+        expect(imgLogo2).toHaveAttribute('src', 't.png');
     });
 
-    it('aplica la clase "selected" al club seleccionado según clubSeleccionadoId', () => {
-        render(<ClubList clubes={mockClubes} clubSeleccionadoId={2} />);
+    it('aplica la clase de club propio al club que le corresponda el id y oculta botón de invitación', () => {
+        const { container } = clubListRender({ currentClubId: 1 });
 
-        const card1 = screen.getByText('Club Atlético 1').closest('.sett-club-card');
-        const card2 = screen.getByText('Club Atlético 2').closest('.sett-club-card');
+        const cardPropio = container.querySelector('.sett-club-card-propio');
+        expect(cardPropio).toBeInTheDocument();
+        expect(cardPropio).toHaveTextContent('Belgrano');
 
-        // El primer club no debe estar seleccionado
-        expect(card1).not.toHaveClass('selected');
-
-        // El segundo club (id: 2) debe tener la clase "selected"
-        expect(card2).toHaveClass('selected');
+        const cardsNormales = container.querySelectorAll('.sett-club-card');
+        expect(cardsNormales).toHaveLength(1);
+        expect(cardsNormales[0]).toHaveTextContent('Talleres');
     });
 
-    it('llama a la función onSelectClub con el objeto del club cuando se hace click', () => {
-        const handleSelectClub = vi.fn();
+    it('muestra las estadísticas de los clubes', () => {
+        clubListRender();
 
-        render(<ClubList clubes={mockClubes} onSelectClub={handleSelectClub} />);
-
-        const botonPrimerClub = screen.getByText('Club Atlético 1').closest('.sett-club-card');
-        fireEvent.click(botonPrimerClub);
-
-        expect(handleSelectClub).toHaveBeenCalledTimes(1);
-        expect(handleSelectClub).toHaveBeenCalledWith(mockClubes[0]);
-    });
-
-    it('no lanza un error si se hace click y no se pasa la prop onSelectClub', () => {
-        render(<ClubList clubes={mockClubes} />);
-
-        const botonPrimerClub = screen.getByText('Club Atlético 1').closest('.sett-club-card');
-
-        // Verificar que al hacer click no rompa la ejecución
-        expect(() => fireEvent.click(botonPrimerClub)).not.toThrow();
+        expect(screen.getByText('10')).toBeInTheDocument(); // PTS
+        expect(screen.getByText('5')).toBeInTheDocument();  // GF
+        expect(screen.getByText('2')).toBeInTheDocument();  // GC
+        expect(screen.getByText('3')).toBeInTheDocument();  // DG
     });
 
     // ===================== Tests del botón Invitar =====================
+    it('renderiza el botón "Invitar" para los clubes que no son el propio', () => {
+        clubListRender();
 
-    it('renderiza el botón "Invitar" para los clubes que no están seleccionados', () => {
-        render(
-            <ClubList
-                clubes={mockClubes}
-                clubSeleccionadoId={1}
-                cantidadJugadores={6}
-            />
-        );
-
-        // El club seleccionado (id:1) no tiene botón Invitar, pero el otro sí
         const botonesInvitar = screen.getAllByText('Invitar');
-        expect(botonesInvitar).toHaveLength(1);
+        // La cantidad de botones debe ser el largo
+        // de la lista de clubes -1 por el club propio
+        expect(botonesInvitar).toHaveLength(mockClubes.length - 1);
     });
 
     it('el botón "Invitar" está deshabilitado si cantidadJugadores < 6', () => {
-        render(
-            <ClubList
-                clubes={mockClubes}
-                clubSeleccionadoId={1}
-                cantidadJugadores={3}
-            />
-        );
+        clubListRender({ cantidadJugadores: 3 });
 
         const botonInvitar = screen.getByText('Invitar');
         expect(botonInvitar).toBeDisabled();
     });
 
     it('el botón "Invitar" está habilitado si cantidadJugadores >= 6', () => {
-        render(
-            <ClubList
-                clubes={mockClubes}
-                clubSeleccionadoId={1}
-                cantidadJugadores={6}
-            />
-        );
+        clubListRender();
 
         const botonInvitar = screen.getByText('Invitar');
         expect(botonInvitar).not.toBeDisabled();
@@ -110,14 +111,7 @@ describe('ClubList Component', () => {
 
     it('llama a onInviteClick cuando se hace click en Invitar', () => {
         const handleInviteClick = vi.fn();
-        render(
-            <ClubList
-                clubes={mockClubes}
-                clubSeleccionadoId={1}
-                cantidadJugadores={6}
-                onInviteClick={handleInviteClick}
-            />
-        );
+        clubListRender({ onInviteClick: handleInviteClick });
 
         const botonInvitar = screen.getByText('Invitar');
         fireEvent.click(botonInvitar);
@@ -126,27 +120,10 @@ describe('ClubList Component', () => {
         expect(handleInviteClick).toHaveBeenCalledWith(mockClubes[1]);
     });
 
-    it('no rompe si onInviteClick no está definido', () => {
-        render(
-            <ClubList
-                clubes={mockClubes}
-                clubSeleccionadoId={1}
-                cantidadJugadores={6}
-            />
-        );
+    it('no rompe al hacer click en Invitar si onInviteClick no está definido', () => {
+        clubListRender({ onInviteClick: undefined });
 
         const botonInvitar = screen.getByText('Invitar');
         expect(() => fireEvent.click(botonInvitar)).not.toThrow();
-    });
-
-    it('no rompe si onSelectClub no está definido', () => {
-        render(
-            <ClubList
-                clubes={mockClubes}
-            />
-        );
-
-        const clubButton = screen.getByText('Club Atlético 1');
-        expect(() => fireEvent.click(clubButton)).not.toThrow();
     });
 });
