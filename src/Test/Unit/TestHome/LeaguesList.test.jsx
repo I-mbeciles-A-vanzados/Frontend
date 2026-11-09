@@ -87,13 +87,41 @@ describe('LeaguesList', () => {
   });
 
   it('5. Muestra el botón "Unirse" sólo si el club actual NO es el creador de la liga', () => {
-    // currentClubId = 99 (Coincide con el creador de la Liga Priv)
-    render(<LeaguesList ligas={mockLigas} currentClubId={99} onUnirseClick={mockOnUnirseClick} />);
+    const ligasAbiertas = [
+      { ...mockLigas[0], liga_id: 1, nombre_liga: 'Liga Ajena', creador_id: 10, estado: 'ABIERTA' },
+      { ...mockLigas[0], liga_id: 2, nombre_liga: 'Liga Propia', creador_id: 99, estado: 'ABIERTA' },
+    ];
+
+    // currentClubId = 99 (Coincide con el creador de la Liga Propia)
+    render(<LeaguesList ligas={ligasAbiertas} currentClubId={99} onUnirseClick={mockOnUnirseClick} />);
 
     const botonesUnirse = screen.getAllByRole('button', { name: /Unirse/i });
 
-    // Sólo debe haber 1 botón (para la Liga Pub) ya que el usuario es creador de la Liga Priv
+    // Sólo debe haber 1 botón (para la Liga Ajena) ya que el usuario es creador de la Liga Propia
     expect(botonesUnirse).toHaveLength(1);
+    expect(screen.getByText('Liga Ajena').closest('.sett-liga-card')).toContainElement(botonesUnirse[0]);
+  });
+
+  it('5b. Muestra el botón "Unirse" sólo en ligas con estado ABIERTA', () => {
+    const ligasPorEstado = [
+      { ...mockLigas[0], liga_id: 1, nombre_liga: 'Liga Abierta', estado: 'ABIERTA' },
+      { ...mockLigas[0], liga_id: 2, nombre_liga: 'Liga Iniciada', estado: 'INICIADA' },
+      { ...mockLigas[0], liga_id: 3, nombre_liga: 'Liga En Curso', estado: 'EN CURSO' },
+      { ...mockLigas[0], liga_id: 4, nombre_liga: 'Liga Finalizada', estado: 'FINALIZADA' },
+    ];
+
+    render(<LeaguesList ligas={ligasPorEstado} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    const botonesUnirse = screen.getAllByRole('button', { name: /Unirse/i });
+    expect(botonesUnirse).toHaveLength(1);
+
+    const cardAbierta = screen.getByText('Liga Abierta').closest('.sett-liga-card');
+    expect(cardAbierta).toContainElement(botonesUnirse[0]);
+
+    ['Liga Iniciada', 'Liga En Curso', 'Liga Finalizada'].forEach((nombre) => {
+      const card = screen.getByText(nombre).closest('.sett-liga-card');
+      expect(card.querySelector('button')).toBeNull();
+    });
   });
 
   it('6. Llama a onUnirseClick pasando la liga correspondiente', () => {
