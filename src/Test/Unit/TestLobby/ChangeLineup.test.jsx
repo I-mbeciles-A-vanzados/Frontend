@@ -53,6 +53,7 @@ vi.mock('../../../Containers/Home/Components/PlayersSelect.jsx', () => ({
 
 describe('CambiarAlineacion', () => {
     const mockSetAlineacion = vi.fn();
+    const mockGuardarAlineacion = vi.fn();
     const mockOnClose = vi.fn();
 
     const defaultLigaContext = {
@@ -65,6 +66,7 @@ describe('CambiarAlineacion', () => {
             suplentes: [{ id_jugador: '3' }],
         },
         setAlineacion: mockSetAlineacion,
+        guardarAlineacionLiga: mockGuardarAlineacion,
         partidoEnCurso: false,
     };
 
@@ -203,6 +205,23 @@ describe('CambiarAlineacion', () => {
         });
     });
 
+    it('guarda la nueva alineación de este club en esta liga para poder recuperarla al reingresar', async () => {
+        HttpService.cambiarAlineacion.mockResolvedValueOnce({ ok: true });
+
+        render(<CambiarAlineacion isOpen={true} onClose={mockOnClose} />);
+
+        fireEvent.click(screen.getByRole('button', { name: /cambiar/i }));
+
+        await waitFor(() => {
+            expect(mockGuardarAlineacion).toHaveBeenCalledTimes(1);
+        });
+
+        const [ligaId, clubId, alineacionGuardada] = mockGuardarAlineacion.mock.calls[0];
+        expect(ligaId).toBe('liga-100');
+        expect(clubId).toBe('club-50');
+        expect(alineacionGuardada).toEqual(mockSetAlineacion.mock.calls[0][0]);
+    });
+
     it('captura el error si el backend falla al cambiar la alineación y rehabilita el estado', async () => {
         const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
         HttpService.cambiarAlineacion.mockRejectedValueOnce({
@@ -217,6 +236,7 @@ describe('CambiarAlineacion', () => {
         await waitFor(() => {
             expect(consoleErrorSpy).toHaveBeenCalledWith('Detalle de error:', 'Error de servidor simulado');
             expect(mockSetAlineacion).not.toHaveBeenCalled();
+            expect(mockGuardarAlineacion).not.toHaveBeenCalled();
             expect(mockOnClose).not.toHaveBeenCalled();
         });
 

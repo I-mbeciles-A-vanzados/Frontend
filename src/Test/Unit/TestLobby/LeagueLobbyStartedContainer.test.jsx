@@ -9,6 +9,9 @@ const mockSetTablaPosiciones = vi.fn();
 const mockSetFechaActual = vi.fn();
 const mockSetEstadoLiga = vi.fn();
 const mockSetCampeon = vi.fn();
+const mockSetAlineacion = vi.fn();
+const mockCargarAlineacion = vi.fn();
+const mockBorrarAlineacion = vi.fn();
 const { mockNavigate, mockWSState, mockLigaState } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
   mockWSState: { fixtureVersion: 0 },
@@ -81,6 +84,9 @@ describe('LeagueLobbyStartedContainer', () => {
         setFechaActual: mockSetFechaActual,
         setEstadoLiga: mockSetEstadoLiga,
         setCampeon: mockSetCampeon,
+        setAlineacion: mockSetAlineacion,
+        cargarAlineacionLiga: mockCargarAlineacion,
+        borrarAlineacionLiga: mockBorrarAlineacion,
         alineacion: { titulares: [], suplentes: [] },
         ...mockLigaState,
     }));
@@ -107,6 +113,7 @@ describe('LeagueLobbyStartedContainer', () => {
       { liga_id: 999, nombre_liga: 'Otra liga' },
     ]);
     localStorage.setItem('token', 'token');
+    mockCargarAlineacion.mockReturnValue(null);
     mockWSState.fixtureVersion = 0;
   });
 
@@ -304,6 +311,7 @@ describe('LeagueLobbyStartedContainer', () => {
       expect(window.close).toHaveBeenCalledTimes(1);
       expect(mockSetEstadoLiga).toHaveBeenCalledWith(null);
       expect(mockSetCampeon).toHaveBeenCalledWith(null);
+      expect(mockBorrarAlineacion).toHaveBeenCalledWith('10', 1);
     });
 
   });
@@ -328,6 +336,28 @@ describe('LeagueLobbyStartedContainer', () => {
 
   // Pruebas de integración de visualización de alineación de jugadores
   describe('Visualización de la alineación de jugadores', () => {
+    it('recupera la alineación guardada de este club en esta liga al montarse', () => {
+      const alineacionGuardada = {
+        titulares: [{ jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101 }],
+        suplentes: [{ jugador_id: 2, nombre: 'Dibu', dorsal: 23, comportamiento_id: null }],
+      };
+      mockCargarAlineacion.mockReturnValue(alineacionGuardada);
+
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(mockCargarAlineacion).toHaveBeenCalledWith('10', 1);
+      expect(mockSetAlineacion).toHaveBeenCalledWith(alineacionGuardada);
+    });
+
+    it('no pisa la alineación del contexto si no hay una guardada', () => {
+      mockCargarAlineacion.mockReturnValue(null);
+
+      render(<LeagueLobbyStartedContainer />);
+
+      expect(mockCargarAlineacion).toHaveBeenCalledWith('10', 1);
+      expect(mockSetAlineacion).not.toHaveBeenCalled();
+    });
+
     it('renderiza las secciones de Titulares y Suplentes en la previsualización', () => {
       render(<LeagueLobbyStartedContainer />);
 
@@ -344,6 +374,9 @@ describe('LeagueLobbyStartedContainer', () => {
         setTablaPosiciones: mockSetTablaPosiciones,
         setFechaActual: mockSetFechaActual,
         setEstadoLiga: mockSetEstadoLiga,
+        setAlineacion: mockSetAlineacion,
+        cargarAlineacionLiga: mockCargarAlineacion,
+        borrarAlineacionLiga: mockBorrarAlineacion,
         alineacion: {
           titulares: [
             {
@@ -385,6 +418,9 @@ describe('LeagueLobbyStartedContainer', () => {
         setTablaPosiciones: mockSetTablaPosiciones,
         setFechaActual: mockSetFechaActual,
         setEstadoLiga: mockSetEstadoLiga,
+        setAlineacion: mockSetAlineacion,
+        cargarAlineacionLiga: mockCargarAlineacion,
+        borrarAlineacionLiga: mockBorrarAlineacion,
         alineacion: { titulares: [], suplentes: [] },
         ...mockLigaState,
       });
