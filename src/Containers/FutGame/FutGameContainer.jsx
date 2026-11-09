@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useFutGameContext, useFutGameWSContext, useUserContext } from '../../Context/createContext';
 import HttpService from '../../Services/HttpService';
 
@@ -13,8 +14,32 @@ export default function Partido() {
     } = useFutGameContext();
 
     const { posicionesPartido, timer, cambiosEntretiempo } = useFutGameWSContext();
+    const navigate = useNavigate();
 
     const canvasJugadoresRef = useRef(null);
+
+    // Volver al lobby de la liga si el partido es de liga, o al Home si es un amistoso
+    const partidoLiga = JSON.parse(sessionStorage.getItem("partidoLiga") || "null");
+    const esPartidoLiga = partidoLiga && String(partidoLiga.partidoId) === String(partidoId);
+
+    // En liga vuelve al lobby de la liga; en amistoso abandona el partido y vuelve al Home
+    const handleVolver = () => {
+        if (esPartidoLiga) {
+            sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
+            sessionStorage.setItem("partidoLigaSalido", String(partidoId));
+            navigate("/lobby/liga");
+        } else {
+            navigate("/home");
+        }
+    };
+
+    // Al terminar un partido de liga, volvemos directo al lobby sin mostrar el modal de fin de partido
+    useEffect(() => {
+        if (!datosFinPartido || !esPartidoLiga) return;
+        setDatosFinPartido(null);
+        sessionStorage.setItem("ligaId", String(partidoLiga.ligaId));
+        navigate("/lobby/liga");
+    }, [datosFinPartido]);
 
     const cambiarComportamiento = async (jugadorId, comportamientoId) => {
         const respuesta = await HttpService.modificarComportamientoPartido(partidoId, jugadorId, comportamientoId, token);
@@ -24,9 +49,11 @@ export default function Partido() {
     const handleConfirmarCambio = async (titularId, suplenteId) => {
         try{
             await HttpService.pedirCambio(token, partidoId, titularId, suplenteId);
+            return true;
         }
         catch (e){
             console.error("Error al pedir cambio", e);
+            return false;
         }
     }
 
@@ -122,12 +149,16 @@ export default function Partido() {
     // Determinamos cuál es el club propio y cuál es el rival según la posición del club en la cancha
     const clubPropio = String(clubDer?.id) === String(clubInfo?.id) ? clubDer : clubIzq;
     const clubRival = clubPropio === clubIzq ? clubDer : clubIzq;
+    // Determinamos si el club actual es participante del partido
+    const esParticipante = clubInfo?.id != null &&
+        [clubIzq, clubDer].some((club) => club && String(club.id) === String(clubInfo.id));
 
     return (
         <FutGameLayout
             currentClubId = {clubInfo?.id}
             clubPropio = {clubPropio}
             clubRival = {clubRival}
+            esParticipante = {esParticipante}
             clubDer = {clubDer}
             clubIzq = {clubIzq}
             golesPorClub = {golesPorClub}
@@ -139,6 +170,8 @@ export default function Partido() {
             onCerrarModalFP = {() => { setDatosFinPartido(null) }}
             timer = {timer}
             cambiosEntretiempo = {cambiosEntretiempo}
+            onVolver = {handleVolver}
+            volverAlLobby = {esPartidoLiga}
             isPruebaComp = {partidoId < 0}
         />
     );

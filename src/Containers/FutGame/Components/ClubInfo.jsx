@@ -14,11 +14,13 @@ export default function ClubInfo({
   isPruebaComp
 }) {
   const [comportamientosJugadores, setComportamientosJugadores] = useState({});
-
-  const handlerCambioComportamiento = async (jugadorId, comportamientoId) => {
+  
+  const handlerCambioComportamiento = async (jugador, comportamientoId) => {
+    const jugadorId = jugador.id;
     const anterior = comportamientosJugadores[jugadorId];
     try {
-      await onCambiarComportamiento?.(jugadorId, comportamientoId);
+      // El backend identifica al jugador por su selección en el partido, no por su id de jugador
+      await onCambiarComportamiento?.(jugador.seleccion_partido_id, comportamientoId);
       setComportamientosJugadores((prev) => ({ ...prev, [jugadorId]: comportamientoId }));
     } catch (error) {
       console.error("Error al cambiar el comportamiento del jugador:", error);
@@ -77,7 +79,7 @@ export default function ClubInfo({
                 <select 
                   className="selector-comportamiento outfit-font txt-white text-sm"
                   value={comportamientosJugadores[jugador.id] ?? jugador.id_comportamiento ?? ""}
-                  onChange={(e) => handlerCambioComportamiento(jugador.id, Number(e.target.value))}
+                  onChange={(e) => handlerCambioComportamiento(jugador, Number(e.target.value))}
                 >
                   <option value="" disabled>Seleccionar comportamiento</option>
                   {comportamientos.map((comp) => (

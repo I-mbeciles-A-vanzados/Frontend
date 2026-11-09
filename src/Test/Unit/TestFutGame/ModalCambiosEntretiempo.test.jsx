@@ -37,6 +37,7 @@ describe('ModalCambiosEntretiempo', () => {
         clubPropio={clubIzq}
         clubRival={clubDer}
         clubDer={clubDer}
+        esParticipante={true}
         {...props}
       />
     );

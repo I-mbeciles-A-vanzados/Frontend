@@ -133,11 +133,17 @@ export const FutGameWSProv = ({ children }) => {
             setClubDer(guardarDatosClub(data.club_derecha));
             setClubIzq(guardarDatosClub(data.club_izquierda));
 
-            setGolesPorClub({});
+            // Si el snapshot viene de un partido en curso (el usuario entró tarde), usamos su estado actual
+            setGolesPorClub(data.goles_por_club ?? {});
             actualizarPosiciones(posicionesPartido.current, data);
 
-            setSegundosTranscurridos(0);
-            setEstadoPartido("EN_JUEGO");
+            setSegundosTranscurridos(Math.floor(data.tiempo_transcurrido ?? 0));
+            setEstadoPartido(data.estado === "ENTRETIEMPO" ? "PAUSADO" : "EN_JUEGO");
+
+            // Si entramos durante el entretiempo, mostramos los cambios que ya se hicieron
+            if (data.estado === "ENTRETIEMPO" && Array.isArray(data.cambios_entretiempo)) {
+                setCambiosEntretiempo({ cambios: data.cambios_entretiempo });
+            }
         };
 
         const handleGol = (data) => {
@@ -150,7 +156,11 @@ export const FutGameWSProv = ({ children }) => {
             }));
         };
 
-        const handleTick = (data) => actualizarPosiciones(posicionesPartido.current, data);
+        const handleTick = (data) => {
+            actualizarPosiciones(posicionesPartido.current, data);
+            // El backend no envía ticks durante el entretiempo, así que un tick significa que el partido volvió a correr
+            setEstadoPartido((prev) => (prev == "PAUSADO" ? "EN_JUEGO" : prev));
+        };
 
         const handleEntretiempo = (data) => {
             setClubIzq((prevIzq) => aplicarCambiosEnClub(prevIzq, data.cambios));
@@ -181,7 +191,7 @@ export const FutGameWSProv = ({ children }) => {
                                 goles_club_izq: data.goles_club_izquierda,
                                 resultado: data.resultado
             })
-            
+
             futGameWSocketService.disconnect()
         };
 
@@ -212,7 +222,7 @@ export const FutGameWSProv = ({ children }) => {
     }, [partidoId, futGameWSocketService]);
 
     const mins = Math.floor(segundosTranscurridos / 60);
-    const segs = segundosTranscurridos % 60;
+    const segs = Math.floor(segundosTranscurridos % 60);
     const tiempoFormateado = `${String(mins).padStart(2, "0")}:${String(segs).padStart(2, "0")}`;
 
     return (

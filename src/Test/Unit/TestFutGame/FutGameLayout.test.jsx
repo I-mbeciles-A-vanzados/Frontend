@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within, act } from '@testing-library/react';
+import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FutGameLayout from '../../../Containers/FutGame/FutGameLayout';
 
@@ -169,6 +169,7 @@ describe('3. Popup de cambios en el entretiempo', () => {
     ...defaultProps,
     clubPropio: mockClubIzq,
     clubRival: mockClubDer,
+    esParticipante: true,
   };
 
   beforeEach(() => {
@@ -232,5 +233,44 @@ describe('3. Popup de cambios en el entretiempo', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+describe('Botón volver del partido', () => {
+  it('llama a onVolver al pulsar el botón del encabezado en un partido de liga', () => {
+    const onVolver = vi.fn();
+    render(<FutGameLayout {...defaultProps} onVolver={onVolver} volverAlLobby={true} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /volver al lobby/i }));
+
+    expect(onVolver).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra "Abandonar amistoso" en un partido amistoso y llama a onVolver', () => {
+    const onVolver = vi.fn();
+    render(<FutGameLayout {...defaultProps} onVolver={onVolver} volverAlLobby={false} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /abandonar amistoso/i }));
+
+    expect(onVolver).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Cambio rechazado por el backend', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('quita la marca de cambio pendiente si la petición falla', async () => {
+    handleConfirmarCambio.mockResolvedValueOnce(false);
+    render(<FutGameLayout {...defaultProps} />);
+
+    fireEvent.click(screen.getAllByRole('button', { name: '⇄' })[0]);
+    const containerModal = screen.getByText('Pedir cambio').closest('.sub-modal-container');
+    fireEvent.click(within(containerModal).getByText('Suplente Izq').closest('.sub-card'));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar cambio' }));
+
+    await waitFor(() => {
+      expect(screen.queryByText('🔻')).not.toBeInTheDocument();
+    });
   });
 });

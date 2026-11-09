@@ -199,6 +199,30 @@ describe('HttpService.crearComportamiento', () => {
   });
 });
 
+describe('HttpService.eliminarComportamiento', () => {
+  it('llama a DELETE /usuario/comportamientos/:id con token y retorna la respuesta', async () => {
+    const token = 'token-eliminar';
+    const respuestaMock = { mensaje: 'Comportamiento eliminado exitosamente' };
+    mockDelete.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.eliminarComportamiento(10, token);
+
+    expect(mockDelete).toHaveBeenCalledWith(
+      '/usuario/comportamientos/10',
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    mockDelete.mockRejectedValue(new Error('Network Error'));
+
+    await expect(
+      HttpService.eliminarComportamiento(10, 'token')
+    ).rejects.toThrow('Network Error');
+  });
+});
+
 describe('HttpService.probarComportamiento', () => {
   it('llama a POST /usuario/comportamientos/:id/prueba con token y retorna prueba_id', async () => {
     const token = 'token';
