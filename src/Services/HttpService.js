@@ -343,7 +343,7 @@ const pedirCambio = async(token, partidoId, titularId, suplenteId) => {
 }
 
 /*
-    ========== LISTA CLUBES EXISTENTES ==========
+    ========== LISTA CLUBES / RANKINN ==========
 */
 
 const obtenerListaClubes = async (token) => {
@@ -357,6 +357,18 @@ const obtenerListaClubes = async (token) => {
   );
 
   return res.data;
+}
+
+const obtenerRanking = async (token) => {
+  const ranking = await api.get(
+    `/ranking`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return ranking.data;
 }
 
 /*
@@ -426,6 +438,7 @@ const HttpService = {
   pedirCambio,
   obtenerListaClubes,
   obtenerLigas,
+  obtenerRanking,
   unirseLiga,
   obtenerClubesLiga,
   abandonarLiga,

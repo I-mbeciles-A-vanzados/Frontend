@@ -1,14 +1,11 @@
 import "../../../Styles/Home/ClubList.css"
 /*
     Componente que renderiza la lista de clubes disponibles para seleccionar.
-    Props:
-    - clubes: Array de objetos [{ id, nombre, logo }, ...]
-    - clubSeleccionadoId: ID del club actualmente activo/seleccionado (opcional)
+    Muestra el avatar, nombre, estadísticas (Pts, GF, GC, DG) y botón de invitación.
 */
 export default function ClubList({
+  currentClubId,
   clubes,
-  clubSeleccionadoId,
-  onSelectClub,
   cantidadJugadores,
   onInviteClick
 }) {
@@ -17,46 +14,102 @@ export default function ClubList({
     return <p className="grotesk-font txt-white text-sm">No hay clubes disponibles.</p>;
   }
 
+  // Agregar posicion a los clubes
+  const clubesConPosicion = clubes.map((club, index) => ({
+    ...club,
+    posicion: index + 1
+  }));
+
+  // Club Propio al inicio del ranking
+  const clubPropio = clubesConPosicion.find((c) => c.club_id === currentClubId);
+  const otrosClubes = clubesConPosicion.filter((c) => c.club_id !== currentClubId);
+  const ranking = clubPropio ? [clubPropio, ...otrosClubes] : otrosClubes;
+
   return (
     <div className="sett-club-list-container">
       <h2 className="title-list">INVITAR AMISTOSO</h2>
 
       <div className="sett-club-list">
-        {clubes.map((club) => {
-          const isSelected = clubSeleccionadoId === club.club_id;
+        {ranking.map((club) => {
+          const esClubPropio = clubPropio?.club_id === club.club_id;
 
+          let clubPosicionCN;
+          switch (club.posicion) {
+            case 1:
+              clubPosicionCN = 'txt-1';
+              break;
+            case 2:
+              clubPosicionCN = 'txt-2';
+              break;
+            case 3:
+              clubPosicionCN = 'txt-3';
+              break;
+            default:
+              clubPosicionCN = 'txt-pgreen';
+              break;
+          }
           return (
             <div
               key={club.club_id}
-              type="button"
-              className={`sett-club-card ${isSelected ? "selected" : ""}`}
-              onClick={() => onSelectClub && onSelectClub(club)}
+              className={`${
+                esClubPropio 
+                  ? 'sett-club-card-propio'
+                  : 'sett-club-card'
+              }`}
             >
-              <div className="sett-club-logo-wrapper">
-                <img src={club.avatar} alt={club.nombre} className="sett-club-logo" />
+              {/* Información izquierda: posicion + avatar + nombre */}
+              <div className="contenedor-logo-nombre-posicion">
+                <span 
+                  className={`club-posicion outfit-font text-sm2 ${clubPosicionCN}`}>
+                  #{club.posicion}
+                </span>
+
+                <div className="club-logo-wrapper">
+                  <img src={club.avatar} alt={club.nombre} className="club-logo" />
+                </div>
+
+                <span className="outfit-font text-sm2 txt-white">
+                  {club.nombre}
+                </span>
               </div>
 
-              <span className="outfit-font text-sm2 txt-white">
-                {club.nombre}
-              </span>
+              {/* Botón y stats */}
+              <div className="club-card-btn-y-stats">
+                {!esClubPropio && (
+                  <div className="sett-club-invite">
+                    <button
+                      type="button"
+                      className="btn-invite outfit-font"
+                      disabled={cantidadJugadores < 6}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onInviteClick) onInviteClick(club);
+                      }}
+                    >
+                      Invitar
+                    </button>
+                  </div>
+                )}
 
-              {isSelected && <div className="sett-selected-indicator" />}
-
-              {!isSelected && (
-                <div className="sett-club-invite">
-                  <button
-                    type="button"
-                    className="btn-invite"
-                    disabled={cantidadJugadores < 6}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (onInviteClick) onInviteClick(club);
-                    }}
-                  >
-                    Invitar
-                  </button>
+                <div className="sett-club-stats">
+                  <div className="stat-item">
+                    <span className="stat-label">PTS</span>
+                    <span className="stat-value txt-yellow">{club.puntos}</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-label">GaF</span>
+                    <span className="stat-value txt-white">{club.goles_a_favor}</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-label">GeC</span>
+                    <span className="stat-value txt-white">{club.goles_en_contra}</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-label">DdG</span>
+                    <span className="stat-value txt-white">{club.diferencia_de_goles}</span>
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           );
         })}

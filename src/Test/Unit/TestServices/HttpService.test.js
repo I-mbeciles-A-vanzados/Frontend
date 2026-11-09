@@ -135,6 +135,53 @@ describe('HttpService.obtenerListaClubes', () => {
     );
   });
 });
+
+describe('HttpService.obtenerRanking', () => {
+  it('llama a GET /ranking y retorna el ranking de clubes', async () => {
+    const rankingEsperado = {
+      clubs: [
+        {
+          club_id: 1,
+          nombre: 'Belgrano',
+          avatar: 'belgrano.png',
+          puntos: 10,
+          goles_a_favor: 5,
+          goles_en_contra: 2,
+          diferencia_de_goles: 3
+        },
+        {
+          club_id: 2,
+          nombre: 'Talleres',
+          avatar: 't.png',
+          puntos: 0,
+          goles_a_favor: 0,
+          goles_en_contra: 0,
+          diferencia_de_goles: 0
+        }
+      ]
+    };
+    const token = 'fake-token-ranking';
+    mockGet.mockResolvedValue({ data: rankingEsperado });
+
+    const result = await HttpService.obtenerRanking(token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      '/ranking',
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(rankingEsperado);
+  });
+
+  it('propaga el error si el servidor falla', async () => {
+    const token = 'fake-token-ranking';
+    mockGet.mockRejectedValue(new Error('Error al obtener el ranking'));
+
+    await expect(HttpService.obtenerRanking(token)).rejects.toThrow(
+      'Error al obtener el ranking'
+    );
+  });
+});
+
 //COMPORTAMIENTOS
 describe('HttpService.obtenerComportamientos', () => {
   it('llama a GET /usuario/comportamientos y retorna la lista enviando el token', async () => {

@@ -118,6 +118,7 @@ export default function HomeContainer() {
 
     // Abre o cierra la lista de comportamientos
     const handlerDropdownComportamientos = async () => {
+        await HttpService.obtenerRanking(token);
         if (!comportamientos || comportamientos.length === 0) {
             await fetchComportamientos()
         }
@@ -381,7 +382,6 @@ export default function HomeContainer() {
         // Obtiene el club del usuario y todos los datos necesarios para renderizar
         const cargarDatosIniciales = async () => {
             try {
-                const token = localStorage.getItem("token");
                 const data = await HttpService.obtenerClub(token)
 
                 if (data && data.clubs && data.clubs.length > 0) {
@@ -405,9 +405,9 @@ export default function HomeContainer() {
                     await fetchComportamientos();
                 }
 
-                // Obtiene la lista de clubes para mostrarla en el panel lateral.
-                const dataListaClubes = await HttpService.obtenerListaClubes(token);
-                setListaClubes(dataListaClubes.clubs);
+                // Obtiene el ranking.
+                const ranking = await HttpService.obtenerRanking(token);
+                setListaClubes(ranking.clubs);
 
                 const dataListaLigas = await HttpService.obtenerLigas(token);
                 setListaLigas(dataListaLigas);
@@ -460,6 +460,28 @@ export default function HomeContainer() {
                 >
                     Crear Liga
                 </button>
+            </div>
+
+            {/* Lista de clubes / Ranking */}
+            <div className="columnaCentroHome">
+                <ClubList
+                    currentClubId={clubInfo?.id}
+                    clubes={listaClubes}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
+                    onInviteClick={(club) => {
+                        setClubAInvitar(club);
+                        setIsModalInvitarOpen(true);
+                    }}
+                />
+            </div>
+
+            <div className="columnaDerechaHome">
+                <LeaguesList
+                    ligas={listaLigas}
+                    currentClubId={clubInfo?.id}
+                    onUnirseClick={handleUnirseLigaClick}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
+                />
             </div>
 
             {/* Modal para mostrar el detalle de un comportamiento */}
@@ -529,27 +551,6 @@ export default function HomeContainer() {
                 jugadores={jugadores}
                 comportamientos={comportamientos}
             />
-
-            {/* Lista de clubes / Ranking */}
-            <div className="home-center-column">
-                <ClubList
-                    clubes={listaClubes}
-                    clubSeleccionadoId={clubInfo?.id}
-                    onSelectClub={(clubSeleccionado) => console.log(clubSeleccionado)}
-                    cantidadJugadores={jugadores ? jugadores.length : 0}
-                    onInviteClick={(club) => {
-                        setClubAInvitar(club);
-                        setIsModalInvitarOpen(true);
-                    }}
-                />
-
-                <LeaguesList
-                    ligas={listaLigas}
-                    currentClubId={clubInfo?.id}
-                    onUnirseClick={handleUnirseLigaClick}
-                    cantidadJugadores={jugadores ? jugadores.length : 0}
-                />
-            </div>
         </div>
     );
 }
