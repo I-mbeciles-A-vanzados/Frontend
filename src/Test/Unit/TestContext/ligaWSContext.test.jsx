@@ -156,6 +156,45 @@ describe('LigaWSProv y useLigaWSContext', () => {
       ]);
     });
 
+    it('actualiza la lista de ligaClubes al recibir el evento "club_abandono""', () => {
+      const { result } = renderHook(
+        () => ({
+          wsContext: useLigaWSContext(),
+          ligaContext: useLigaContext(),
+        }),
+        { wrapper }
+      );
+
+      act(() => {
+        result.current.wsContext.conectarLiga('456');
+      });
+
+      // Se agregan 2 clubes a la lista
+      act(() => {
+        if (eventListeners['union']) {
+          eventListeners['union']({ nuevo_club_id: 10, nuevo_club_nombre: 'Boca', avatar: 'boca.png' });
+          eventListeners['union']({ nuevo_club_id: 20, nuevo_club_nombre: 'River', avatar: 'river.png' });
+        }
+      });
+
+      expect(result.current.ligaContext.ligaClubes).toHaveLength(2);
+
+      // Se emite la salida del club con ID 10
+      act(() => {
+        if (eventListeners['club_abandono']) {
+          eventListeners['club_abandono']({ club_abandono_id: 10 });
+        }
+      });
+
+      expect(result.current.ligaContext.ligaClubes).toEqual([
+        {
+          id: 20,
+          nombre: 'River',
+          avatar: 'river.png',
+        },
+      ]);
+    });
+
     it('redirige a /lobby/liga al recibir el evento "liga_iniciada"', () => {
       const { result } = renderHook(() => useLigaWSContext(), { wrapper });
 
