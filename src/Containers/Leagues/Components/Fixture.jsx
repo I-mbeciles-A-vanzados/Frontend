@@ -7,7 +7,7 @@ import "./../../../Styles/LeagueLobby/Fixture.css";
     Componente que renderiza el fixture de la liga, agrupado por fecha.
     Recibe el fixture del backend, que incluye nombre y escudo de cada club.
 */
-export default function Fixture({ fixture }) {
+export default function Fixture({ fixture, clubId }) {
     const navigate = useNavigate();
     const { setPartidoId } = useFutGameContext();
 
@@ -58,8 +58,11 @@ export default function Fixture({ fixture }) {
                                         : partido.estado}
                                 </span>
 
-                                {/* Botón para ver el partido */}
-                                {partido.estado == "JUGANDO" && (
+                                {/* Botón para ver el partido; si el club del usuario juega, dice "Volver al partido" */}
+                                {partido.estado == "JUGANDO" && (() => {
+                                    const participa = [partido.club_creador_id, partido.club_invitado_id]
+                                        .some((id) => String(id) === String(clubId));
+                                    return (
                                     <button
                                         type="button"
                                         className="fixture-boton-ver"
@@ -70,9 +73,10 @@ export default function Fixture({ fixture }) {
                                             navigate(`/partido/${partido.partido_id}`);
                                         }}
                                     >
-                                        Ver partido
+                                        {participa ? "Volver al partido" : "Ver partido"}
                                     </button>
-                                )}
+                                    );
+                                })()}
                             </div>
                             {renderClub(partido.club_invitado_nombre, partido.club_invitado_avatar)}
                         </div>
