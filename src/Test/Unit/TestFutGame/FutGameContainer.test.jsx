@@ -66,6 +66,14 @@ describe('FutGameContainer: fin de partido', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
   });
 
+  it('el botón de un amistoso abandona el partido y vuelve al home', () => {
+    render(<FutGameContainer />);
+    mockFutLayout.onVolver();
+
+    expect(mockNavigate).toHaveBeenCalledWith('/home');
+    expect(mockNavigate).not.toHaveBeenCalledWith('/lobby/liga');
+  });
+
   it('no redirige cuando termina un amistoso', () => {
     mockFutGame.datosFinPartido = { resultado: 'victoria', goles_club_izq: 2, goles_club_der: 0, ganador: 'Boca' };
 
