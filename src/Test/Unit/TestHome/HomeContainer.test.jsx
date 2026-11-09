@@ -38,6 +38,8 @@ vi.mock('../../../Services/HttpService.js', () => ({
         })),
         crearJugador: vi.fn().mockImplementation(() => Promise.resolve({ id: 10, nombre: 'Nuevo Jugador' })),
         crearPartidoAmistoso: vi.fn().mockImplementation(() => Promise.resolve({ amistoso_id: 99 })),
+        obtenerAmistososPendientes: vi.fn().mockImplementation(() => Promise.resolve({ enviadas: [], recibidas: [] })),
+        rechazarInvitacion: vi.fn().mockImplementation(() => Promise.resolve({ mensaje: 'Invitación rechazada' })),
         crearLiga: vi.fn().mockImplementation(() => Promise.resolve({ liga_id: 99, nombre: 'Liga Test' })),
         obtenerLigas: vi.fn().mockImplementation(() => Promise.resolve([])),
         unirseLiga: vi.fn().mockImplementation(() => Promise.resolve({ ok: true })),
@@ -133,6 +135,9 @@ beforeEach(() => {
     HttpService.obtenerLigas.mockImplementation(() => Promise.resolve([
         { liga_id: 10, nombre_liga: 'Liga Master', es_privada: false, cant_clubes: 2, max_clubes: 8 }
     ]));
+
+    HttpService.obtenerAmistososPendientes.mockImplementation(() => Promise.resolve({ enviadas: [], recibidas: [] }));
+    HttpService.rechazarInvitacion.mockImplementation(() => Promise.resolve({ mensaje: 'Invitación rechazada' }));
 });
 
 /*
@@ -735,7 +740,95 @@ describe('HomeContainer', () => {
     });
 });
 
-      
+/*
+  ========== TEST: AMISTOSOS PENDIENTES ==========
+*/
+describe('Amistosos pendientes', () => {
+    const pendientesMock = {
+        enviadas: [
+            {
+                amistoso_id: 6,
+                tipo: 'AMISTOSO',
+                estado: 'PENDIENTE',
+                club_creador: { club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' },
+                club_invitado: { club_id: 20, nombre: 'Independiente', avatar: 'independiente.png' },
+            },
+        ],
+        recibidas: [
+            {
+                amistoso_id: 7,
+                tipo: 'AMISTOSO',
+                estado: 'PENDIENTE',
+                club_creador: { club_id: 30, nombre: 'Racing Club', avatar: 'racing.png' },
+                club_invitado: { club_id: 1, nombre: 'Belgrano', avatar: 'belgrano.png' },
+            },
+        ],
+    };
+
+    it('consulta los amistosos pendientes del club y muestra enviadas y recibidas', async () => {
+        HttpService.obtenerAmistososPendientes.mockResolvedValue(pendientesMock);
+
+        renderHome();
+
+        await waitFor(() => {
+            expect(HttpService.obtenerAmistososPendientes).toHaveBeenCalledWith(1, 'mock-token');
+            expect(screen.getByText('Racing Club')).toBeInTheDocument();
+            expect(screen.getByText('Independiente')).toBeInTheDocument();
+        });
+
+        expect(screen.getByAltText('Racing Club')).toHaveAttribute('src', 'racing.png');
+        expect(screen.getByAltText('Independiente')).toHaveAttribute('src', 'independiente.png');
+        expect(screen.getByText('Invitación en espera')).toBeInTheDocument();
+    });
+
+    it('muestra los textos por defecto cuando no hay amistosos pendientes', async () => {
+        renderHome();
+
+        await waitFor(() => expect(HttpService.obtenerAmistososPendientes).toHaveBeenCalled());
+
+        expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();
+        expect(screen.getByText('No has enviado invitaciones.')).toBeInTheDocument();
+    });
+
+    it('rechaza una invitación cargada desde el endpoint usando su amistoso_id y la quita de la lista', async () => {
+        HttpService.obtenerAmistososPendientes.mockResolvedValue(pendientesMock);
+
+        renderHome();
+
+        await waitFor(() => expect(screen.getByText('Racing Club')).toBeInTheDocument());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Rechazar' }));
+
+        await waitFor(() => {
+            expect(HttpService.rechazarInvitacion).toHaveBeenCalledWith(7, 'mock-token');
+            expect(screen.queryByText('Racing Club')).not.toBeInTheDocument();
+        });
+    });
+
+    it('si falla la consulta registra el error y el resto de la pantalla se sigue cargando', async () => {
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        HttpService.obtenerAmistososPendientes.mockRejectedValue({ response: { status: 404 } });
+
+        renderHome();
+
+        await waitFor(() => {
+            expect(consoleSpy).toHaveBeenCalledWith(
+                'Error al obtener los amistosos pendientes',
+                expect.anything()
+            );
+        });
+
+        // El resto de los datos iniciales se cargan igual
+        await waitFor(() => {
+            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+            expect(screen.getByText('Talleres')).toBeInTheDocument();
+        });
+        expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();
+        expect(screen.getByText('No has enviado invitaciones.')).toBeInTheDocument();
+        consoleSpy.mockRestore();
+    });
+});
+
 /*
   ========== TEST: UNIRSE A UNA LIGA ==========
 */

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import InvitationList from '../../../Containers/Home/Components/InvitationList.jsx';
 
 describe('InvitationList', () => {
@@ -51,5 +51,66 @@ describe('InvitationList', () => {
 
         // River no tiene avatar
         expect(screen.queryByAltText('River Plate')).not.toBeInTheDocument();
+    });
+
+    it('renderiza las invitaciones con la estructura del endpoint de amistosos pendientes', () => {
+        const recibidasMock = [
+            {
+                amistoso_id: 5,
+                tipo: 'AMISTOSO',
+                estado: 'PENDIENTE',
+                club_creador: { club_id: 30, nombre: 'Racing Club', avatar: 'racing.png' },
+                club_invitado: { club_id: 1, nombre: 'Mi Club', avatar: 'mi.png' },
+            },
+        ];
+        const enviadasMock = [
+            {
+                amistoso_id: 6,
+                tipo: 'AMISTOSO',
+                estado: 'PENDIENTE',
+                club_creador: { club_id: 1, nombre: 'Mi Club', avatar: 'mi.png' },
+                club_invitado: { club_id: 20, nombre: 'Independiente', avatar: 'independiente.png' },
+            },
+        ];
+
+        render(<InvitationList invitacionesRecibidas={recibidasMock} invitacionesEnviadas={enviadasMock} />);
+
+        // Recibidas: se muestra el club creador
+        expect(screen.getByText('Racing Club')).toBeInTheDocument();
+        expect(screen.getByAltText('Racing Club')).toHaveAttribute('src', 'racing.png');
+
+        // Enviadas: se muestra el club invitado
+        expect(screen.getByText('Independiente')).toBeInTheDocument();
+        expect(screen.getByAltText('Independiente')).toHaveAttribute('src', 'independiente.png');
+        expect(screen.getByText('Invitación en espera')).toBeInTheDocument();
+
+        // El club propio no se muestra como rival
+        expect(screen.queryByText('Mi Club')).not.toBeInTheDocument();
+    });
+
+    it('al rechazar y aceptar una invitación del endpoint usa su amistoso_id', () => {
+        const alRechazar = vi.fn();
+        const alAceptar = vi.fn();
+        const invitacion = {
+            amistoso_id: 5,
+            estado: 'PENDIENTE',
+            club_creador: { club_id: 30, nombre: 'Racing Club', avatar: 'racing.png' },
+            club_invitado: { club_id: 1, nombre: 'Mi Club', avatar: 'mi.png' },
+        };
+
+        render(
+            <InvitationList
+                invitacionesRecibidas={[invitacion]}
+                invitacionesEnviadas={[]}
+                alRechazar={alRechazar}
+                alAceptar={alAceptar}
+            />
+        );
+
+        fireEvent.click(screen.getByText('Rechazar'));
+        expect(alRechazar).toHaveBeenCalledWith(5);
+
+        fireEvent.click(screen.getByText('Aceptar'));
+        expect(alAceptar).toHaveBeenCalledWith(invitacion);
     });
 });

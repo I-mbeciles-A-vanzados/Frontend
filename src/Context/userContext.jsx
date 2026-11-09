@@ -110,7 +110,7 @@ export const UserContextProv = ({ children }) => {
     }, [listaClubesInvitados]);
 
     useEffect(() => {
-        if (Array.isArray(listaClubesInvitados)) {
+        if (Array.isArray(listaInvitacionesRecibidas)) {
             sessionStorage.setItem("listaInvitacionesRecibidas", JSON.stringify(listaInvitacionesRecibidas));
         }
     }, [listaInvitacionesRecibidas]);

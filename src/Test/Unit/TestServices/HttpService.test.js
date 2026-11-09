@@ -636,6 +636,44 @@ describe('HttpService.aceptarInvitacion', () => {
   });
 });
 
+describe('HttpService.obtenerAmistososPendientes', () => {
+  it('llama a GET /amistosos/:clubId/pendientes enviando el token y retorna enviadas y recibidas', async () => {
+    const token = 'fake-token-pendientes';
+    const clubId = 10;
+    const respuestaMock = {
+      enviadas: [
+        {
+          amistoso_id: 1,
+          tipo: 'AMISTOSO',
+          estado: 'PENDIENTE',
+          club_creador: { club_id: 10, nombre: 'Mi Club', avatar: 'mi.png' },
+          club_invitado: { club_id: 20, nombre: 'Rival', avatar: 'rival.png' },
+        },
+      ],
+      recibidas: [],
+    };
+
+    mockGet.mockResolvedValue({ data: respuestaMock });
+
+    const result = await HttpService.obtenerAmistososPendientes(clubId, token);
+
+    expect(mockGet).toHaveBeenCalledWith(
+      `/amistosos/${clubId}/pendientes`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    expect(result).toEqual(respuestaMock);
+  });
+
+  it.each([403, 404])('propaga el error si el servidor responde %s', async (status) => {
+    const errorMock = { response: { status } };
+    mockGet.mockRejectedValue(errorMock);
+
+    await expect(
+      HttpService.obtenerAmistososPendientes(10, 'fake-token-pendientes')
+    ).rejects.toEqual(errorMock);
+  });
+});
+
 describe('HttpService.modificarComportamientoPartido', () => {
   it('hace PUT a /partidos/{id}/cambiar_comportamiento con jugador y comportamiento', async () => {
     const respuestaMock = { jugador_id: 5, comportamiento_id: 3 };

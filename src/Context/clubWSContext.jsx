@@ -110,7 +110,7 @@ export const ClubWSProv = ({ children }) => {
                     const prevLista = Array.isArray(prev) ? prev : [];
 
                     const yaExiste = prevLista.some(
-                        (inv) => String(inv.partido_id) === String(partido.amistoso_id)
+                        (inv) => String(inv.amistoso_id ?? inv.partido_id) === String(partido.amistoso_id)
                     );
 
                     if (yaExiste) {
