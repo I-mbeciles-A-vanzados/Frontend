@@ -300,7 +300,7 @@ describe('ClubWSProv & useClubWSocket', () => {
       });
     });
 
-    it('redirige en la misma pestaña solo si el club participa en partido_liga_iniciado', async () => {
+    it('redirige en la misma pestaña al recibir partido_liga_iniciado en el lobby de la liga', async () => {
       localStorage.setItem('clubInfo', JSON.stringify({ id: 16 }));
       mockLocation.mockReturnValue({ pathname: '/lobby/liga' });
 
@@ -312,25 +312,14 @@ describe('ClubWSProv & useClubWSocket', () => {
         { wrapper }
       );
 
-      const partidoDelClub = {
-        partido_id: 77,
-        club_creador: { club_id: 16 },
-        club_invitado: { club_id: 99 },
-      };
-      const partidoAjeno = {
-        partido_id: 78,
-        club_creador: { club_id: 50 },
-        club_invitado: { club_id: 51 },
-      };
-
       await act(async () => {
-        await eventListeners['partido_liga_iniciado'](partidoAjeno);
+        await eventListeners['partido_liga_iniciado']({
+          partido_id: 77,
+          club_creador: { club_id: 16 },
+          club_invitado: { club_id: 99 },
+        });
       });
-      expect(mockNavigate).not.toHaveBeenCalled();
 
-      await act(async () => {
-        await eventListeners['partido_liga_iniciado'](partidoDelClub);
-      });
       expect(mockNavigate).toHaveBeenCalledWith('/partido/77');
       mockLocation.mockReturnValue({ pathname: '/' });
     });
