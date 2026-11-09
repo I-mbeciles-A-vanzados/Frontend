@@ -59,12 +59,12 @@ const defaultProps = {
     onCrearLiga: handleCreate,
     setAlineacion: handleSetAlineacion,
     jugadores: [
-        { jugador_id: 1, nombre: 'Messi', dorsal: 10, pacss: { power: 90 } },
-        { jugador_id: 2, nombre: 'De Paul', dorsal: 7, pacss: { power: 85 } },
-        { jugador_id: 3, nombre: 'Otamendi', dorsal: 19, pacss: { power: 80 } },
-        { jugador_id: 4, nombre: 'Dibu', dorsal: 23, pacss: { power: 88 } },
-        { jugador_id: 5, nombre: 'Juliana', dorsal: 9, pacss: { power: 84 } },
-        { jugador_id: 6, nombre: 'Paredes', dorsal: 5, pacss: { power: 82 } },
+        { jugador_id: 1, nombre: 'Messi', dorsal: 10, power: { power: 90 } },
+        { jugador_id: 2, nombre: 'De Paul', dorsal: 7, power: { power: 85 } },
+        { jugador_id: 3, nombre: 'Otamendi', dorsal: 19, power: { power: 80 } },
+        { jugador_id: 4, nombre: 'Dibu', dorsal: 23, power: { power: 88 } },
+        { jugador_id: 5, nombre: 'Juliana', dorsal: 9, power: { power: 84 } },
+        { jugador_id: 6, nombre: 'Paredes', dorsal: 5, power: { power: 82 } },
     ],
     comportamientos: [
         { comportamiento_id: 101, nombre: 'Ataque' },
@@ -222,14 +222,14 @@ describe('ModalLeagueCreate', () => {
         await waitFor(() => {
             expect(handleSetAlineacion).toHaveBeenCalledWith({
                 titulares: [
-                    { jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101, comportamiento_nombre: 'Ataque', pacss: { power: 90 } },
-                    { jugador_id: 2, nombre: 'De Paul', dorsal: 7, comportamiento_id: 102, comportamiento_nombre: 'Defensa', pacss: { power: 85 } },
-                    { jugador_id: 3, nombre: 'Otamendi', dorsal: 19, comportamiento_id: 103, comportamiento_nombre: 'Equilibrado', pacss: { power: 80 } },
+                    { jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101, comportamiento_nombre: 'Ataque', power: { power: 90 } },
+                    { jugador_id: 2, nombre: 'De Paul', dorsal: 7, comportamiento_id: 102, comportamiento_nombre: 'Defensa', power: { power: 85 } },
+                    { jugador_id: 3, nombre: 'Otamendi', dorsal: 19, comportamiento_id: 103, comportamiento_nombre: 'Equilibrado', power: { power: 80 } },
                 ],
                 suplentes: [
-                    { jugador_id: 4, nombre: 'Dibu', dorsal: 23, comportamiento_id: null, comportamiento_nombre: null, pacss: { power: 88 } },
-                    { jugador_id: 5, nombre: 'Juliana', dorsal: 9, comportamiento_id: null, comportamiento_nombre: null, pacss: { power: 84 } },
-                    { jugador_id: 6, nombre: 'Paredes', dorsal: 5, comportamiento_id: null, comportamiento_nombre: null, pacss: { power: 82 } },
+                    { jugador_id: 4, nombre: 'Dibu', dorsal: 23, comportamiento_id: null, comportamiento_nombre: null, power: { power: 88 } },
+                    { jugador_id: 5, nombre: 'Juliana', dorsal: 9, comportamiento_id: null, comportamiento_nombre: null, power: { power: 84 } },
+                    { jugador_id: 6, nombre: 'Paredes', dorsal: 5, comportamiento_id: null, comportamiento_nombre: null, power: { power: 82 } },
                 ],
             });
         });
