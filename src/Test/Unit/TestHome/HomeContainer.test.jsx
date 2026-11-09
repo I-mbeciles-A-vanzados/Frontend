@@ -805,7 +805,7 @@ describe('Amistosos pendientes', () => {
 
         // El resto de los datos iniciales se cargan igual
         await waitFor(() => {
-            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+            expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument();
             expect(screen.getByText('Talleres')).toBeInTheDocument();
         });
         expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();

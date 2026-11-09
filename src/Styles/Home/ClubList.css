@@ -6,7 +6,7 @@
 .sett-club-list-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px;
 
     background-color: #10321b99;
 
@@ -38,7 +38,6 @@
     gap: 10px;
     max-height: 80vh;
     overflow-y: auto;
-    padding-right: 4px;
 }
 
 /* Cajitas de Clubes */
@@ -164,4 +163,21 @@
 .stat-value {
     font-size: 13px;
     font-weight: 700;
+}
+
+.busqueda-club-input {
+  background: var(--shadow);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  padding: 6px 12px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.busqueda-club-input:focus {
+  border-color: var(--fluor-green);
+}
+
+.busqueda-club-input::placeholder {
+  color: #ffffff66;
 }
