@@ -7,7 +7,7 @@ const comportamientos = [
   { comportamiento_id: 2, nombre: 'Defensivo' },
 ];
 
-const jugadoresTitulares = [{ id: 7, dorsal: 9, nombre: 'Juan' }];
+const jugadoresTitulares = [{ id: 7, seleccion_partido_id: 42, dorsal: 9, nombre: 'Juan' }];
 const jugadoresSuplentes = [{ id: 12, dorsal: 11, nombre: 'Carlos' }];
 
 const renderClubInfo = (overrideProps = {}) =>
@@ -44,14 +44,14 @@ describe('1. ClubInfo - cambio de comportamiento', () => {
     expect(container.querySelector('select').value).toBe('2');
   });
 
-  it('1.3 llama a onCambiarComportamiento con el id del jugador y el id numérico elegido', async () => {
+  it('1.3 envía el id de selección del partido aunque difiera del id del jugador', async () => {
     const onCambiarComportamiento = vi.fn().mockResolvedValue({});
     const { container } = renderClubInfo({ onCambiarComportamiento });
 
     fireEvent.change(container.querySelector('select'), { target: { value: '2' } });
 
     await waitFor(() =>
-      expect(onCambiarComportamiento).toHaveBeenCalledWith(7, 2)
+      expect(onCambiarComportamiento).toHaveBeenCalledWith(42, 2)
     );
   });
 

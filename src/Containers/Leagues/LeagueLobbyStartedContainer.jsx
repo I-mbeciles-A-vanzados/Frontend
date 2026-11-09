@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { useLigaContext, useLigaWSContext, useUserContext } from '../../Context/createContext';
 
@@ -19,10 +20,13 @@ const LeagueLobbyStartedContainer = () => {
     ligaId,
     tablaPosiciones,
     estadoLiga,
+    setEstadoLiga,
     campeon,
+    setCampeon,
   } = useLigaContext();
   const { clubInfo, comportamientos } = useUserContext();
   const { fixtureVersion } = useLigaWSContext();
+  const navigate = useNavigate();
 
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [fixture, setFixture] = useState(null);
@@ -31,6 +35,13 @@ const LeagueLobbyStartedContainer = () => {
   const handlerDropdownComportamientos = async () => {
     setDropdownAbierto(!dropdownAbierto)
   }
+
+  // Cierra la pestaña; si el navegador no la cierra (no fue abierta por script), vuelve al Home
+  const handlerVolver = () => {
+    setEstadoLiga(null);
+    setCampeon(null);
+    window.close();
+  };
 
   useEffect(() => {
     /*
@@ -60,6 +71,16 @@ const LeagueLobbyStartedContainer = () => {
         const liga = ligas.find((l) => String(l.liga_id) === String(ligaId));
 
         setNombreLiga(liga?.nombre_liga ?? null);
+
+        // Si la liga terminó mientras el usuario no estaba en el lobby, no recibió el evento: lo reconstruimos
+        if (liga?.estado === "FINALIZADA" && liga.campeon_club_id != null) {
+          const { clubes_liga } = await HttpService.obtenerClubesLiga(token, ligaId);
+          const campeonClub = clubes_liga.find((c) => String(c.id) === String(liga.campeon_club_id));
+          if (campeonClub) {
+            setCampeon({ club_id: campeonClub.id, nombre: campeonClub.nombre, avatar: campeonClub.avatar });
+            setEstadoLiga("FINALIZADA");
+          }
+        }
       } catch (e) {
         console.error("Error al cargar el nombre de la liga", e);
       }
@@ -83,7 +104,7 @@ const LeagueLobbyStartedContainer = () => {
       </div>
 
       {/* Pop up de liga finalizada */}
-      {estadoLiga === "FINALIZADA" && (
+      {estadoLiga === "FINALIZADA" && campeon && (
         <div className="liga-finalizada-overlay">
           <div className="liga-finalizada-modal">
             <h2>Liga Finalizada</h2>
@@ -94,7 +115,7 @@ const LeagueLobbyStartedContainer = () => {
 
             <p>Campeón: {campeon.nombre}</p>
 
-            <button type="button" className="liga-finalizada-boton" onClick={() => { window.close() }}>
+            <button type="button" className="liga-finalizada-boton" onClick={handlerVolver}>
               Volver
             </button>
           </div>
@@ -111,6 +132,7 @@ const LeagueLobbyStartedContainer = () => {
 
           <Fixture
             fixture={fixture}
+            clubId={clubInfo?.id}
           />
         </div>
       </div>

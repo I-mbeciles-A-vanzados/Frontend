@@ -145,6 +145,33 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
             expect(posiciones.jugadores[0]).toEqual({ id: 10, dorsal: 1, x: 160, y: 275, targetX: 160, targetY: 275 });
         });
 
+        it('Evento "inicio_partido" de un snapshot en curso conserva marcador y tiempo transcurrido', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(
+                () => ({
+                    ws: useFutGameWSContext(),
+                    game: useFutGameContext(),
+                }),
+                { wrapper }
+            );
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1, nombre: 'Belgrano', titulares: [], suplentes: [] },
+                    club_derecha: { club_id: 2, nombre: 'Talleres', titulares: [], suplentes: [] },
+                    pelota: [50, 25],
+                    Jugadores: [],
+                    goles_por_club: { '1': 2, '2': 1 },
+                    tiempo_transcurrido: 125.4,
+                });
+            });
+
+            expect(result.current.game.golesPorClub).toEqual({ '1': 2, '2': 1 });
+            expect(result.current.ws.timer.segundosTranscurridos).toBe(125);
+            expect(result.current.ws.timer.tiempoFormateado).toBe('02:05');
+        });
+
         it('Evento "tick": actualiza targetX y targetY de pelota y jugadores existentes', () => {
             sessionStorage.setItem('partidoId', '10');
 
@@ -495,6 +522,105 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
 
             expect(result.current.timer.segundosTranscurridos).toBe(10);
             expect(result.current.timer.tiempoFormateado).toBe('00:10');
+        });
+
+        it('Quien entra durante el entretiempo ve el partido en PAUSADO y no avanza el cronómetro', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'ENTRETIEMPO',
+                    tiempo_transcurrido: 60,
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('PAUSADO');
+
+            act(() => {
+                vi.advanceTimersByTime(5000);
+            });
+
+            expect(result.current.timer.segundosTranscurridos).toBe(60);
+        });
+
+        it('Vuelve a EN_JUEGO al recibir el primer tick después de una pausa', () => {
+            vi.useFakeTimers();
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'ENTRETIEMPO',
+                    tiempo_transcurrido: 60,
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('PAUSADO');
+
+            act(() => {
+                emitEvent('tick', { pelota: [50, 25], Jugadores: [] });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
+        });
+
+        it('Quien entra durante el entretiempo recibe los cambios ya realizados', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            const cambios = [{ sale: 100, entra: 200, club_id: 1, sale_dorsal: 7, entra_dorsal: 12 }];
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'ENTRETIEMPO',
+                    cambios_entretiempo: cambios,
+                });
+            });
+
+            expect(result.current.cambiosEntretiempo).toEqual({ cambios });
+        });
+
+        it('Un inicio_partido en juego no expone cambios de entretiempo', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'JUGANDO',
+                });
+            });
+
+            expect(result.current.cambiosEntretiempo).toBeNull();
+        });
+
+        it('Un inicio_partido en juego deja el estado en EN_JUEGO', () => {
+            sessionStorage.setItem('partidoId', '10');
+
+            const { result } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+            act(() => {
+                emitEvent('inicio_partido', {
+                    club_izquierda: { club_id: 1 },
+                    club_derecha: { club_id: 2 },
+                    estado: 'JUGANDO',
+                });
+            });
+
+            expect(result.current.timer.estadoPartido).toBe('EN_JUEGO');
         });
 
         it('Detiene el timer al recibir "partido_finalizado"', () => {
