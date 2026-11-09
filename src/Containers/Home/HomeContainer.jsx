@@ -446,6 +446,28 @@ export default function HomeContainer() {
                 </button>
             </div>
 
+            {/* Lista de clubes / Ranking */}
+            <div className="columnaCentroHome">
+                <ClubList
+                    currentClubId={clubInfo?.id}
+                    clubes={listaClubes}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
+                    onInviteClick={(club) => {
+                        setClubAInvitar(club);
+                        setIsModalInvitarOpen(true);
+                    }}
+                />
+            </div>
+
+            <div className="columnaDerechaHome">
+                <LeaguesList
+                    ligas={listaLigas}
+                    currentClubId={clubInfo?.id}
+                    onUnirseClick={handleUnirseLigaClick}
+                    cantidadJugadores={jugadores ? jugadores.length : 0}
+                />
+            </div>
+
             {/* Modal para mostrar el detalle de un comportamiento */}
             <ModalBehaviors
                 isOpen={isModalComportamientoOpen}
@@ -513,26 +535,6 @@ export default function HomeContainer() {
                 jugadores={jugadores}
                 comportamientos={comportamientos}
             />
-
-            {/* Lista de clubes / Ranking */}
-            <div className="home-center-column">
-                <ClubList
-                    currentClubId={clubInfo?.id}
-                    clubes={listaClubes}
-                    cantidadJugadores={jugadores ? jugadores.length : 0}
-                    onInviteClick={(club) => {
-                        setClubAInvitar(club);
-                        setIsModalInvitarOpen(true);
-                    }}
-                />
-
-                <LeaguesList
-                    ligas={listaLigas}
-                    currentClubId={clubInfo?.id}
-                    onUnirseClick={handleUnirseLigaClick}
-                    cantidadJugadores={jugadores ? jugadores.length : 0}
-                />
-            </div>
         </div>
     );
 }
