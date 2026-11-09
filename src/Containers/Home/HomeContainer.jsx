@@ -45,7 +45,10 @@ export default function HomeContainer() {
             setLigaId,
             setEsCreador,
             setMinEquipos,
-            setMinEquiposLigaId
+            setMinEquiposLigaId,
+            setTablaPosiciones,
+            setEstadoLiga,
+            setCampeon
     } = useLigaContext();
 
     // Estados para abrir o cerrar los dropdowns
@@ -338,8 +341,40 @@ export default function HomeContainer() {
         }
     }
 
-    // Abre el modal de unirse a una liga con la liga seleccionada
+    /*
+        Un club que ya participa en una liga iniciada vuelve a su lobby sin pasar por el modal ni por unirseLiga.
+        La tabla de posiciones y los partidos en curso los reenvía el backend al conectar los WebSockets.
+    */
+    const handleReingresarLiga = (liga) => {
+        // Se guarda antes de abrir la pestaña para que la nueva la herede
+        sessionStorage.setItem("esCreador", String(liga.creador_id == clubInfo?.id));
+        sessionStorage.setItem("ligaId", String(liga.liga_id));
+        sessionStorage.setItem("minEquipos", String(liga.min_equipos));
+        sessionStorage.setItem("minEquiposLigaId", String(liga.liga_id));
+        // Se descarta el estado que pudo quedar de otra liga
+        sessionStorage.removeItem("tablaPosiciones");
+        sessionStorage.removeItem("estadoLiga");
+        sessionStorage.removeItem("campeon");
+
+        setEsCreador(liga.creador_id == clubInfo?.id);
+        setLigaId(liga.liga_id);
+        setMinEquipos(liga.min_equipos);
+        setMinEquiposLigaId(String(liga.liga_id));
+        setTablaPosiciones([]);
+        setEstadoLiga(null);
+        setCampeon(null);
+
+        // Nueva pestaña del lobby de la liga iniciada
+        window.open('/lobby/liga', '_blank');
+    }
+
+    // Reingresa al lobby si el club ya participa en la liga iniciada, si no abre el modal para unirse
     const handleUnirseLigaClick = (liga) => {
+        if (liga.estado === "INICIADA" && liga.participa) {
+            handleReingresarLiga(liga);
+            return;
+        }
+
         setLigaAUnirse(liga);
         setIsModalUnirseLigaOpen(true);
     }
