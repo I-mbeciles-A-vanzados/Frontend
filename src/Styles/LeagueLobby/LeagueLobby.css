@@ -87,10 +87,20 @@
   transition: all 0.3s ease;
 }
 
-.boton-iniciar-liga {
+.botones-creador-lobby {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 15px;
+  
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+}
+
+.boton-iniciar-liga {
   padding: 14px;
   background-color: #798f2096;
   color: #f6ffd0;
@@ -110,6 +120,23 @@
 .boton-iniciar-liga:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.boton-cancelar-liga {
+  padding: 14px;
+  background-color: #a60505;
+  color: #b9a1a1;
+  border: 1px solid rgb(44, 7, 7);
+  border-radius: 12px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.boton-cancelar-liga:hover {
+  background-color: #d12424;
+  color: #d29d9d;
 }
 
 .modal-acciones {
