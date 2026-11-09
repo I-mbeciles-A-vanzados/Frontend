@@ -110,7 +110,7 @@ export const LigaWSProv = ({ children }) => {
             ligaWSocketService.off('partido_liga_iniciado', handlePartidoLigaIniciado);
             ligaWSocketService.off('fin_partido', handleFinPartido);
             ligaWSocketService.off('liga_finalizada', handleLigaFinalizada);
-            ligaWSocketService.off('liga_cancelada', handleLigaFinalizada);
+            ligaWSocketService.off('liga_cancelada', handleLigaCancelada);
             ligaWSocketService.disconnect();
         };
     }, [

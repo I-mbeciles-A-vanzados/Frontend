@@ -37,6 +37,10 @@ vi.mock('../../../Services/HttpService', () => ({
   },
 }));
 
+beforeEach(() => {
+  mockEsCreador = true;
+});
+
 // Mock del Layout
 vi.mock('./../../../Containers/Leagues/LeagueLobbyLayout', async () => {
   const actual = await vi.importActual('./../../../Containers/Leagues/LeagueLobbyLayout');
@@ -103,6 +107,61 @@ describe('LeagueLobbyContainer', () => {
     expect(
       screen.queryByText('¿Estás seguro que quieres abandonar la liga?')
     ).not.toBeInTheDocument();
+  });
+
+  it('ejecuta HttpService.cancelarLiga correctamente al presionar Cancelar Liga', async () => {
+    HttpService.cancelarLiga.mockResolvedValueOnce({ mensaje: 'liga_cancelada' });
+
+    render(<LeagueLobbyContainer />);
+
+    const botonCancelarLiga = screen.getByRole('button', { name: /cancelar liga/i });
+    fireEvent.click(botonCancelarLiga);
+
+    await waitFor(() => {
+      expect(HttpService.cancelarLiga).toHaveBeenCalledWith('123', 'token');
+    });
+  });
+
+  it('captura el error y muestra el mensaje del servidor si HttpService.cancelarLiga falla', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    HttpService.cancelarLiga.mockRejectedValueOnce({
+      response: { data: { detail: 'Solo el creador puede cancelar la liga' } },
+    });
+
+    render(<LeagueLobbyContainer />);
+
+    const botonCancelarLiga = screen.getByRole('button', { name: /cancelar liga/i });
+    fireEvent.click(botonCancelarLiga);
+
+    await waitFor(() => {
+      expect(HttpService.cancelarLiga).toHaveBeenCalledWith('123', 'token');
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Detalle de error:',
+        'Solo el creador puede cancelar la liga'
+      );
+    });
+
+    consoleSpy.mockRestore();
+  });
+
+  it('captura el error con mensaje por defecto si la respuesta de error no tiene detail', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    HttpService.cancelarLiga.mockRejectedValueOnce(new Error('Network Error'));
+
+    render(<LeagueLobbyContainer />);
+
+    const botonCancelarLiga = screen.getByRole('button', { name: /cancelar liga/i });
+    fireEvent.click(botonCancelarLiga);
+
+    await waitFor(() => {
+      expect(HttpService.cancelarLiga).toHaveBeenCalledWith('123', 'token');
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Detalle de error:',
+        'Error al intentar cancelar la liga:'
+      );
+    });
+
+    consoleSpy.mockRestore();
   });
 
   it('ejecuta abandonarLiga de HttpService y cierra la ventana al confirmar', async () => {

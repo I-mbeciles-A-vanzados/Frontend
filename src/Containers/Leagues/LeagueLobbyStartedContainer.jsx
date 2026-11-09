@@ -23,13 +23,12 @@ const LeagueLobbyStartedContainer = () => {
     campeon,
     setCampeon,
   } = useLigaContext();
-  
   const { clubInfo, comportamientos } = useUserContext();
   const { fixtureVersion } = useLigaWSContext();
 
-  const [nombreLiga, setNombreLiga] = useState("");
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [fixture, setFixture] = useState(null);
+  const [nombreLiga, setNombreLiga] = useState(null);
   
   const handlerDropdownComportamientos = async () => {
     setDropdownAbierto(!dropdownAbierto)
