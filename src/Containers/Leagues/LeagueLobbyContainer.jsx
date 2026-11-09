@@ -27,7 +27,7 @@ const LeagueLobbyContainer = () => {
 
   const { ligaId } = useParams();
   const { conectarLiga } = useLigaWSContext();
-  const { ligaClubes, setLigaClubes } = useLigaContext();
+  const { ligaClubes, setLigaClubes, borrarAlineacionLiga } = useLigaContext();
 
   useEffect(() => {
     if (ligaId) {
@@ -71,6 +71,7 @@ const LeagueLobbyContainer = () => {
       const clubId = clubInfo?.id
 
       await HttpService.abandonarLiga(ligaId, clubId, token);
+      borrarAlineacionLiga(ligaId, clubId);
 
       setModalAbandonarAbierto(false);
       window.close();
