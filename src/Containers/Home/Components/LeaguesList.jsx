@@ -61,7 +61,7 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick, canti
                                     )}
                                 </div>
 
-                                {!(liga.creador_id == currentClubId) && (
+                                {!(liga.creador_id == currentClubId) && liga.estado === "ABIERTA" && (
                                     <div className="sett-liga-unirse">
                                         <button
                                             type="button"
