@@ -21,7 +21,8 @@ const LeagueLobbyLayout = ({
   esCreador,
   iniciarLigaClick,
   puedeIniciar,
-  cancelarLigaClick
+  cancelarLigaClick,
+  nombreLiga
 }) => {
 
   return (
@@ -58,6 +59,7 @@ const LeagueLobbyLayout = ({
         />
       </div>
       <div className="lado-derecho">
+        <h1 className="liga-nombre">{nombreLiga}</h1>
         <ClubsLigaList
           clubesLiga = {ligaClubes}
           isLigaIniciada = {false}

@@ -10,6 +10,10 @@ export const LigaContextProv = ({ children }) => {
             return raw;
     });
 
+    const [nombreLiga, setNombreLiga] = useState(() => {
+        return sessionStorage.getItem("nombreLiga")
+    });
+
     const [esCreador, setEsCreador] = useState(() => {
         const raw = sessionStorage.getItem("esCreador");
         return raw === "true";
@@ -145,6 +149,7 @@ export const LigaContextProv = ({ children }) => {
         <LigaContext.Provider
             value={{
                 ligaId, setLigaId,
+                nombreLiga, setNombreLiga,
                 esCreador, setEsCreador,
                 minEquipos, setMinEquipos,
                 minEquiposLigaId, setMinEquiposLigaId,

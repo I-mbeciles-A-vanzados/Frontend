@@ -67,6 +67,11 @@ export const LigaWSProv = ({ children }) => {
             setTablaPosiciones(data.clasificacion);
         };
 
+        const handleLigaCancelada = () => {
+            window.close();
+            setLigaId(null);
+        }
+
         // Suscripción a eventos si es necesario
         ligaWSocketService.on('union', handleClubUnido);
         ligaWSocketService.on('partido_inicio', handleInicioSimulacion);
@@ -80,6 +85,9 @@ export const LigaWSProv = ({ children }) => {
         ligaWSocketService.on('fin_partido', handleFinPartido);
         ligaWSocketService.on('liga_finalizada', handleLigaFinalizada);
 
+        // Suscripción a liga cancelada
+        ligaWSocketService.on('liga_cancelada', handleLigaCancelada);
+
         // Conectamos el WebSocket
         ligaWSocketService.connect(`ws/ligas/${ligaId}`);
 
@@ -88,7 +96,6 @@ export const LigaWSProv = ({ children }) => {
             ligaWSocketService.off('union', handleClubUnido);
             ligaWSocketService.off('partido_inicio', handleInicioSimulacion);
             ligaWSocketService.off('partido_finalizado', handleFinSimulacion);
-            ligaWSocketService.disconnect();
             ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.off('inicio_fecha', handleInicioFecha);
             ligaWSocketService.off('fin_partido', handleFinPartido);
