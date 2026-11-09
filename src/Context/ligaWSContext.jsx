@@ -43,12 +43,20 @@ export const LigaWSProv = ({ children }) => {
         const handleFinSimulacion = () => setPartidoEnCurso(false);
 
         const handleLigaIniciada = (data) => {
+            // Solo reaccionamos a la liga que esta pestaña está mostrando
+            if (String(data.liga_id) !== String(ligaId)) return;
+
             setTablaPosiciones(data.clasificacion);
             navigate('/lobby/liga');
         }
 
         const handleInicioFecha = (data) => {
             setFechaActual(data.numero_fecha);
+            setFixtureVersion((v) => v + 1);
+        };
+
+        // Este evento indica que un partido de liga ha comenzado
+        const handlePartidoLigaIniciado = () => {
             setFixtureVersion((v) => v + 1);
         };
 
@@ -82,6 +90,7 @@ export const LigaWSProv = ({ children }) => {
 
         // Suscripción a eventos de la liga iniciada
         ligaWSocketService.on('inicio_fecha', handleInicioFecha);
+        ligaWSocketService.on('partido_liga_iniciado', handlePartidoLigaIniciado);
         ligaWSocketService.on('fin_partido', handleFinPartido);
         ligaWSocketService.on('liga_finalizada', handleLigaFinalizada);
 
@@ -98,6 +107,7 @@ export const LigaWSProv = ({ children }) => {
             ligaWSocketService.off('partido_finalizado', handleFinSimulacion);
             ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.off('inicio_fecha', handleInicioFecha);
+            ligaWSocketService.off('partido_liga_iniciado', handlePartidoLigaIniciado);
             ligaWSocketService.off('fin_partido', handleFinPartido);
             ligaWSocketService.off('liga_finalizada', handleLigaFinalizada);
             ligaWSocketService.disconnect();

@@ -27,7 +27,7 @@ const LeagueLobbyContainer = () => {
   const { conectarLiga } = useLigaWSContext();
   const { ligaClubes, setLigaClubes, ligaId } = useLigaContext();
 
-  const { nombreLiga, setNombreLiga } = useLigaContext();
+  const [nombreLiga, setNombreLiga] = useState("");
 
   useEffect(() => {
     if (ligaId) {

@@ -165,11 +165,25 @@ describe('LigaWSProv y useLigaWSContext', () => {
 
       act(() => {
         if (eventListeners['liga_iniciada']) {
-          eventListeners['liga_iniciada']({ event: 'liga_iniciada' });
+          eventListeners['liga_iniciada']({ event: 'liga_iniciada', liga_id: 456 });
         }
       });
 
       expect(mockNavigate).toHaveBeenCalledWith('/lobby/liga');
+    });
+
+    it('no redirige si "liga_iniciada" corresponde a otra liga', () => {
+      const { result } = renderHook(() => useLigaWSContext(), { wrapper });
+
+      act(() => {
+        result.current.conectarLiga('456');
+      });
+
+      act(() => {
+        eventListeners['liga_iniciada']({ event: 'liga_iniciada', liga_id: 999, clasificacion: [] });
+      });
+
+      expect(mockNavigate).not.toHaveBeenCalled();
     });
 
     it('guarda la clasificación inicial en el contexto al recibir "liga_iniciada"', () => {
@@ -188,7 +202,7 @@ describe('LigaWSProv y useLigaWSContext', () => {
       );
 
       act(() => {
-        eventListeners['liga_iniciada']({ event: 'liga_iniciada', clasificacion });
+        eventListeners['liga_iniciada']({ event: 'liga_iniciada', liga_id: 456, clasificacion });
       });
 
       expect(result.current.ligaContext.tablaPosiciones).toEqual(clasificacion);

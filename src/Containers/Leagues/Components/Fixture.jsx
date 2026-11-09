@@ -1,10 +1,16 @@
+import { useNavigate } from "react-router-dom";
+
+import { useFutGameContext } from "../../../Context/createContext";
 import "./../../../Styles/LeagueLobby/Fixture.css";
 
 /*
     Componente que renderiza el fixture de la liga, agrupado por fecha.
     Recibe el fixture del backend, que incluye nombre y escudo de cada club.
 */
-export default function Fixture({ fixture }) {
+export default function Fixture({ fixture, clubId }) {
+    const navigate = useNavigate();
+    const { setPartidoId } = useFutGameContext();
+
     if (!fixture) return null;
 
     if (fixture.fechas.length === 0) {
@@ -40,13 +46,38 @@ export default function Fixture({ fixture }) {
                     {/* Renderiza cada partido de la fecha */}
                     {fecha.partidos.map((partido) => (
                         <div key={partido.partido_id} className="fixture-partido">
+
+                            {/* Renderiza el club creador */}
                             {renderClub(partido.club_creador_nombre, partido.club_creador_avatar)}
-                            <span className="fixture-estado">
-                                {/* Mostramos el resultado del partido si está finalizado y tiene goles */}
-                                {partido.estado == "FINALIZADO" && partido.goles_club_creador != null
-                                    ? `${partido.goles_club_creador} - ${partido.goles_club_invitado}`
-                                    : partido.estado}
-                            </span>
+
+                            <div className="fixture-centro">
+                                <span className="fixture-estado">
+                                    {/* Mostramos el resultado del partido si está finalizado y tiene goles */}
+                                    {partido.estado == "FINALIZADO" && partido.goles_club_creador != null
+                                        ? `${partido.goles_club_creador} - ${partido.goles_club_invitado}`
+                                        : partido.estado}
+                                </span>
+
+                                {/* Botón para ver el partido; si el club del usuario juega, dice "Volver al partido" */}
+                                {partido.estado == "JUGANDO" && (() => {
+                                    const participa = [partido.club_creador_id, partido.club_invitado_id]
+                                        .some((id) => String(id) === String(clubId));
+                                    return (
+                                    <button
+                                        type="button"
+                                        className="fixture-boton-ver"
+                                        onClick={async () => {
+                                            // Guardamos el partidoId y ligaId en sessionStorage
+                                            sessionStorage.setItem("partidoLiga", JSON.stringify({ partidoId: partido.partido_id, ligaId: fixture.liga_id }));
+                                            await setPartidoId(partido.partido_id);
+                                            navigate(`/partido/${partido.partido_id}`);
+                                        }}
+                                    >
+                                        {participa ? "Volver al partido" : "Ver partido"}
+                                    </button>
+                                    );
+                                })()}
+                            </div>
                             {renderClub(partido.club_invitado_nombre, partido.club_invitado_avatar)}
                         </div>
                     ))}

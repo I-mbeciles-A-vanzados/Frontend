@@ -85,3 +85,20 @@
     font-size: 0.85rem;
     white-space: nowrap;
 }
+/* Centro del partido: estado y botón "Ver partido" */
+.fixture-centro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.fixture-boton-ver {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--yellow);
+    background: transparent;
+    color: var(--yellow-text);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
