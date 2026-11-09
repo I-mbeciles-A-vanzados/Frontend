@@ -5,15 +5,9 @@ import "../../../Styles/Home/LeaguesList.css";
     Componente que renderiza la lista de ligas existentes.
 */
 const ESTADO_ABIERTA = "ABIERTA";
-const ESTADOS_INICIADA = ["INICIADA", "EN CURSO"];
+const ESTADO_INICIADA = "INICIADA";
 
-export default function LeaguesList({ 
-    ligas,
-    currentClubId,
-    onUnirseClick,
-    cantidadJugadores,
-    ligasDondeParticipa = [] 
-}) {
+export default function LeaguesList({ ligas, currentClubId, onUnirseClick, cantidadJugadores }) {
     const [ligasSeleccionadasIds, setLigasSeleccionadasIds] = useState([]);
 
     return (
@@ -33,8 +27,7 @@ export default function LeaguesList({
                         // Liga abierta: se puede unir cualquier club que no sea el creador
                         const puedeUnirse = liga.estado === ESTADO_ABIERTA && liga.creador_id != currentClubId;
                         // Liga iniciada: solo pueden volver a entrar los clubes que ya pertenecen a ella
-                        const puedeReingresar = ESTADOS_INICIADA.includes(liga.estado)
-                            && ligasDondeParticipa.includes(liga.liga_id);
+                        const puedeReingresar = liga.estado === ESTADO_INICIADA && liga.participa;
 
                         return (
                             <div
