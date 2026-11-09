@@ -56,31 +56,38 @@ export default function ModalLeagueJoin({
 
         const titulares = selection.titularesIds.map((id) => {
             const jId = Number(id);
-            const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+            const infoJugador = jugadores?.find((j) => Number(j.id ?? j.jugador_id) === jId);
             const cId = selection.comportamientosSeleccionados[id]?.comportamiento_id;
-            const infoComp = comportamientos?.find((c) => Number(c.comportamiento_id) === cId);
-
+            const infoComp = comportamientos?.find((c) => Number(c.comportamiento_id ?? c.id) === cId);
             return {
                 jugador_id: jId,
-                nombre: infoJugador?.nombre,
+                nombre: infoJugador?.nombre_jugador ?? infoJugador?.nombre,
                 dorsal: infoJugador?.dorsal,
                 comportamiento_id: cId,
                 comportamiento_nombre: infoComp?.nombre,
-                pacss: infoJugador?.pacss
+                power: infoJugador?.power,
+                agility: infoJugador?.agility,
+                control: infoJugador?.control,
+                speed: infoJugador?.speed,
+                strength: infoJugador?.strength
             };
         });
         
         const suplentes = selection.suplentesIds.map((id) => {
             const jId = Number(id);
-            const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
+            const infoJugador = jugadores?.find((j) => Number(j.id ?? j.jugador_id) === jId);
 
             return {
                 jugador_id: jId,
-                nombre: infoJugador?.nombre,
+                nombre: infoJugador?.nombre_jugador ?? infoJugador?.nombre,
                 dorsal: infoJugador?.dorsal,
                 comportamiento_id: null,
                 comportamiento_nombre: null,
-                pacss: infoJugador?.pacss
+                power: infoJugador?.power,
+                agility: infoJugador?.agility,
+                control: infoJugador?.control,
+                speed: infoJugador?.speed,
+                strength: infoJugador?.strength
             };
         });
 

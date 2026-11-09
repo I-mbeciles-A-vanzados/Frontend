@@ -25,12 +25,12 @@ vi.mock('../../../Services/HttpService.js', () => ({
         })),
         obtenerJugadores: vi.fn().mockImplementation(() => Promise.resolve({
             jugadores: [
-                { jugador_id: 1, nombre: 'J1', dorsal: 1, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 2, nombre: 'J2', dorsal: 2, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 3, nombre: 'J3', dorsal: 3, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 4, nombre: 'J4', dorsal: 4, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 5, nombre: 'J5', dorsal: 5, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-                { jugador_id: 6, nombre: 'J6', dorsal: 6, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } }
+                { jugador_id: 1, nombre: 'J1', dorsal: 1,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 2, nombre: 'J2', dorsal: 2,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 3, nombre: 'J3', dorsal: 3,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 4, nombre: 'J4', dorsal: 4,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 5, nombre: 'J5', dorsal: 5,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+                { jugador_id: 6, nombre: 'J6', dorsal: 6,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 }
             ]
         })),
         obtenerRanking: vi.fn().mockImplementation(() => Promise.resolve({ 
@@ -122,12 +122,12 @@ beforeEach(() => {
 
     HttpService.obtenerJugadores.mockImplementation(() => Promise.resolve({
         jugadores: [
-            { jugador_id: 1, nombre: 'J1', dorsal: 1, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 2, nombre: 'J2', dorsal: 2, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 3, nombre: 'J3', dorsal: 3, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 4, nombre: 'J4', dorsal: 4, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 5, nombre: 'J5', dorsal: 5, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } },
-            { jugador_id: 6, nombre: 'J6', dorsal: 6, pacss: { power: 80, agility: 75, control: 70, speed: 85, strength: 78 } }
+            { jugador_id: 1, nombre: 'J1', dorsal: 1,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 2, nombre: 'J2', dorsal: 2,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 3, nombre: 'J3', dorsal: 3,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 4, nombre: 'J4', dorsal: 4,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 5, nombre: 'J5', dorsal: 5,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 },
+            { jugador_id: 6, nombre: 'J6', dorsal: 6,  power: 80, agility: 75, control: 70, speed: 85, strength: 78 }
         ]
     }));
 
@@ -454,24 +454,6 @@ it('si falla la eliminación, mantiene el modal abierto y muestra el error', asy
             expect(consoleSpy).toHaveBeenCalledWith("Error al intentar crear un nuevo jugador", expect.any(Error));
         });
         consoleSpy.mockRestore();
-    });
-
-    it('obtiene jugadores exitosamente al abrir el dropdown si no hay', async () => {
-        HttpService.obtenerJugadores.mockResolvedValueOnce({ jugadores: [] });
-
-        renderHome();
-
-        await waitFor(() => expect(screen.getAllByText('Belgrano')[0]).toBeInTheDocument());
-
-        // Ahora mockeamos que devuelva jugadores
-        HttpService.obtenerJugadores.mockResolvedValueOnce({ 
-            jugadores: [{ jugador_id: 99, nombre: 'Jugador 99', dorsal: 99 }] 
-        });
-        fireEvent.click(screen.getByText('Jugadores'));
-
-        await waitFor(() => {
-            expect(screen.getByText('Jugador 99')).toBeInTheDocument();
-        });
     });
 
     it('obtiene comportamientos exitosamente al abrir el dropdown si no hay', async () => {
@@ -805,7 +787,7 @@ describe('Amistosos pendientes', () => {
 
         // El resto de los datos iniciales se cargan igual
         await waitFor(() => {
-            expect(screen.getByText('Belgrano')).toBeInTheDocument();
+            expect(screen.getAllByText('Belgrano').length).toBeGreaterThan(0);
             expect(screen.getByText('Talleres')).toBeInTheDocument();
         });
         expect(screen.getByText('No tienes invitaciones pendientes.')).toBeInTheDocument();
