@@ -6,7 +6,7 @@
 .sett-liga-list-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px;
 
     background-color: var(--yellow2transp);
 
@@ -27,7 +27,7 @@
     font-size: 1.3rem;
     text-align: center;
     letter-spacing: 0.5px;
-    margin: 0 0 8px 0;
+    margin: 0 0 12px 0;
 }
 
 /* Lista interna */
@@ -37,7 +37,6 @@
     gap: 10px;
     max-height: 80vh;
     overflow-y: auto;
-    padding-right: 4px;
 }
 
 /* Cajitas de ligas */
@@ -166,4 +165,25 @@
     box-shadow: none;
 }
 
-/* ///Botón unirse/// */
+/* BUSCADOR POR NOMBRE */
+.contenedor-busqueda {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.busqueda-liga-input {
+  background: var(--shadow);
+  border: 1px solid var(--yellow2);
+  border-radius: 6px;
+  padding: 6px 12px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.busqueda-liga-input:focus {
+  border-color: var(--yellow);
+}
+
+.busqueda-liga-input::placeholder {
+  color: #ffffff66;
+}
