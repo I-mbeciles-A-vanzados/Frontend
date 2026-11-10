@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LigaContext } from "./createContext";
 
 export const LigaContextProv = ({ children }) => {
@@ -140,6 +140,31 @@ export const LigaContextProv = ({ children }) => {
         sessionStorage.setItem("partidoEnCurso", String(partidoEnCurso));
     }, [partidoEnCurso]);
 
+    /*
+        La alineación de cada club en cada liga se guarda también en localStorage para poder recuperarla
+        al reingresar desde otra pestaña o sesión, ya que el backend no tiene un endpoint para consultarla.
+    */
+    /*
+        Se memoizan para que las referencias sean estables entre renders:
+        así pueden usarse como dependencias de un useEffect sin provocar ejecuciones infinitas.
+    */
+    const guardarAlineacionLiga = useCallback((idLiga, idClub, alineacionLiga) => {
+        localStorage.setItem(`alineacion_${idLiga}_${idClub}`, JSON.stringify(alineacionLiga));
+    }, []);
+
+    const cargarAlineacionLiga = useCallback((idLiga, idClub) => {
+        try {
+            const raw = localStorage.getItem(`alineacion_${idLiga}_${idClub}`);
+            return raw ? JSON.parse(raw) : null;
+        } catch (error) {
+            console.warn("Error al leer la alineación de la liga de localStorage:", error);
+            return null;
+        }
+    }, []);
+
+    const borrarAlineacionLiga = useCallback((idLiga, idClub) => {
+        localStorage.removeItem(`alineacion_${idLiga}_${idClub}`);
+    }, []);
 
     return (
         <LigaContext.Provider
@@ -149,6 +174,7 @@ export const LigaContextProv = ({ children }) => {
                 minEquipos, setMinEquipos,
                 minEquiposLigaId, setMinEquiposLigaId,
                 alineacion, setAlineacion,
+                guardarAlineacionLiga, cargarAlineacionLiga, borrarAlineacionLiga,
                 ligaClubes, setLigaClubes,
                 tablaPosiciones, setTablaPosiciones,
                 estadoLiga, setEstadoLiga,

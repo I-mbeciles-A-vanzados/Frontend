@@ -27,7 +27,7 @@ const LeagueLobbyContainer = () => {
 
   const { ligaIdParams } = useParams();
   const { conectarLiga } = useLigaWSContext();
-  const { ligaClubes, setLigaClubes, ligaId } = useLigaContext();
+  const { ligaClubes, setLigaClubes, ligaId, borrarAlineacionLiga } = useLigaContext();
 
   const [nombreLiga, setNombreLiga] = useState("");
 
@@ -60,9 +60,12 @@ const LeagueLobbyContainer = () => {
 
   useEffect(() => {
     const cargarNombreLiga = async () => {
+      // El listado de ligas se pide por club, sin club no hay nada que consultar
+      if (!clubInfo?.id) return;
+
       try {
         const token = localStorage.getItem("token");
-        const ligas = await HttpService.obtenerLigas(token);
+        const ligas = await HttpService.obtenerLigas(clubInfo.id, token);
         const liga = ligas.find((l) => String(l.liga_id) === String(ligaId));
 
         setNombreLiga(liga?.nombre_liga ?? null);
@@ -72,7 +75,7 @@ const LeagueLobbyContainer = () => {
     };
 
     cargarNombreLiga();
-  }, [ligaId]);
+  }, [ligaId, clubInfo?.id]);
 
   console.log("nombre de la liga en lobby:", nombreLiga);
 
@@ -91,6 +94,7 @@ const LeagueLobbyContainer = () => {
       const clubId = clubInfo?.id
 
       await HttpService.abandonarLiga(ligaIdParams, clubId, token);
+      borrarAlineacionLiga(ligaIdParams, clubId);
 
       setModalAbandonarAbierto(false);
       window.close();

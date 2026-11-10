@@ -4,8 +4,10 @@ import "../../../Styles/Home/LeaguesList.css";
 /*
     Componente que renderiza la lista de ligas existentes.
 */
-export default function LeaguesList({ ligas, currentClubId, onUnirseClick, cantidadJugadores }) {
+const ESTADO_ABIERTA = "ABIERTA";
+const ESTADO_INICIADA = "INICIADA";
 
+export default function LeaguesList({ ligas, currentClubId, onUnirseClick, cantidadJugadores }) {
     const [ligasSeleccionadasIds, setLigasSeleccionadasIds] = useState([]);
     const [busqueda, setBusqueda] = useState("");
 
@@ -47,6 +49,11 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick, canti
                     ligasFiltradas.map((liga) => {
                         const isSelected = ligasSeleccionadasIds.includes(liga.liga_id);
                         const isCreador = liga.creador_id === currentClubId;
+
+                        // Liga abierta: se puede unir cualquier club que no sea el creador
+                        const puedeUnirse = liga.estado === ESTADO_ABIERTA && liga.creador_id != currentClubId;
+                        // Liga iniciada: solo pueden volver a entrar los clubes que ya pertenecen a ella
+                        const puedeReingresar = liga.estado === ESTADO_INICIADA && liga.participa;
 
                         return (
                             <div
@@ -99,12 +106,12 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick, canti
                                         </span>
                                     )}
 
-                                    {!isCreador && liga.estado === "ABIERTA" && (
+                                    {(puedeUnirse || puedeReingresar) && (
                                         <div className="sett-liga-unirse">
                                             <button
                                                 type="button"
                                                 className="btn-unirse"
-                                                disabled={cantidadJugadores < 6}
+                                                disabled={puedeUnirse && cantidadJugadores < 6}
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     onUnirseClick(liga);

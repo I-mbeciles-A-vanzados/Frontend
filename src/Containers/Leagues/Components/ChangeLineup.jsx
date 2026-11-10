@@ -1,10 +1,10 @@
 import { useState } from "react";
-import PlayersSelect from "./../../Home/Components/PlayersSelect.jsx";
-import HttpService from "../../../Services/HttpService.js";
 import { useLigaContext, useUserContext } from "../../../Context/createContext.jsx";
+import HttpService from "../../../Services/HttpService.js";
+import PlayersSelect from "./../../Home/Components/PlayersSelect.jsx";
 
 const CambiarAlineacion = ({ isOpen, onClose }) => {
-  const { ligaId, alineacion, setAlineacion, partidoEnCurso  } = useLigaContext();
+  const { ligaId, alineacion, setAlineacion, guardarAlineacionLiga, partidoEnCurso  } = useLigaContext();
   const { clubInfo, comportamientos, token, jugadores } = useUserContext();
 
   const [seleccionar, setSeleccionar] = useState({
@@ -55,7 +55,7 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
         datos, 
         token
       );
-      
+
     const nuevosTitulares = seleccionar.titularesIds.map((id) => {
       const jId = Number(id);
       const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
@@ -71,7 +71,7 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
         pacss: infoJugador?.pacss
       };
     });
-        
+
     const nuevosSuplentes = seleccionar.suplentesIds.map((id) => {
       const jId = Number(id);
       const infoJugador = jugadores?.find((j) => Number(j.jugador_id) === jId);
@@ -87,10 +87,13 @@ const CambiarAlineacion = ({ isOpen, onClose }) => {
       };
     });
 
-    setAlineacion({
+    const alineacionNueva = {
       titulares: nuevosTitulares,
       suplentes: nuevosSuplentes
-    });
+    };
+
+    setAlineacion(alineacionNueva);
+    guardarAlineacionLiga(ligaId, clubId, alineacionNueva);
 
       onClose();
     }

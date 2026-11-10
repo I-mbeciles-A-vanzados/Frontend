@@ -5,13 +5,13 @@ import { useLigaContext, useLigaWSContext, useUserContext } from '../../Context/
 import HttpService from "../../Services/HttpService";
 import TarjetaClub from "./Components/ClubCard.jsx";
 import Fixture from "./Components/Fixture";
-import PrevisualizacionAlineacion from "./Components/LineupPreview.jsx"
 import LeagueTable from "./Components/LeagueTable";
+import PrevisualizacionAlineacion from "./Components/LineupPreview.jsx";
 
 import "./../../Styles/LeagueLobby/ClubCard.css";
 import "./../../Styles/LeagueLobby/LeagueLobby.css";
-import "./../../Styles/LeagueLobby/LineupPreview.css";
 import "./../../Styles/LeagueLobby/LigaFinalizada.css";
+import "./../../Styles/LeagueLobby/LineupPreview.css";
 
 const LeagueLobbyStartedContainer = () => {
 
@@ -22,6 +22,9 @@ const LeagueLobbyStartedContainer = () => {
     setEstadoLiga,
     campeon,
     setCampeon,
+    setAlineacion,
+    cargarAlineacionLiga,
+    borrarAlineacionLiga,
   } = useLigaContext();
   const { clubInfo, comportamientos } = useUserContext();
   const { fixtureVersion } = useLigaWSContext();
@@ -29,7 +32,7 @@ const LeagueLobbyStartedContainer = () => {
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
   const [fixture, setFixture] = useState(null);
   const [nombreLiga, setNombreLiga] = useState(null);
-  
+
   const handlerDropdownComportamientos = async () => {
     setDropdownAbierto(!dropdownAbierto)
   }
@@ -38,8 +41,19 @@ const LeagueLobbyStartedContainer = () => {
   const handlerVolver = () => {
     setEstadoLiga(null);
     setCampeon(null);
+    borrarAlineacionLiga(ligaId, clubInfo?.id);
     window.close();
   };
+
+  // Al reingresar se recupera la alineación guardada de este club en esta liga
+  useEffect(() => {
+    if (!ligaId || !clubInfo?.id) return;
+
+    const alineacionGuardada = cargarAlineacionLiga(ligaId, clubInfo.id);
+    if (alineacionGuardada) {
+      setAlineacion(alineacionGuardada);
+    }
+  }, [ligaId, clubInfo?.id, cargarAlineacionLiga, setAlineacion]);
 
   useEffect(() => {
     /*
@@ -63,9 +77,12 @@ const LeagueLobbyStartedContainer = () => {
 
   useEffect(() => {
     const cargarNombreLiga = async () => {
+      // El listado de ligas se pide por club, sin club no hay nada que consultar
+      if (!clubInfo?.id) return;
+
       try {
         const token = localStorage.getItem("token");
-        const ligas = await HttpService.obtenerLigas(token);
+        const ligas = await HttpService.obtenerLigas(clubInfo.id, token);
         const liga = ligas.find((l) => String(l.liga_id) === String(ligaId));
 
         setNombreLiga(liga?.nombre_liga ?? null);
@@ -85,7 +102,7 @@ const LeagueLobbyStartedContainer = () => {
     };
 
     cargarNombreLiga();
-  }, [ligaId]);
+  }, [ligaId, clubInfo?.id]);
 
   return (
     <div className="fondo-lobby-liga">

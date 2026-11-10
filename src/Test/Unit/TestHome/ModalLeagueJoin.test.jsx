@@ -98,12 +98,14 @@ const renderModal = (props = {}) => render(
 
 describe('ModalLeagueJoin', () => {
     const mockSetAlineacion = vi.fn();
+    const mockGuardarAlineacion = vi.fn();
 
     beforeEach(() => {
         vi.clearAllMocks();
         state.formValido = true;
         vi.mocked(useLigaContext).mockReturnValue({
             setAlineacion: mockSetAlineacion,
+            guardarAlineacionLiga: mockGuardarAlineacion,
         });
     });
 
@@ -156,6 +158,28 @@ describe('ModalLeagueJoin', () => {
             expect(mockSetAlineacion).toHaveBeenCalledWith(alineacionEsperadaContext);
             expect(onCloseMock).toHaveBeenCalledTimes(1);
         });
+    });
+
+    it('Guarda la alineación de este club en la liga una vez que se unió con éxito', async () => {
+        renderModal({ liga: ligaPublica });
+
+        fireEvent.click(screen.getByRole('button', { name: /Aceptar/i }));
+
+        await waitFor(() => {
+            expect(mockGuardarAlineacion).toHaveBeenCalledTimes(1);
+            expect(mockGuardarAlineacion).toHaveBeenCalledWith(1, 7, alineacionEsperadaContext);
+        });
+    });
+
+    it('No guarda la alineación si unirse a la liga falla', async () => {
+        const onUnirseMock = vi.fn().mockRejectedValue({ response: { status: 409 } });
+
+        renderModal({ liga: ligaPublica, onUnirse: onUnirseMock });
+
+        fireEvent.click(screen.getByRole('button', { name: /Aceptar/i }));
+
+        await screen.findByRole('alert');
+        expect(mockGuardarAlineacion).not.toHaveBeenCalled();
     });
 
     it('Liga privada: exige contraseña y la incluye en la solicitud', async () => {

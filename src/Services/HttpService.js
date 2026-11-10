@@ -78,9 +78,10 @@ const crearLiga = async (ligaData, token) => {
   return res.data
 }
 
-const obtenerLigas = async (token) => {
+// Devuelve todas las ligas
+const obtenerLigas = async (clubId, token) => {
   const ligas = await api.get(
-    "/ligas",
+    `/club/${clubId}/ligas`,
     {
       headers: {
         Authorization: `Bearer ${token}`
