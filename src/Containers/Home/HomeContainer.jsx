@@ -470,6 +470,10 @@ export default function HomeContainer() {
         cargarDatosIniciales()
     }, [])
 
+    const handleAbrirGuia = () => {
+        window.open("/guia_comportamiento", "_blank", "noopener,noreferrer");
+    };
+
     return (
         <div className="HomeContainer">
             <div className="columnaIzquierdaHome">
@@ -509,6 +513,11 @@ export default function HomeContainer() {
                     aria-expanded={isModalCrearLigaOpen}
                 >
                     Crear Liga
+                </button>
+
+                <button type="button" className="btn-guia" onClick={handleAbrirGuia}>
+                    <span>📖</span>
+                    <span>VER GUÍA DE COMPORTAMIENTO</span>
                 </button>
             </div>
 
