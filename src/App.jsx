@@ -12,6 +12,7 @@ import Authentication from "./Pages/Auth";
 import FutGame from "./Pages/FutGame";
 import LeagueLobby from "./Pages/LeagueLobby";
 import LeagueLobbyStarted from "./Pages/LeagueLobbyStarted";
+import BehavioursGuide from "./Pages/BehavioursGuide";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/authentication" replace />} />
           <Route path="/authentication" element={<Authentication />} />
+          <Route path="/guia_comportamiento" element={<BehavioursGuide />} />
 
           {/* Ruta /home */}
           <Route

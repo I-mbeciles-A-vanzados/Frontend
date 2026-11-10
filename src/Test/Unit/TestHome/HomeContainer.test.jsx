@@ -705,6 +705,19 @@ it('si falla la eliminación, mantiene el modal abierto y muestra el error', asy
         });
         consoleSpy.mockRestore();
     });
+
+    it('abre la guía de comportamiento en una pestaña nueva al hacer clic en el botón', async () => {
+        renderHome();
+
+        const botonGuia = await screen.findByRole('button', { name: /ver guía de comportamiento/i });
+        fireEvent.click(botonGuia);
+
+        expect(window.open).toHaveBeenCalledWith(
+            '/guia_comportamiento',
+            '_blank',
+            'noopener,noreferrer'
+        );
+    });
 });
 
 /*
