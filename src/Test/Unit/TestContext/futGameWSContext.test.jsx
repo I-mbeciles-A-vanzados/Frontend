@@ -98,6 +98,42 @@ describe('FutGameWSProv & useFutGameWSContext', () => {
 
 			expect(mockWSService.connect).toHaveBeenCalledWith('ws/partido/10?token=null');
 		});
+
+		it('conecta al WebSocket del partido al navegar a /partido después de setear partidoId en el lobby', () => {
+			vi.mocked(useLocation).mockReturnValue({ pathname: '/lobby/liga' });
+
+			const { result, rerender } = renderHook(
+				() => ({ game: useFutGameContext() }),
+				{ wrapper }
+			);
+
+			// Simula la redirección de liga: primero se actualiza partidoId estando en el lobby
+			act(() => {
+				result.current.game.setPartidoId('77');
+			});
+
+			expect(mockWSService.connect).not.toHaveBeenCalled();
+
+			// Luego cambia la ruta: el efecto debe volver a evaluarse y conectar
+			vi.mocked(useLocation).mockReturnValue({ pathname: '/partido/77' });
+			rerender();
+
+			expect(mockWSService.connect).toHaveBeenCalledWith('ws/partido/77?token=null');
+		});
+
+		it('desconecta el WebSocket del partido al salir de la ruta del partido', () => {
+			vi.mocked(useLocation).mockReturnValue({ pathname: '/partido/10' });
+			sessionStorage.setItem('partidoId', '10');
+
+			const { rerender } = renderHook(() => useFutGameWSContext(), { wrapper });
+
+			expect(mockWSService.connect).toHaveBeenCalledWith('ws/partido/10?token=null');
+
+			vi.mocked(useLocation).mockReturnValue({ pathname: '/lobby/liga' });
+			rerender();
+
+			expect(mockWSService.disconnect).toHaveBeenCalled();
+		});
     });
 
     describe('Manejo de Eventos WebSocket', () => {

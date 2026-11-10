@@ -107,6 +107,12 @@ export const FutGameWSProv = ({ children }) => {
 
     const {token} = useUserContext();
 
+    // La ruta actual es parte de la condición de conexión. Al redirigir desde el lobby
+    // cambia junto con partidoId, por eso también debe formar parte de las dependencias
+    // del efecto que abre el WebSocket del partido.
+    const esRutaPartido = location.pathname.startsWith('/partido') ||
+        location.pathname.startsWith('/prueba_comportamiento');
+
     useEffect(() => {
         let intervalId = null;
 
@@ -122,10 +128,7 @@ export const FutGameWSProv = ({ children }) => {
     }, [estadoPartido]);
 
     useEffect(() => {
-        if (!partidoId ||
-            !(location.pathname.startsWith('/partido') ||
-            location.pathname.startsWith('/prueba_comportamiento'))
-        ) return;
+        if (!partidoId || !esRutaPartido) return;
 
         const handleInicioPartido = (data) => {
             if (!data.club_derecha || !data.club_izquierda) return;
@@ -219,7 +222,7 @@ export const FutGameWSProv = ({ children }) => {
         setEstadoPartido("ESPERANDO");
         setCambiosEntretiempo(null);
         };
-    }, [partidoId, futGameWSocketService]);
+    }, [partidoId, esRutaPartido, token, futGameWSocketService]);
 
     const mins = Math.floor(segundosTranscurridos / 60);
     const segs = Math.floor(segundosTranscurridos % 60);

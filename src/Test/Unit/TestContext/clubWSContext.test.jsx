@@ -178,6 +178,23 @@ describe('ClubWSProv & useClubWSocket', () => {
 
       expect(mockWSService.connect).toHaveBeenCalledWith('ws/16');
     });
+
+    it('conecta al WebSocket del club al navegar de /liga/:id a /lobby/liga', () => {
+      const mockClub = { id: 16, nombre: 'Belgrano' };
+      localStorage.setItem('clubInfo', JSON.stringify(mockClub));
+      mockLocation.mockReturnValue({ pathname: '/liga/1' });
+
+      const { rerender } = renderHook(() => useClubWSocket(), { wrapper });
+
+      // En la pantalla de la liga sin iniciar no se abre el canal del club
+      expect(mockWSService.connect).not.toHaveBeenCalled();
+
+      mockLocation.mockReturnValue({ pathname: '/lobby/liga' });
+      rerender();
+
+      expect(mockWSService.connect).toHaveBeenCalledWith('ws/16');
+      mockLocation.mockReturnValue({ pathname: '/' });
+    });
   });
 
   describe('Manejo de Eventos WebSocket', () => {
