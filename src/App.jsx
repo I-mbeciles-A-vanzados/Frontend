@@ -12,6 +12,7 @@ import Authentication from "./Pages/Auth";
 import FutGame from "./Pages/FutGame";
 import LeagueLobby from "./Pages/LeagueLobby";
 import LeagueLobbyStarted from "./Pages/LeagueLobbyStarted";
+import BehavioursGuide from "./Pages/BehavioursGuide";
 import { useLigaContext, useUserContext } from './Context/createContext';
 
 const RequireToken = () => {
@@ -59,6 +60,7 @@ function App() {
           {/* Rutas Protegidas por Token */}
           <Route element={<RequireToken />}>
             <Route path="/home" element={<Home />} />
+            <Route path="/guia_comportamiento" element={<BehavioursGuide />} />
             <Route path="/partido/:partidoId" element={<FutGame />} />
             <Route path="/prueba_comportamiento" element={<FutGame />} />
             <Route path="/lobby/liga" element={<LeagueLobbyStarted />} />
@@ -77,4 +79,4 @@ function App() {
   );
 }
 
-export default App
+export default App;
