@@ -24,7 +24,7 @@ describe('LeaguesList', () => {
       max_equipos: 6,
       es_privada: true,
       creador_id: 99,
-      estado: 'EN CURSO',
+      estado: 'INICIADA',
     },
   ];
 
@@ -44,7 +44,7 @@ describe('LeaguesList', () => {
     expect(screen.getByText('Liga Pub')).toBeInTheDocument();
     expect(screen.getByText('ABIERTA').closest('.sett-liga-card')).toHaveTextContent('Liga Pub');
     expect(screen.getByText('Liga Priv')).toBeInTheDocument();
-    expect(screen.getByText('EN CURSO').closest('.sett-liga-card')).toHaveTextContent('Liga Priv');
+    expect(screen.getByText('INICIADA').closest('.sett-liga-card')).toHaveTextContent('Liga Priv');
     expect(screen.queryByText(/No hay ligas disponibles/i)).not.toBeInTheDocument();
   });
 
@@ -106,7 +106,7 @@ describe('LeaguesList', () => {
     const ligasPorEstado = [
       { ...mockLigas[0], liga_id: 1, nombre_liga: 'Liga Abierta', estado: 'ABIERTA' },
       { ...mockLigas[0], liga_id: 2, nombre_liga: 'Liga Iniciada', estado: 'INICIADA' },
-      { ...mockLigas[0], liga_id: 3, nombre_liga: 'Liga En Curso', estado: 'EN CURSO' },
+      { ...mockLigas[0], liga_id: 3, nombre_liga: 'Liga Llena', estado: 'LLENA' },
       { ...mockLigas[0], liga_id: 4, nombre_liga: 'Liga Finalizada', estado: 'FINALIZADA' },
     ];
 
@@ -118,10 +118,55 @@ describe('LeaguesList', () => {
     const cardAbierta = screen.getByText('Liga Abierta').closest('.sett-liga-card');
     expect(cardAbierta).toContainElement(botonesUnirse[0]);
 
-    ['Liga Iniciada', 'Liga En Curso', 'Liga Finalizada'].forEach((nombre) => {
+    ['Liga Iniciada', 'Liga Llena', 'Liga Finalizada'].forEach((nombre) => {
       const card = screen.getByText(nombre).closest('.sett-liga-card');
       expect(card.querySelector('button')).toBeNull();
     });
+  });
+
+  it('5c. En ligas iniciadas muestra el botón "Unirse" sólo si el club participa en la liga', () => {
+    const ligasIniciadas = [
+      { ...mockLigas[0], liga_id: 2, nombre_liga: 'Liga Propia', estado: 'INICIADA', participa: true },
+      { ...mockLigas[0], liga_id: 3, nombre_liga: 'Liga Ajena', estado: 'INICIADA', participa: false },
+    ];
+
+    render(<LeaguesList ligas={ligasIniciadas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    expect(screen.getAllByRole('button', { name: /Unirse/i })).toHaveLength(1);
+    expect(screen.getByText('Liga Propia').closest('.sett-liga-card').querySelector('button')).not.toBeNull();
+    expect(screen.getByText('Liga Ajena').closest('.sett-liga-card').querySelector('button')).toBeNull();
+  });
+
+  it('5d. El creador de una liga iniciada ve el botón "Unirse" si participa en ella', () => {
+    const liga = {
+      ...mockLigas[0], liga_id: 2, nombre_liga: 'Liga Creada', creador_id: 1, estado: 'INICIADA', participa: true,
+    };
+
+    render(<LeaguesList ligas={[liga]} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    expect(screen.getByRole('button', { name: /Unirse/i })).toBeInTheDocument();
+  });
+
+  it('5e. No muestra el botón en ligas finalizadas aunque el club participe en ellas', () => {
+    const liga = { ...mockLigas[0], liga_id: 2, nombre_liga: 'Liga Terminada', estado: 'FINALIZADA', participa: true };
+
+    render(<LeaguesList ligas={[liga]} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    expect(screen.queryByRole('button', { name: /Unirse/i })).not.toBeInTheDocument();
+  });
+
+  it('5f. El botón de reingreso no se deshabilita por tener menos de 6 jugadores', () => {
+    const liga = { ...mockLigas[0], liga_id: 2, nombre_liga: 'Liga Propia', estado: 'INICIADA', participa: true };
+
+    render(
+      <LeaguesList ligas={[liga]} currentClubId={1} onUnirseClick={mockOnUnirseClick} cantidadJugadores={3} />
+    );
+
+    const boton = screen.getByRole('button', { name: /Unirse/i });
+    expect(boton).toBeEnabled();
+
+    fireEvent.click(boton);
+    expect(mockOnUnirseClick).toHaveBeenCalledWith(liga);
   });
 
   it('6. Llama a onUnirseClick pasando la liga correspondiente', () => {

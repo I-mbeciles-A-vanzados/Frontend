@@ -942,6 +942,70 @@ describe('Unirse a una liga', () => {
 });
 
 /*
+  ========== TEST: BOTÓN UNIRSE EN LIGAS INICIADAS ==========
+*/
+describe('Botón Unirse en ligas iniciadas', () => {
+
+    const ligaIniciada = (id, nombre, participa) => ({
+        liga_id: id,
+        nombre_liga: nombre,
+        duracion_partido: 10,
+        min_equipos: 4,
+        max_equipos: 10,
+        es_privada: false,
+        creador_id: 99,
+        estado: 'INICIADA',
+        participa,
+    });
+
+    const cardDe = (nombre) => screen.getByText(nombre).closest('.sett-liga-card');
+
+    it('pide las ligas con el id del club y muestra el botón sólo en las iniciadas donde participa', async () => {
+        HttpService.obtenerLigas.mockResolvedValue([
+            ligaIniciada(10, 'Liga Propia', true),
+            ligaIniciada(20, 'Liga Ajena', false),
+        ]);
+
+        renderHome();
+
+        await waitFor(() => expect(cardDe('Liga Propia').querySelector('button')).not.toBeNull());
+        expect(cardDe('Liga Ajena').querySelector('button')).toBeNull();
+        expect(HttpService.obtenerLigas).toHaveBeenCalledWith(1, 'mock-token');
+    });
+
+    it('al hacer click en Unirse reingresa al lobby de la liga sin abrir el modal ni llamar a unirseLiga', async () => {
+        const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+        HttpService.obtenerLigas.mockResolvedValue([ligaIniciada(10, 'Liga Propia', true)]);
+
+        renderHome();
+
+        await waitFor(() => expect(cardDe('Liga Propia').querySelector('button')).not.toBeNull());
+        fireEvent.click(cardDe('Liga Propia').querySelector('button'));
+
+        expect(window.open).toHaveBeenCalledWith('/lobby/liga', '_blank');
+        expect(setItemSpy).toHaveBeenCalledWith('ligaId', '10');
+        expect(setItemSpy).toHaveBeenCalledWith('esCreador', 'false');
+        expect(setItemSpy).toHaveBeenCalledWith('minEquipos', '4');
+        expect(setItemSpy).toHaveBeenCalledWith('minEquiposLigaId', '10');
+        expect(screen.queryByText('Unirse a Liga Propia')).not.toBeInTheDocument();
+        expect(HttpService.unirseLiga).not.toHaveBeenCalled();
+    });
+
+    it('marca esCreador en true al reingresar a una liga iniciada creada por el club', async () => {
+        const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+        HttpService.obtenerLigas.mockResolvedValue([{ ...ligaIniciada(10, 'Liga Creada', true), creador_id: 1 }]);
+
+        renderHome();
+
+        await waitFor(() => expect(cardDe('Liga Creada').querySelector('button')).not.toBeNull());
+        fireEvent.click(cardDe('Liga Creada').querySelector('button'));
+
+        expect(setItemSpy).toHaveBeenCalledWith('esCreador', 'true');
+        expect(window.open).toHaveBeenCalledWith('/lobby/liga', '_blank');
+    });
+});
+
+/*
   ========== TEST: PRUEBA DE COMPORTAMIENTO ==========
 */
 describe('Prueba de comportamiento', () => {

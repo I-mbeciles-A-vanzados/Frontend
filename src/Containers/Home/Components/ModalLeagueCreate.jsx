@@ -15,7 +15,7 @@ export default function ModalLeagueCreate({
     comportamientos = [],
     clubId = null,
 }) {
-    const {setAlineacion} = useLigaContext();
+    const { setAlineacion, guardarAlineacionLiga } = useLigaContext();
 
     const [nombreLiga, setNombreLiga] = useState("");
     const [duracionPartido, setDuracionPartido] = useState("");
@@ -147,16 +147,31 @@ export default function ModalLeagueCreate({
             };
         });
 
-        setAlineacion({
+        const alineacionNueva = {
             titulares: titulares,
             suplentes: suplentes
-        });
+        };
+
+        setAlineacion(alineacionNueva);
 
         if (privada) {
             datosLiga.contrasena = contraseña;
         }
 
-        onCrearLiga(datosLiga);
+        // El id de la liga recién se conoce cuando termina la creación, recién ahí se puede guardar la alineación
+        try {
+            const ligaCreada = await onCrearLiga(datosLiga);
+            if (ligaCreada?.liga_id) {
+                guardarAlineacionLiga(ligaCreada.liga_id, clubId, alineacionNueva);
+            }
+        } catch (error) {
+            // Si la creación falla, el popup queda abierto mostrando el error
+            setMensajeError(
+                error?.response?.data?.detail ||
+                error?.message ||
+                "Error al crear la liga. Intenta nuevamente."
+            );
+        }
     }
 
     function handleCerrar() {

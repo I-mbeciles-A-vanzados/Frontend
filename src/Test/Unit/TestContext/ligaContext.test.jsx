@@ -12,6 +12,7 @@ const wrapper = ({ children }) => <LigaContextProv>{children}</LigaContextProv>;
 describe('LigaContextProv', () => {
     beforeEach(() => {
         sessionStorage.clear();
+        localStorage.clear();
         vi.restoreAllMocks();
     });
 
@@ -241,6 +242,71 @@ describe('LigaContextProv', () => {
 
             expect(sessionStorage.getItem('partidoEnCurso')).toBe('false');
             expect(result.current.partidoEnCurso).toBe(false);
+        });
+    });
+
+    describe('Alineación guardada por liga y club en localStorage', () => {
+        const alineacionEjemplo = {
+            titulares: [{ jugador_id: 1, nombre: 'Messi', dorsal: 10, comportamiento_id: 101 }],
+            suplentes: [{ jugador_id: 2, nombre: 'Dibu', dorsal: 23, comportamiento_id: null }],
+        };
+
+        it('guarda la alineación con la clave alineacion_{ligaId}_{clubId}', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.guardarAlineacionLiga(10, 7, alineacionEjemplo);
+            });
+
+            expect(JSON.parse(localStorage.getItem('alineacion_10_7'))).toEqual(alineacionEjemplo);
+        });
+
+        it('carga la alineación guardada para esa liga y ese club', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.guardarAlineacionLiga(10, 7, alineacionEjemplo);
+            });
+
+            expect(result.current.cargarAlineacionLiga(10, 7)).toEqual(alineacionEjemplo);
+        });
+
+        it('no mezcla alineaciones de otra liga ni de otro club', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.guardarAlineacionLiga(10, 7, alineacionEjemplo);
+            });
+
+            expect(result.current.cargarAlineacionLiga(11, 7)).toBeNull();
+            expect(result.current.cargarAlineacionLiga(10, 8)).toBeNull();
+        });
+
+        it('devuelve null si no hay alineación guardada', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            expect(result.current.cargarAlineacionLiga(10, 7)).toBeNull();
+        });
+
+        it('devuelve null y no lanza si el contenido guardado es un JSON inválido', () => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            localStorage.setItem('alineacion_10_7', '{no es json');
+
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            expect(result.current.cargarAlineacionLiga(10, 7)).toBeNull();
+            expect(warnSpy).toHaveBeenCalled();
+        });
+
+        it('borra la alineación guardada', () => {
+            const { result } = renderHook(() => useLigaContext(), { wrapper });
+
+            act(() => {
+                result.current.guardarAlineacionLiga(10, 7, alineacionEjemplo);
+                result.current.borrarAlineacionLiga(10, 7);
+            });
+
+            expect(localStorage.getItem('alineacion_10_7')).toBeNull();
         });
     });
 });

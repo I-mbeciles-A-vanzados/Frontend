@@ -45,7 +45,10 @@ export default function HomeContainer() {
             setLigaId,
             setEsCreador,
             setMinEquipos,
-            setMinEquiposLigaId
+            setMinEquiposLigaId,
+            setTablaPosiciones,
+            setEstadoLiga,
+            setCampeon
     } = useLigaContext();
 
     // Estados para abrir o cerrar los dropdowns
@@ -347,8 +350,40 @@ export default function HomeContainer() {
         }
     }
 
-    // Abre el modal de unirse a una liga con la liga seleccionada
+    /*
+        Un club que ya participa en una liga iniciada vuelve a su lobby sin pasar por el modal ni por unirseLiga.
+        La tabla de posiciones y los partidos en curso los reenvía el backend al conectar los WebSockets.
+    */
+    const handleReingresarLiga = (liga) => {
+        // Se guarda antes de abrir la pestaña para que la nueva la herede
+        sessionStorage.setItem("esCreador", String(liga.creador_id == clubInfo?.id));
+        sessionStorage.setItem("ligaId", String(liga.liga_id));
+        sessionStorage.setItem("minEquipos", String(liga.min_equipos));
+        sessionStorage.setItem("minEquiposLigaId", String(liga.liga_id));
+        // Se descarta el estado que pudo quedar de otra liga
+        sessionStorage.removeItem("tablaPosiciones");
+        sessionStorage.removeItem("estadoLiga");
+        sessionStorage.removeItem("campeon");
+
+        setEsCreador(liga.creador_id == clubInfo?.id);
+        setLigaId(liga.liga_id);
+        setMinEquipos(liga.min_equipos);
+        setMinEquiposLigaId(String(liga.liga_id));
+        setTablaPosiciones([]);
+        setEstadoLiga(null);
+        setCampeon(null);
+
+        // Nueva pestaña del lobby de la liga iniciada
+        window.open('/lobby/liga', '_blank');
+    }
+
+    // Reingresa al lobby si el club ya participa en la liga iniciada, si no abre el modal para unirse
     const handleUnirseLigaClick = (liga) => {
+        if (liga.estado === "INICIADA" && liga.participa) {
+            handleReingresarLiga(liga);
+            return;
+        }
+
         setLigaAUnirse(liga);
         setIsModalUnirseLigaOpen(true);
     }
@@ -392,9 +427,12 @@ export default function HomeContainer() {
         const cargarDatosIniciales = async () => {
             try {
                 const data = await HttpService.obtenerClub(token)
+                let miClubId = null;
 
+                // Si el usuario tiene un club, lo guardamos en el contexto y traemos sus jugadores y amistosos pendientes
                 if (data && data.clubs && data.clubs.length > 0) {
                     const miClub = data.clubs[0];
+                    miClubId = miClub.club_id;
                     setClubInfo({
                         id: miClub.club_id,
                         nombre: miClub.nombre,
@@ -418,8 +456,11 @@ export default function HomeContainer() {
                 const ranking = await HttpService.obtenerRanking(token);
                 setListaClubes(ranking.clubs);
 
-                const dataListaLigas = await HttpService.obtenerLigas(token);
-                setListaLigas(dataListaLigas);
+                // El listado de ligas depende del club, ya que indica en cuáles participa
+                if (miClubId != null) {
+                    const dataListaLigas = await HttpService.obtenerLigas(miClubId, token);
+                    setListaLigas(dataListaLigas);
+                }
             } catch (e) {
                 console.error("Error al cargar datos iniciales", e)
             }

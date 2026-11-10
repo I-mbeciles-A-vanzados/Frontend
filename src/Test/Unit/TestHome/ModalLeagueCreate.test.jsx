@@ -52,6 +52,7 @@ const fillValidForm = () => {
 const handleClose = vi.fn();
 const handleCreate = vi.fn();
 const handleSetAlineacion = vi.fn();
+const handleGuardarAlineacion = vi.fn();
 
 const defaultProps = {
     isOpen: false,
@@ -91,6 +92,7 @@ describe('ModalLeagueCreate', () => {
         vi.clearAllMocks();
         vi.mocked(useLigaContext).mockReturnValue({
             setAlineacion: handleSetAlineacion,
+            guardarAlineacionLiga: handleGuardarAlineacion,
         });
     });
 
@@ -209,6 +211,38 @@ describe('ModalLeagueCreate', () => {
             expect(handleCreate).toHaveBeenCalledTimes(1);
             expect(screen.getByText('Creación de Liga')).toBeInTheDocument();
         });
+    });
+
+    it('guarda la alineación con el id de la liga creada cuando onCrearLiga devuelve el liga_id', async () => {
+        handleCreate.mockResolvedValueOnce({ liga_id: 123 });
+
+        renderModalLeagueCreate({ isOpen: true });
+
+        fillValidForm();
+        fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
+
+        await waitFor(() => {
+            expect(handleGuardarAlineacion).toHaveBeenCalledTimes(1);
+        });
+
+        const [ligaId, clubId, alineacionGuardada] = handleGuardarAlineacion.mock.calls[0];
+        expect(ligaId).toBe(123);
+        expect(clubId).toBe(7);
+        expect(alineacionGuardada).toEqual(handleSetAlineacion.mock.calls[0][0]);
+    });
+
+    it('no guarda la alineación si la creación no devuelve el id de la liga', async () => {
+        handleCreate.mockResolvedValueOnce(undefined);
+
+        renderModalLeagueCreate({ isOpen: true });
+
+        fillValidForm();
+        fireEvent.click(screen.getByRole('button', { name: /Crear Liga/i }));
+
+        await waitFor(() => {
+            expect(handleCreate).toHaveBeenCalledTimes(1);
+        });
+        expect(handleGuardarAlineacion).not.toHaveBeenCalled();
     });
 
     it('actualiza el contexto de alineación con objetos enriquecidos al crear liga', async () => {

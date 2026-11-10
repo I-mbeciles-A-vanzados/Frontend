@@ -99,7 +99,7 @@ describe('ClubWSProv: actualización de la lista de ligas', () => {
       await waitFor(() => {
         expect(result.current.listaLigas).toEqual(ligasActualizadas);
       });
-      expect(HttpService.obtenerLigas).toHaveBeenCalledWith('token');
+      expect(HttpService.obtenerLigas).toHaveBeenCalledWith(16, 'token');
     }
   );
 

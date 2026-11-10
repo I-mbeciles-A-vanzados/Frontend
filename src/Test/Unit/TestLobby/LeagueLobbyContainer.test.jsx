@@ -4,6 +4,7 @@ import LeagueLobbyContainer from './../../../Containers/Leagues/LeagueLobbyConta
 import HttpService from '../../../Services/HttpService';
 
 const mockConectarLiga = vi.fn();
+const mockBorrarAlineacion = vi.fn();
 
 // Se declara con vi.hoisted para que esté disponible dentro de los vi.mock
 const { mockContextState } = vi.hoisted(() => ({
@@ -30,6 +31,7 @@ vi.mock('../../../Context/createContext', () => ({
         { id: 2, nombre: 'River Plate', avatar: 'river.png' }
     ],
     setLigaClubes: vi.fn(),
+    borrarAlineacionLiga: mockBorrarAlineacion,
     esCreador: mockContextState.esCreador,
     alineacion: { titulares: [], suplentes: [] },
   }),
@@ -127,6 +129,8 @@ describe('LeagueLobbyContainer', () => {
 
     await waitFor(() => {
       expect(HttpService.abandonarLiga).toHaveBeenCalledWith('123', 7, 'token');
+      expect(mockBorrarAlineacion).toHaveBeenCalledWith('123', 7);
+      expect(window.close).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -152,6 +156,7 @@ describe('LeagueLobbyContainer', () => {
         'No puedes abandonar la liga en este estado'
       );
       expect(window.close).not.toHaveBeenCalled();
+      expect(mockBorrarAlineacion).not.toHaveBeenCalled();
     });
 
     consoleSpy.mockRestore();
