@@ -2,8 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LeaguesList from '../../../Containers/Home/Components/LeaguesList';
 
-describe('LeaguesList', () => {
-  const mockOnUnirseClick = vi.fn();
+const mockOnUnirseClick = vi.fn();
 
   const mockLigas = [
     {
@@ -27,7 +26,7 @@ describe('LeaguesList', () => {
       estado: 'INICIADA',
     },
   ];
-
+describe('LeaguesList', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -243,5 +242,51 @@ describe('LeaguesList', () => {
     const cardAjena = screen.getByText('Liga Priv').closest('.sett-liga-card');
     expect(cardAjena).not.toHaveClass('es-creador');
     expect(cardAjena).not.toHaveTextContent(/Tu Liga/i);
+  });
+});
+
+describe('Buscador de ligas', () => {
+  it('9. Renderiza el input de búsqueda correctamente', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+    
+    expect(screen.getByPlaceholderText('Buscar liga...')).toBeInTheDocument();
+  });
+
+  it('10. Filtra la lista de ligas en tiempo real según el texto ingresado', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    const inputBusqueda = screen.getByPlaceholderText('Buscar liga...');
+
+    // Escribimos "Pub" en el buscador
+    fireEvent.change(inputBusqueda, { target: { value: 'Pub' } });
+
+    expect(screen.getByText('Liga Pub')).toBeInTheDocument();
+    expect(screen.queryByText('Liga Priv')).not.toBeInTheDocument();
+  });
+
+  it('11. Muestra el mensaje alternativo cuando ningún elemento coincide con la búsqueda', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    const inputBusqueda = screen.getByPlaceholderText('Buscar liga...');
+
+    fireEvent.change(inputBusqueda, { target: { value: 'Inexistente' } });
+
+    expect(
+      screen.getByText('No se encontraron ligas con el nombre "Inexistente".')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Liga Pub')).not.toBeInTheDocument();
+    expect(screen.queryByText('Liga Priv')).not.toBeInTheDocument();
+  });
+
+  it('12. Filtra correctamente ignorando mayúsculas, minúsculas y espacios en blanco extremos', () => {
+    render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
+
+    const inputBusqueda = screen.getByPlaceholderText('Buscar liga...');
+
+    // Probamos término en minúsculas y con espacios alrededor
+    fireEvent.change(inputBusqueda, { target: { value: '   priv   ' } });
+
+    expect(screen.getByText('Liga Priv')).toBeInTheDocument();
+    expect(screen.queryByText('Liga Pub')).not.toBeInTheDocument();
   });
 });

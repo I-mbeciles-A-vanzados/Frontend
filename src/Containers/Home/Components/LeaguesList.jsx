@@ -9,19 +9,44 @@ const ESTADO_INICIADA = "INICIADA";
 
 export default function LeaguesList({ ligas, currentClubId, onUnirseClick, cantidadJugadores }) {
     const [ligasSeleccionadasIds, setLigasSeleccionadasIds] = useState([]);
+    const [busqueda, setBusqueda] = useState("");
+
+    const ligasFiltradas = (ligas || []).filter((liga) =>
+        liga.nombre_liga?.toLowerCase().includes(busqueda.toLowerCase().trim())
+    );
 
     return (
         <div className="sett-liga-list-container">
             <h2 className="grotesk-font text-sm txt-pgreen title-list">UNIRSE A UNA LIGA</h2>
+
+            {/* Buscador */}
+            <div className="contenedor-busqueda">
+                <input
+                    type="text"
+                    className="busqueda-liga-input outfit-font text-sm txt-white"
+                    placeholder="Buscar liga..."
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                />
+            </div>
+
+            {/* Lista ligas */}
             <div className="sett-liga-list">
                 {ligas.length === 0 ? (
                     <p className="grotesk-font txt-white text-sm"
-                        style={{ textAlign: "center", margin: "auto 0" }}>
+                        style={{ textAlign: "center", margin: "auto 0"
+                    }}>
                         No hay ligas disponibles 😞 ...
                         Pero puedes ser el primero en crearla! 🥳
                     </p>
+                ) : ligasFiltradas.length === 0 ? (
+                    <p className="grotesk-font txt-white text-sm"
+                        style={{ textAlign: "center", margin: "auto 0"
+                    }}>
+                        No se encontraron ligas con el nombre "{busqueda}".
+                    </p>
                 ) : (
-                    ligas.map((liga) => {
+                    ligasFiltradas.map((liga) => {
                         const isSelected = ligasSeleccionadasIds.includes(liga.liga_id);
                         const isCreador = liga.creador_id === currentClubId;
 
