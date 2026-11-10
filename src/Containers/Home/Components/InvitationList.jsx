@@ -1,11 +1,10 @@
-import React from 'react';
 import '../../../Styles/Home/InvitationList.css';
 
-export default function InvitacionesList({ 
+export default function ListaInvitaciones({ 
   invitacionesRecibidas = [], 
   invitacionesEnviadas = [], 
-  onRechazar,
-  onAceptar
+  alRechazar,
+  alAceptar
 }) {
   // Mantenemos retrocompatibilidad si pasas `invitaciones` como las recibidas
   const recibidas = invitacionesRecibidas;
@@ -15,46 +14,48 @@ export default function InvitacionesList({
       {/* INVITACIONES RECIBIDAS */}
       <div className="contenedor-invitaciones">
         <h3>Invitaciones a Amistosos Recibidas</h3>
-        {!recibidas || recibidas.length === 0 ? (
-          <p className="sin-invitaciones">No tienes invitaciones pendientes.</p>
-        ) : (
-          <div className="lista-invitaciones-scroll">
-            {recibidas.map((inv) => {
-              const partidoId = inv.partido_id || inv.id;
-              return (
-                <div key={partidoId} className="tarjeta-invitacion">
-                  <div className="info-invitacion">
-                    {(inv.avatar || inv.club_creador_avatar) && (
-                      <img
-                        src={inv.avatar || inv.club_creador_avatar}
-                        alt={inv.club_desafiante_nombre || inv.club_creador_nombre || 'Logo'}
-                        className="logo-invitacion"
-                      />
-                    )}
-                    <span className="nombre-rival">
-                      {inv.club_desafiante_nombre || inv.desafiante || inv.club_creador_nombre || 'Rival'}
-                    </span>
-                  </div>
-                  <div className="acciones-invitacion">
-                    <button
-                      type="button"
-                      className="boton-aceptar"
-                      onClick={() => onAceptar && onAceptar(inv)}
-                    >
-                      Aceptar
-                    </button>
-                    <button
-                      type="button"
-                      className="boton-rechazar"
-                      onClick={() => onRechazar && onRechazar(partidoId)}
-                    >
-                      Rechazar
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          {!recibidas || recibidas.length === 0 ? (
+            <p className="sin-invitaciones">No tienes invitaciones pendientes.</p>
+             ) : (
+              <div className="lista-invitaciones-scroll">
+                {recibidas.map((inv) => {
+                  const partidoId = inv.amistoso_id ?? inv.partido_id;
+                  const nombreRival = inv.club_creador?.nombre ?? inv.club_creador_nombre;
+                  const avatarRival = inv.club_creador?.avatar ?? inv.club_creador_avatar;
+                  return (
+                    <div key={partidoId} className="tarjeta-invitacion">
+                      <div className="info-invitacion">
+                        {avatarRival && (
+                          <img
+                            src={avatarRival}
+                            alt={nombreRival}
+                            className="logo-invitacion"
+                          />
+                        )}
+                        <span className="nombre-rival">
+                          {nombreRival}
+                        </span>
+                      </div>
+                      <div className="acciones-invitacion">
+                        <button
+                          type="button"
+                          className="boton-aceptar"
+                          onClick={() => alAceptar && alAceptar(inv)}
+                        >
+                          Aceptar
+                        </button>
+                        <button
+                          type="button"
+                          className="boton-rechazar"
+                          onClick={() => alRechazar && alRechazar(partidoId)}
+                        >
+                          Rechazar
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
         )}
       </div>
 
@@ -65,20 +66,22 @@ export default function InvitacionesList({
           <p className="sin-invitaciones">No has enviado invitaciones.</p>
         ) : (
           <div className="lista-invitaciones-scroll">
-            {invitacionesEnviadas.map((inv, index) => {
-              const partidoId = inv.partido_id || inv.id || index;
+            {invitacionesEnviadas.map((inv) => {
+              const partidoId = inv.amistoso_id ?? inv.partido_id;
+              const nombreRival = inv.club_invitado?.nombre ?? inv.nombre;
+              const avatarRival = inv.club_invitado?.avatar ?? inv.avatar;
               return (
                 <div key={partidoId} className="tarjeta-invitacion">
                   <div className="info-invitacion">
-                    {inv.avatar && (
+                    {avatarRival && (
                       <img
-                        src={inv.avatar}
-                        alt={inv.nombre || 'Logo'}
+                        src={avatarRival}
+                        alt={nombreRival || 'Logo'}
                         className="logo-invitacion"
                       />
                     )}
                     <span className="nombre-rival">
-                      {inv.nombre || inv.club_desafiado_nombre || 'Club'}
+                      {nombreRival || 'Club'}
                     </span>
                   </div>
                   <span className="estado-invitacion">

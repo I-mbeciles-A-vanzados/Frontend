@@ -18,7 +18,11 @@
   --red2: #771920;
   --yellow: #afd41c;
   --yellow2: #788f20;
+  --yellow2transp: #798f2057;
+  --yellow2transp2: #798f206a;
+  --yellow-text: #e9f3ae;
   --white: #ecf7eb;
+  --shadow: #00000080;
 }
 /* ==========================================================================
   TEXTOS
@@ -39,18 +43,23 @@
 }
 
 .text-sm { font-size: 0.875rem; }
+.text-sm2 { font-size: 1.01rem; }
 .text-md { font-size: 1.50rem; }
 .text-lg { font-size: 2rem; }
 .text-lg2 { font-size: 2.5rem; }
-.text-xl { font-size: 3rem; }
+.text-xl { font-size: 24px; }
 .text-xxl { font-size: 3.4rem; }
 
 .txt-green { color: var(--green); }
 .txt-red { color: var(--red); }
 .txt-yellow { color: var(--yellow); }
+.txt-yellow2 { color: var(--yellow-text); }
 .txt-white { color: var(--white); }
 .txt-pgreen { color: var(--pant-green); }
 
+.txt-1 { color: #ffee00f0; }
+.txt-2 { color: #c3d6d1f0; }
+.txt-3 { color: #a06020; }
 /* ==========================================================================
    ESTILOS BASE Y RESET
    ========================================================================== */

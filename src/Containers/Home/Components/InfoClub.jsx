@@ -2,9 +2,8 @@ import "../../../Styles/Home/InfoClub.css"
 import Dropdown from "./Dropdown"
 
 /*
-    Componente que muestra la información del club.
-    Recibe "club", "comportamientos", "jugadores" y los props para los dropdowns desde HomeContainer.
-    Si club es null, muestra "Cargando..." mientras se espera la respuesta de la API.
+    Componente que muestra la información del club
+    Llamado desde HomeContainer
 */
 export default function InfoClub({
     club,
@@ -16,16 +15,14 @@ export default function InfoClub({
     handlerDropdownJugadores,
     onComportamientoClick,
     onCrearJugadorClick,
+    onModificarComportamientoClick,
+    onVerComportamientoClick,
+    onCrearComportamientoClick
 }) {
 
     return (
         <div className="InfoClub">
-            {/* Nombre [x] + Logo [x] + Puntos + Jugadores [x] + Comportamientos[x] */}
-
-            {/*
-                Aca se muestra el club con nombre y logo
-                Ver cuando este listo el endpoint como mostrar los datos
-            */}
+            {/* Aca se muestra el club con nombre y logo */}
             {club ? (
                 <>
                     <img src={club.logo} alt={club.nombre} />
@@ -37,22 +34,27 @@ export default function InfoClub({
 
             {/* Dropdown de jugadores */}
             <Dropdown
-                title="Jugadores"
+                titulo="Jugadores"
                 items={jugadores}
                 isOpen={dropdownJugadores}
                 onClickBoton={handlerDropdownJugadores}
                 className="btn-jugadores"
                 onCrearClick={onCrearJugadorClick}
+                isComportamientos={false}
             />
 
             {/* Dropdown de comportamientos */}
             <Dropdown
-                title="Comportamientos"
+                titulo="Comportamientos"
                 items={comportamientos}
                 isOpen={dropdownComportamientos}
                 onClickBoton={handlerDropdownComportamientos}
                 className="btn-comportamientos"
                 onItemClick={onComportamientoClick}
+                onModificarItemClick={onModificarComportamientoClick}
+                onVerComportamientoClick={onVerComportamientoClick}
+                onCrearClick={onCrearComportamientoClick}
+                isComportamientos={true}
             />
         </div>
     )

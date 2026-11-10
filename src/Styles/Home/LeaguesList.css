@@ -1,0 +1,212 @@
+/* =============
+   LISTAR LIGAS
+   =============*/
+
+/* Contenedor principal */
+.sett-liga-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    background-color: var(--yellow2transp);
+
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    width: 600px;
+    padding: 32px;
+    height: 840px;
+
+    box-shadow: 0 25px 50px -12px var(--shadow);
+}
+
+/* Título */
+.sett-liga-list-container .title-list {
+    color: #FFFFFF;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin: 0 0 12px 0;
+}
+
+/* Lista interna */
+.sett-liga-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+/* Cajitas de ligas */
+.sett-liga-card {
+    position: relative;
+    width: 100%;
+    min-height: 60px;
+    height: auto;
+    padding: 14px 18px;
+    border: 1px solid #798f20c5;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    box-sizing: border-box;
+
+    background-color: var(--yellow2transp2);
+    transition: all 0.2s ease;
+}
+
+.sett-liga-card:hover {
+    background-color: #5e7307c8;
+    color: #FFFFFF;
+}
+
+/* Distinción visual para las ligas del creador */
+.sett-liga-card.es-creador {
+    border-color: #eab308;
+    background-color: rgba(234, 179, 8, 0.12);
+}
+
+.sett-liga-card.es-creador:hover {
+    background-color: rgba(234, 179, 8, 0.22);
+}
+
+/* Tooltip personalizado */
+.sett-liga-card[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 8px;
+    left: 18px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #a3e635;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* Mostrar tooltip mediante hover */
+.sett-liga-card[data-tooltip]:hover::after {
+    opacity: 1;
+}
+
+.liga {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.liga-header {
+    display: flex;
+    align-items: center;
+}
+
+/* Badge distintivo de Creador */
+.badge-creador {
+    font-size: 0.70rem;
+    font-weight: 700;
+    color: #facc15;
+    padding: 8px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+}
+
+/* Bloque derecho (Estado + Botón) */
+.sett-liga-derecha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+/* Estados de la liga */
+.liga-estado {
+    font-size: 0.70rem;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+    border: 1px solid #a3e6354d;
+    white-space: nowrap;
+}
+
+.liga-abierta {
+    background-color: #22c55e33;
+    color: #4ade80;
+    border-color: #22c55e;
+}
+
+.liga-en-curso {
+    background-color: #1ea5c633;
+    color: #28e0d7;
+    border-color: #148caa;
+}
+
+.detalles-liga {
+    font-size: 0.95rem;
+    color: #a3e635;
+    padding: 0px 10px;
+}
+
+.txt-privada {
+    color: #840808;
+    padding: 0px 10px;
+}
+
+.txt-publica {
+    color: #011c48;
+    padding: 0px 10px;
+}
+
+/* Botón de unirse */
+.sett-liga-card .sett-liga-unirse {
+    display: flex;
+    align-items: center;
+}
+
+.btn-unirse {
+    background-color: #92eb25;
+    color: #2f3f05;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-unirse:hover:not(:disabled) {
+    background-color: #8cfc03;
+    box-shadow: 0 0 20px #cccc12;
+}
+
+.btn-unirse:disabled {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.35);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* BUSCADOR POR NOMBRE */
+.contenedor-busqueda {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.busqueda-liga-input {
+  background: var(--shadow);
+  border: 1px solid var(--yellow2);
+  border-radius: 6px;
+  padding: 6px 12px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.busqueda-liga-input:focus {
+  border-color: var(--yellow);
+}
+
+.busqueda-liga-input::placeholder {
+  color: #ffffff66;
+}

@@ -11,30 +11,19 @@ body {
     min-height: 100vh;
     box-sizing: border-box;
     background-color: #052310;
-    padding: 32px;
+    padding: 60px;
 
-    /* Layout Flex / Grid para centrado exacto */
     display: grid;
-    grid-template-columns: 320px 1fr 320px; /* Izquierda | Centro | Derecha */
+    grid-template-columns: 320px 1fr 1fr; /* Izquierda | Centro | Derecha */
     gap: 24px;
-    align-items: start;       /* Alinea la parte superior de las columnas */
-    justify-items: center;    /* Centra los elementos dentro de cada columna */
+    justify-items: center;
 }
 
-.home-left-column {
+.columnaIzquierdaHome{
     display: flex;
     flex-direction: column;
-    align-self: stretch; /* Estira la columna a todo el alto del grid */
+    align-items: center;     /* horizontalmente */
 }
-
-/* Fuerza al contenedor del medio a ocupar el centro total */
-.HomeContainer > :nth-child(2) {
-    justify-self: center;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
 /* En pantallas medianas o chicas, pasa a una sola columna centrada */
 @media (max-width: 1024px) {
     .HomeContainer {
@@ -42,4 +31,65 @@ body {
         max-width: 600px;
         margin: 0 auto;
     }
+}
+
+/* =============================================
+   BOTÓN CREAR LIGA — debajo de invitaciones enviadas
+   ============================================= */
+
+.boton-crear-liga {
+    width: 100%;
+    max-width: 313px;
+    margin: 20px auto 0;
+    padding: 14px 0;
+    background-color: #798f2096;
+    color: #f6ffd0;
+    border: 1px solid rgba(0, 255, 102, 0.2);
+    border-radius: 12px;
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.boton-crear-liga:hover:not(:disabled) {
+    background-color: #798f2096;
+    color: #c6ef21;
+    box-shadow: 0 0 15px #c6ef2188;
+}
+
+.boton-crear-liga:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn-guia {
+  width: 100%;
+  padding: 12px 20px;
+  margin-top: 12px;
+  background-color: #798f2096;
+  color: #f6ffd0;
+  border: 1px solid rgba(0, 255, 102, 0.2);
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  border: 1px solid #4e7a22;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.btn-guia:hover {
+  background-color: #4a7520;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
 }

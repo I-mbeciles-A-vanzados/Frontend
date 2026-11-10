@@ -1,0 +1,75 @@
+/* Contenedor principal, igual que el del fixture */
+.tabla-posiciones-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px 24px;
+
+    background-color: var(--yellow2transp);
+    backdrop-filter: blur(12px);
+
+    border-radius: 20px;
+    border: 1px solid var(--yellow);
+
+    margin-top: 24px;
+    width: 100%;
+    max-width: 500px;
+
+    box-sizing: border-box;
+    box-shadow: 0 25px 50px -12px var(--shadow);
+}
+
+/* Título */
+.tabla-posiciones-container .title-list {
+    color: var(--yellow-text);
+    font-family: 'Inter', 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px 0;
+}
+
+/* Tabla: cada fila es una tarjeta, como los partidos del fixture */
+.tabla-posiciones {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    color: var(--yellow-text);
+    font-size: 0.85rem;
+}
+
+.tabla-posiciones th {
+    font-weight: 600;
+    padding: 0 8px 4px;
+    text-align: center;
+}
+
+.tabla-posiciones td {
+    padding: 10px 8px;
+    text-align: center;
+    background-color: var(--yellow2transp2);
+}
+
+.tabla-posiciones td:first-child {
+    border-radius: 12px 0 0 12px;
+}
+
+.tabla-posiciones td:last-child {
+    border-radius: 0 12px 12px 0;
+}
+
+.tabla-posiciones-club {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.tabla-posiciones-logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
+}

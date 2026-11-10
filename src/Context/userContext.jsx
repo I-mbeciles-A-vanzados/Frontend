@@ -21,24 +21,14 @@ export const UserContextProv = ({ children }) => {
         return raw ? JSON.parse(raw) : null;
     });
 
-    const [behaviors, setBehaviors] = useState(() => {
-        const raw = localStorage.getItem("behaviors");
+    const [comportamientos, setComportamientos] = useState(() => {
+        const raw = localStorage.getItem("comportamientos");
         return raw ? JSON.parse(raw) : null;
     });
 
-    const [players, setPlayers] = useState(() => {
-        const raw = localStorage.getItem("players");
+    const [jugadores, setJugadores] = useState(() => {
+        const raw = localStorage.getItem("jugadores");
         return raw ? JSON.parse(raw) : null;
-    });
-
-    const [listaClubes, setListaClubes] = useState(() => {
-        try {
-            const raw = sessionStorage.getItem("listaClubes");
-            return raw ? JSON.parse(raw) : [];
-        } catch (error) {
-            console.warn("Error al leer listaClubes de sessionStorage:", error);
-            return [];
-        }
     });
 
     const [listaClubesInvitados, setListaClubesInvitados] = useState(() => {
@@ -61,6 +51,26 @@ export const UserContextProv = ({ children }) => {
         }
     });
 
+    const [listaClubes, setListaClubes] = useState(() => {
+        try {
+            const raw = sessionStorage.getItem("listaClubes");
+            return raw ? JSON.parse(raw) : [];
+        } catch (error) {
+            console.warn("Error al leer listaClubes de sessionStorage:", error);
+            return [];
+        }
+    });
+
+    const [listaLigas, setListaLigas] = useState(() => {
+        try {
+            const raw = sessionStorage.getItem("listaLigas");
+            return raw ? JSON.parse(raw) : [];
+        } catch (error) {
+            console.warn("Error al leer listaLigas de sessionStorage:", error);
+            return [];
+        }
+    });
+
     useEffect(() => {
         if (token) {
             localStorage.setItem("token", token);
@@ -78,26 +88,20 @@ export const UserContextProv = ({ children }) => {
     }, [clubInfo]);
 
     useEffect(() => {
-        if (behaviors && Object.keys(behaviors).length > 0) {
-            localStorage.setItem("behaviors", JSON.stringify(behaviors));
+        if (comportamientos && Object.keys(comportamientos).length > 0) {
+            localStorage.setItem("comportamientos", JSON.stringify(comportamientos));
         } else {
-            localStorage.removeItem("behaviors");
+            localStorage.removeItem("comportamientos");
         }
-    }, [behaviors]);
+    }, [comportamientos]);
 
     useEffect(() => {
-        if (players && Object.keys(players).length > 0) {
-            localStorage.setItem("players", JSON.stringify(players));
+        if (jugadores && Object.keys(jugadores).length > 0) {
+            localStorage.setItem("jugadores", JSON.stringify(jugadores));
         } else {
-            localStorage.removeItem("players");
+            localStorage.removeItem("jugadores");
         }
-    }, [players]);
-
-    useEffect(() => {
-        if (Array.isArray(listaClubes)) {
-            sessionStorage.setItem("listaClubes", JSON.stringify(listaClubes));
-        }
-    }, [listaClubes]);
+    }, [jugadores]);
 
     useEffect(() => {
         if (Array.isArray(listaClubesInvitados)) {
@@ -106,21 +110,34 @@ export const UserContextProv = ({ children }) => {
     }, [listaClubesInvitados]);
 
     useEffect(() => {
-        if (Array.isArray(listaClubesInvitados)) {
+        if (Array.isArray(listaInvitacionesRecibidas)) {
             sessionStorage.setItem("listaInvitacionesRecibidas", JSON.stringify(listaInvitacionesRecibidas));
         }
     }, [listaInvitacionesRecibidas]);
+
+    useEffect(() => {
+        if (Array.isArray(listaClubes)) {
+            sessionStorage.setItem("listaClubes", JSON.stringify(listaClubes));
+        }
+    }, [listaClubes]);
+
+    useEffect(() => {
+        if (Array.isArray(listaLigas)) {
+            sessionStorage.setItem("listaLigas", JSON.stringify(listaLigas));
+        }
+    }, [listaLigas]);
 
     return (
         <UserContext.Provider
             value={{
                 token, setToken,
                 clubInfo, setClubInfo,
-                behaviors, setBehaviors,
-                players, setPlayers,
-                listaClubes, setListaClubes,
+                comportamientos, setComportamientos,
+                jugadores, setJugadores,
                 listaClubesInvitados, setListaClubesInvitados,
-                listaInvitacionesRecibidas, setListaInvitacionesRecibidas
+                listaInvitacionesRecibidas, setListaInvitacionesRecibidas,
+                listaClubes, setListaClubes,
+                listaLigas, setListaLigas
             }}
         >
             {children}

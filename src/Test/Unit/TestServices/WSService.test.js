@@ -2,14 +2,18 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createWSService } from '../../../Services/WSService.js';
 
 /*
-  * Mock del WebSocket
-    * Con jsdom no implementamos WebSocket reales, si no que simulamos con una clase mock
-    que expone las callbacks (onopen, onmessage, etc.) para dispararlas manualmente.
+  Mock del WebSocket:
+  Mock que expone las callbacks (onopen, onmessage, etc.) para dispararlas manualmente.
 */
 
 class MockWebSocket {
+  onopen = null;
+  onmessage = null;
+  onerror = null;
+  onclose = null;
+
   /* 
-    * Guardamos la URL, ponemos el estado en CONNECTING, y se registra en `lastInstance`
+    Guardamos la URL, ponemos el estado en CONNECTING, y se registra en `lastInstance`
     para que los tests puedan agarrarlo
   */
   constructor(url) {
@@ -47,7 +51,7 @@ class MockWebSocket {
   }
 
   // Simulamos el cierre intencionado
-  close(code, reason) {
+  close() {
     this.closed = true;
     this.readyState = MockWebSocket.CLOSED;
   }
@@ -186,6 +190,14 @@ describe('createWSService - connect', () => {
     ws.connect();
     expect(MockWebSocket.lastInstance.url).toBe('ws://127.0.0.1:8000');
   });
+
+  it('devuelve una promesa que se resuelve con triggerOpen', async () => {
+    const ws = createWSService();
+    const promise = ws.connect();
+    MockWebSocket.lastInstance.triggerOpen();
+
+    await expect(promise).resolves.toBeUndefined();
+  });
 });
 
 describe('createWSService - mensajes entrantes', () => {
@@ -195,7 +207,19 @@ describe('createWSService - mensajes entrantes', () => {
     ws.on('gol', handler);
     ws.connect('ws/partidos/5');
     MockWebSocket.lastInstance.triggerOpen();
-    const msg = { evento: 'gol', anotador: 1 };
+    const msg = { event: 'gol', anotador: 1 };
+    MockWebSocket.lastInstance.triggerMessage(msg);
+
+    expect(handler).toHaveBeenCalledWith(msg);
+  });
+
+  it('emite el evento también cuando el backend envía la clave "evento"', () => {
+    const ws = createWSService();
+    const handler = vi.fn();
+    ws.on('liga_iniciada', handler);
+    ws.connect('ws/ligas/1');
+    MockWebSocket.lastInstance.triggerOpen();
+    const msg = { evento: 'liga_iniciada' };
     MockWebSocket.lastInstance.triggerMessage(msg);
 
     expect(handler).toHaveBeenCalledWith(msg);
@@ -223,14 +247,19 @@ describe('createWSService - mensajes entrantes', () => {
     expect(handler).toHaveBeenCalled();
   });
 
-  it('emite "error" ante un error nativo del socket', () => {
+  it('emite "error" ante un error nativo del socket y rechaza la promesa', async () => {
     const ws = createWSService();
     const handler = vi.fn();
     ws.on('error', handler);
-    ws.connect();
-    MockWebSocket.lastInstance.triggerError(new Error('fallo de red'));
 
-    expect(handler).toHaveBeenCalled();
+    const connectPromise = ws.connect();
+    connectPromise.catch(() => {});
+
+    const err = new Error('fallo de red');
+    MockWebSocket.lastInstance.triggerError(err);
+
+    expect(handler).toHaveBeenCalledWith(err);
+    await expect(connectPromise).rejects.toThrow('fallo de red');
   });
 
   it('enruta correctamente multiples eventos distintos en secuencia', () => {
@@ -242,11 +271,11 @@ describe('createWSService - mensajes entrantes', () => {
     ws.connect('ws/partidos/5');
     MockWebSocket.lastInstance.triggerOpen();
 
-    MockWebSocket.lastInstance.triggerMessage({ evento: 'tick', pelota: [50, 50] });
-    MockWebSocket.lastInstance.triggerMessage({ evento: 'gol', anotador: 2 });
+    MockWebSocket.lastInstance.triggerMessage({ event: 'tick', pelota: [50, 50] });
+    MockWebSocket.lastInstance.triggerMessage({ event: 'gol', anotador: 2 });
 
-    expect(onTick).toHaveBeenCalledWith({ evento: 'tick', pelota: [50, 50] });
-    expect(onGol).toHaveBeenCalledWith({ evento: 'gol', anotador: 2 });
+    expect(onTick).toHaveBeenCalledWith({ event: 'tick', pelota: [50, 50] });
+    expect(onGol).toHaveBeenCalledWith({ event: 'gol', anotador: 2 });
   });
 });
 

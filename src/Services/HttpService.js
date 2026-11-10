@@ -64,13 +64,120 @@ const registrarClub = async (nombreClub, avatar, token) => {
     ========== LIGAS ==========
 */
 
-// Endpoint para crear una liga
-/* Hasta que no sea necesario estara comentado para aumentar el coverage
-const crearLiga = async (ligaData) => {
-  const res = await api.post("/ligas", ligaData)
+// Endpoint para crear una liga. Recibe el objeto ya armado por ModalLeagueCreate
+const crearLiga = async (ligaData, token) => {
+  const res = await api.post(
+    "/Ligas",
+    ligaData,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
   return res.data
 }
-*/
+
+// Devuelve todas las ligas
+const obtenerLigas = async (clubId, token) => {
+  const ligas = await api.get(
+    `/club/${clubId}/ligas`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return ligas.data;
+}
+
+const unirseLiga = async (ligaId, datos, token) => {
+  const res = await api.put(
+    `/Liga/${ligaId}/unirse`,
+    datos,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+}
+
+const abandonarLiga = async (ligaId, clubId, token) => {
+  const res = await api.delete(
+    `/ligas/${ligaId}/${clubId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+}
+
+const obtenerClubesLiga = async (token, ligaId) => {
+  const clubesLiga = await api.get(
+    `/ligas/${ligaId}/clubes`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return clubesLiga.data;
+}
+
+const cambiarAlineacion = async (ligaId, clubId, datosAlineacion, token) => {
+  const response = await api.put(
+    `/liga/${ligaId}/${clubId}/alineacion`,
+    datosAlineacion,
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    }
+  );
+  return response.data;
+}
+  
+const obtenerFixture = async(ligaId, token) => {
+  const res = await api.get(
+    `/ligas/${ligaId}/fixture`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data;
+}
+
+const iniciarLiga = async(ligaId, token) => {
+  const res = await api.put(
+    `/ligas/${ligaId}/iniciar`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data;
+}
+
+const cancelarLiga = async(ligaId, token) => {
+  const res = await api.post(
+    `/ligas/${ligaId}/cancelar`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data;
+}
 
 /*
     ========== CLUB ==========
@@ -106,6 +213,63 @@ const obtenerComportamientos = async (token) => {
   return res.data;
 }
 
+const crearComportamiento = async (nombre, codigo, token) => {
+  const res = await api.post(
+    "/usuario/comportamientos",
+    {
+      nombre_comportamiento: nombre,
+      codigo_python: codigo,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
+const modificarComportamiento = async (comportamientoId, datos, token) => {
+  const res = await api.put(
+    `/usuario/comportamientos/${comportamientoId}`,
+    datos,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
+const eliminarComportamiento = async (comportamientoId, token) => {
+  const res = await api.delete(
+    `/usuario/comportamientos/${comportamientoId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return res.data;
+}
+
+const probarComportamiento = async (token, comportamientoId) => {
+  const res = await api.post(
+    `/usuario/comportamientos/${comportamientoId}/prueba`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data.prueba_id; // se pasa un objeto con prueba_id
+}
+
 /*
     ========== JUGADORES ==========
 */
@@ -123,8 +287,18 @@ const obtenerJugadores = async (club_id, token) => {
   return res.data;
 }
 
+const crearJugador = async (club_id, jugadorData, token) => {
+  // Obtenemos el token del localStorage, si no se pasa como parametro => se busca en el localStorage
+  // typeof localStorage !== "undefined" para que los test unitarios funcionen.
+  const authToken = token || (typeof localStorage !== "undefined" ? localStorage.getItem("token") : null);
+  const config = authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {};
+
+  const res = await api.post(`/club/${club_id}/jugadores`, jugadorData, config);
+  return res.data;
+}
+
 /*
-    ========== PARTIDO AMISTOSO ==========
+    ========== PARTIDO ==========
 */
 
 // Endpoint para crear un partido amistoso
@@ -149,18 +323,41 @@ const crearPartidoAmistoso = async (id_creador, id_invitado, titulares, suplente
   return res.data;
 }
 
-const crearJugador = async (club_id, jugadorData, token) => {
-  // Obtenemos el token del localStorage, si no se pasa como parametro => se busca en el localStorage
-  // typeof localStorage !== "undefined" para que los test unitarios funcionen.
-  const authToken = token || (typeof localStorage !== "undefined" ? localStorage.getItem("token") : null);
-  const config = authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {};
-
-  const res = await api.post(`/club/${club_id}/jugadores`, jugadorData, config);
+// Endpoint para cambiar el comportamiento de un jugador titular durante el partido
+const modificarComportamientoPartido = async (partidoId, jugadorId, idComportamiento, token) => {
+  const res = await api.put(
+    `/partidos/${partidoId}/cambiar_comportamiento`,
+    {
+      jugador: jugadorId,
+      comportamiento: idComportamiento,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
   return res.data;
 }
 
+const pedirCambio = async(token, partidoId, titularId, suplenteId) => {
+  const res = await api.put(
+    `/partidos/${partidoId}/cambio`,
+    {
+      titular: titularId,
+      suplente: suplenteId
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  )
+  return res.data
+}
+
 /*
-    ========== LISTA CLUBES EXISTENTES ==========
+    ========== LISTA CLUBES / RANKINN ==========
 */
 
 const obtenerListaClubes = async (token) => {
@@ -176,31 +373,22 @@ const obtenerListaClubes = async (token) => {
   return res.data;
 }
 
-// Endpoint para crear comportamientos
-/*const crearComportamiento = async (comportamientoData) => {
-  const res = await api.post("/usuario/comportamientos", comportamientoData)
-  return res.data
-}*/
-
-/* 
-    * Creamos un objeto para agrupar todas las funciones del servicio, para luego llamarlas mas facilmente.
-    Por ejemplo, importamos HttpService y despues lo usamos HttpService.crearLiga(data).
-*/
+const obtenerRanking = async (token) => {
+  const ranking = await api.get(
+    `/ranking`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return ranking.data;
+}
 
 /*
     ========== INVITACIONES ==========
 */
-/* // MOCK
-const rechazarInvitacion = async (partidoId, token) => {
-  console.log(`[MOCK] Rechazando partido ID: ${partidoId} con token:`, token);
 
-  // MOCK TEMPORAL: Simula respuesta exitosa sin llamar al servidor backend
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ mensaje: "Invitación rechazada con éxito (MOCK)" });
-    }, 200);
-  })
-}*/
 const rechazarInvitacion = async (partidoId, token) => {
   const res = await api.delete(`/amistoso/${partidoId}/rechazar`, {
     headers: {
@@ -226,21 +414,52 @@ const aceptarInvitacion = async (partidoId, titulares, suplentes, token) => {
   return res.data;
 };
 
+// Endpoint para obtener las invitaciones a amistosos pendientes (enviadas y recibidas) de un club
+const obtenerAmistososPendientes = async (clubId, token) => {
+  const res = await api.get(
+    `/amistosos/${clubId}/pendientes`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+  return res.data;
+};
+
+/*
+    ========== LIGas ==========
+*/
 
 const HttpService = {
   registrarUsuario,
   registrarClub,
   login,
-  //crearLiga,
+  crearLiga,
   obtenerClub,
   obtenerComportamientos,
+  crearComportamiento,
+  modificarComportamiento,
+  eliminarComportamiento,
+  probarComportamiento,
   obtenerJugadores,
-  crearPartidoAmistoso,
   crearJugador,
-  //crearComportamiento,
+  crearPartidoAmistoso,
   rechazarInvitacion,
   aceptarInvitacion,
-  obtenerListaClubes
+  obtenerAmistososPendientes,
+  modificarComportamientoPartido,
+  pedirCambio,
+  obtenerListaClubes,
+  obtenerLigas,
+  obtenerRanking,
+  unirseLiga,
+  obtenerClubesLiga,
+  abandonarLiga,
+  cambiarAlineacion,
+  obtenerFixture,
+  iniciarLiga,
+  cancelarLiga
 }
 
 export default HttpService

@@ -4,7 +4,7 @@ import RegisterForm from '../../../Containers/Auth/Components/RegisterForm.jsx';
 import escudo1 from '../../../Images/Shields/escudo1.png';
 
 describe('RegisterForm', () => {
-  const mockFormInfoValido = {
+  const mockFormularioValido = {
     nombre: 'Carlos',
     email: 'carlos@test.com',
     contrasena: '123456',
@@ -12,7 +12,7 @@ describe('RegisterForm', () => {
     escudoClub: escudo1
   };
 
-  const mockFormInfoInvalido = {
+  const mockFormularioInvalido = {
     nombre: '',
     email: 'email-invalido',
     contrasena: '123', // Menos de 6 caracteres
@@ -20,7 +20,7 @@ describe('RegisterForm', () => {
     escudoClub: escudo1,
   };
 
-  const setFormInfoMock = vi.fn();
+  const setFormularioInfoMock = vi.fn();
   const manejarEnviarFormMock = vi.fn();
 
   beforeEach(() => {
@@ -30,8 +30,8 @@ describe('RegisterForm', () => {
   it('renderiza los campos con la información provista', () => {
     render(
       <RegisterForm
-        formInfo={mockFormInfoValido}
-        setFormInfo={setFormInfoMock}
+        formularioInfo={mockFormularioValido}
+        setFormularioInfo={setFormularioInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={false}
       />
@@ -55,8 +55,22 @@ describe('RegisterForm', () => {
   it('deshabilita el botón si la información del formulario no cumple con las validaciones', () => {
     render(
       <RegisterForm
-        formInfo={mockFormInfoInvalido}
-        setFormInfo={setFormInfoMock}
+        formularioInfo={mockFormularioInvalido}
+        setFormularioInfo={setFormularioInfoMock}
+        manejarEnviarForm={manejarEnviarFormMock}
+        enviando={false}
+      />
+    );
+
+    const botonSubmit = screen.getByRole('button', { name: 'Crear cuenta' });
+    expect(botonSubmit).toBeDisabled();
+  });
+
+  it('deshabilita el botón si no se seleccionó un escudo', () => {
+    render(
+      <RegisterForm
+        formularioInfo={{ ...mockFormularioValido, escudoClub: '' }}
+        setFormularioInfo={setFormularioInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={false}
       />
@@ -69,8 +83,8 @@ describe('RegisterForm', () => {
   it('deshabilita el botón si la información del formulario no tiene propiedades definidas', () => {
     render(
       <RegisterForm
-        formInfo={{}}
-        setFormInfo={setFormInfoMock}
+        formularioInfo={{}}
+        setFormularioInfo={setFormularioInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={false}
       />
@@ -83,8 +97,8 @@ describe('RegisterForm', () => {
   it('deshabilita el botón y muestra "Cargando..." cuando enviando es true', () => {
     render(
       <RegisterForm
-        formInfo={mockFormInfoValido}
-        setFormInfo={setFormInfoMock}
+        formularioInfo={mockFormularioValido}
+        setFormularioInfo={setFormularioInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={true}
       />
@@ -97,8 +111,8 @@ describe('RegisterForm', () => {
   it('llama a setFormInfo con una función para actualizar el valor de los inputs', () => {
     render(
       <RegisterForm
-        formInfo={mockFormInfoValido}
-        setFormInfo={setFormInfoMock}
+        formularioInfo={mockFormularioValido}
+        setFormularioInfo={setFormularioInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={false}
       />
@@ -107,11 +121,11 @@ describe('RegisterForm', () => {
     const inputUsuario = screen.getByLabelText('USUARIO');
     fireEvent.change(inputUsuario, { target: { name: 'nombre', value: 'NuevoNombre' } });
 
-    expect(setFormInfoMock).toHaveBeenCalledTimes(1);
-    expect(typeof setFormInfoMock.mock.calls[0][0]).toBe('function');
+    expect(setFormularioInfoMock).toHaveBeenCalledTimes(1);
+    expect(typeof setFormularioInfoMock.mock.calls[0][0]).toBe('function');
 
-    // Probamos la función de actualización pasada a setFormInfo
-    const updaterFunction = setFormInfoMock.mock.calls[0][0];
+    // Probamos la función de actualización pasada a setFormularioInfo
+    const updaterFunction = setFormularioInfoMock.mock.calls[0][0];
     const estadoPrevio = { nombre: 'Carlos', email: 'carlos@test.com' };
     expect(updaterFunction(estadoPrevio)).toEqual({
       nombre: 'NuevoNombre',
@@ -123,8 +137,8 @@ describe('RegisterForm', () => {
     const setFormInfoMock = vi.fn();
     render(
       <RegisterForm
-        formInfo={mockFormInfoValido}
-        setFormInfo={setFormInfoMock}
+        formularioInfo={mockFormularioValido}
+        setFormularioInfo={setFormularioInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={false}
       />
@@ -133,10 +147,10 @@ describe('RegisterForm', () => {
     const escudos = screen.getAllByAltText(/Escudo/i);
     fireEvent.click(escudos[1]); // Hace clic en la segunda opción
 
-    expect(setFormInfoMock).toHaveBeenCalledTimes(1);
-    expect(typeof setFormInfoMock.mock.calls[0][0]).toBe('function');
+    expect(setFormularioInfoMock).toHaveBeenCalledTimes(1);
+    expect(typeof setFormularioInfoMock.mock.calls[0][0]).toBe('function');
 
-    const updaterFunction = setFormInfoMock.mock.calls[0][0];
+    const updaterFunction = setFormularioInfoMock.mock.calls[0][0];
     const estadoPrevio = { escudoClub: 'escudo1.png' };
     
     // Verifica que se pase la URL correspondiente al escudo clickeado
@@ -146,8 +160,8 @@ describe('RegisterForm', () => {
   it('llama a manejarEnviarForm con los datos del formulario al enviar', () => {
     render(
       <RegisterForm
-        formInfo={mockFormInfoValido}
-        setFormInfo={setFormInfoMock}
+        formularioInfo={mockFormularioValido}
+        setFormularioInfo={setFormularioInfoMock}
         manejarEnviarForm={manejarEnviarFormMock}
         enviando={false}
       />
@@ -157,6 +171,6 @@ describe('RegisterForm', () => {
     fireEvent.click(botonSubmit);
 
     expect(manejarEnviarFormMock).toHaveBeenCalledTimes(1);
-    expect(manejarEnviarFormMock).toHaveBeenCalledWith(mockFormInfoValido);
+    expect(manejarEnviarFormMock).toHaveBeenCalledWith(mockFormularioValido);
   });
 });

@@ -1,0 +1,195 @@
+/* Panel de club */
+.panel-club {
+  height: 100%;
+  border-radius: 12px;
+  padding: 12px;
+  position: relative;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.club-izquierdo {
+  background: linear-gradient(to bottom, #18261b, #101b12, #0a140d);
+  border: 1px solid var(--red2);
+}
+
+.club-derecho {
+  background: linear-gradient(to bottom, #132617, #0d1c11, #08130a);
+  border: 1px solid var(--yellow2);
+}
+
+.encabezado-club {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/*-----------------------
+  JUGADORES Y COMPORTAMIENTOS
+  ----------------------- */
+.tarjeta-jugador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  padding: 4px;
+  padding-top: 8px;
+  padding-right: 16px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.fila-jugador {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.jugador-identificador {
+  flex: 1;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dorsal-circulo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.circulo-izquierdo {
+  background-color: var(--red);
+  color: #ffffff;
+}
+
+.circulo-derecho {
+  background-color: var(--yellow2);
+  color: #000000;
+}
+
+.nombre-jugador {
+  font-size: 0.8rem;
+  text-align: center;
+  padding-top: 10px;
+}
+
+.lado-derecho-jugador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* PACSS */
+.jugador-pacss-partido {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.7rem;
+  color: #ffffff;
+  min-width: 90px;
+}
+
+.jugador-pacss-partido div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.jugador-pacss-partido span {
+  opacity: 0.75;
+}
+
+.selecComportamientos-cambioJugadores {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 8px;
+  width: 100%;
+}
+
+/* Selector de comportamiento */
+.selector-comportamiento {
+  width: 100%;
+  padding: 4px 8px;
+  margin-top: 8px;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(0, 255, 135, 0.3);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/*------------------
+  BOTON CAMBIO Y TAG
+  ------------------ */
+.boton-cambio {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: #00ff87;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.boton-cambio:hover {
+  background: rgba(0, 255, 135, 0.15);
+  border-color: #00ff87;
+}
+
+.acciones-cambio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Estados pendientes */
+.tarjeta-jugador.esperando-salida {
+  border: 1px solid rgba(255, 77, 77, 0.6) !important;
+  background: rgba(255, 77, 77, 0.08) !important;
+}
+
+.tarjeta-jugador.esperando-entrada {
+  border: 1px solid rgba(0, 255, 135, 0.6) !important;
+  background: rgba(0, 255, 135, 0.08) !important;
+}
+
+/* Indicadores */
+.indicador-cambio {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.indicador-salida {
+  background: rgba(230, 57, 70, 0.2);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 107, 107, 0.4);
+}
+
+.indicador-entrada {
+  background: rgba(0, 255, 135, 0.15);
+  color: #00ff87;
+  border: 1px solid rgba(0, 255, 135, 0.4);
+}

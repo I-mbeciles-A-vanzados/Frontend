@@ -255,7 +255,7 @@ describe('Authconainer', () => {
 
     it('muestra error de email registrado cuando status es 400 en registro', async () => {
       const errorRespuesta = {
-        response: { status: 400, data: { detail: 'Ya existe' } },
+        response: { status: 400, data: { detail: 'El email ya se encuentra registrado.' } },
       };
       HttpService.registrarUsuario.mockRejectedValue(errorRespuesta);
       
@@ -268,7 +268,7 @@ describe('Authconainer', () => {
       fireEvent.click(screen.getByText('Simular Registro'));
       
       await waitFor(() => {
-        expect(screen.getByTestId('mensaje-error')).toHaveTextContent('Ya existe');
+        expect(screen.getByTestId('mensaje-error')).toHaveTextContent('El email ya se encuentra registrado.');
       });
     });
   });
