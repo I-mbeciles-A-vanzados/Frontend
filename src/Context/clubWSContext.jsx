@@ -212,8 +212,10 @@ export const ClubWSProv = ({ children }) => {
         clubWSocketService.off('partido_liga_iniciado', handlePartidoLigaIniciado);
         clubWSocketService.disconnect();
         };
-        // 3. Matriz de dependencias fija (evita reconexiones continuas y limpia el error de hooks)
-    }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, setListaLigas, setPartidoEnCurso, navigate]);
+        // 3. La ruta forma parte de las dependencias: el efecto decide si conecta según
+        // la pantalla actual (por ejemplo /liga/:id no conecta, /lobby/liga sí), así que
+        // debe volver a evaluarse al navegar entre ellas.
+    }, [clubId, clubWSocketService, location.pathname, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, setListaLigas, setPartidoEnCurso, navigate]);
 
     return (
         <ClubSocketContext.Provider value={{
