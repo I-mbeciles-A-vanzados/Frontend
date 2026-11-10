@@ -11,7 +11,7 @@ const { mockContextState } = vi.hoisted(() => ({
 }));
 
 vi.mock('react-router-dom', () => ({
-  useParams: () => ({ ligaId: '123' }),
+  useParams: () => ({ ligaIdParams: '123' }),
 }));
 
 vi.mock('../../../Context/createContext', () => ({

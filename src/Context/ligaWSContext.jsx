@@ -39,8 +39,15 @@ export const LigaWSProv = ({ children }) => {
             ]);
         }
 
-        const handleInicioSimulacion = () => setPartidoEnCurso(true);
-        const handleFinSimulacion = () => setPartidoEnCurso(false);
+        const handleClubAbandona = (data) => {
+            if (!data?.club_abandono_id) return;
+
+            setLigaClubes((prevClubes) => 
+                (prevClubes || []).filter(
+                    (club) => club.id !== data?.club_abandono_id
+                )
+            );
+        };
 
         const handleLigaIniciada = (data) => {
             // Solo reaccionamos a la liga que esta pestaña está mostrando
@@ -61,6 +68,7 @@ export const LigaWSProv = ({ children }) => {
         };
 
         const handleFinPartido = (data) => {
+            setPartidoEnCurso(false)
             setTablaPosiciones(data.clasificacion);
             setFixtureVersion((v) => v + 1);
         };
@@ -82,10 +90,7 @@ export const LigaWSProv = ({ children }) => {
 
         // Suscripción a eventos si es necesario
         ligaWSocketService.on('union', handleClubUnido);
-        ligaWSocketService.on('partido_inicio', handleInicioSimulacion);
-        ligaWSocketService.on('partido_finalizado', handleFinSimulacion);
-
-        // Suscripción al evento de liga iniciada
+        ligaWSocketService.on('club_abandono', handleClubAbandona);
         ligaWSocketService.on('liga_iniciada', handleLigaIniciada);
 
         // Suscripción a eventos de la liga iniciada
@@ -103,8 +108,7 @@ export const LigaWSProv = ({ children }) => {
         return () => {
             // Limpieza al desmontar o cambiar de liga
             ligaWSocketService.off('union', handleClubUnido);
-            ligaWSocketService.off('partido_inicio', handleInicioSimulacion);
-            ligaWSocketService.off('partido_finalizado', handleFinSimulacion);
+            ligaWSocketService.off('club_abandono', handleClubUnido);
             ligaWSocketService.off('liga_iniciada', handleLigaIniciada);
             ligaWSocketService.off('inicio_fecha', handleInicioFecha);
             ligaWSocketService.off('partido_liga_iniciado', handlePartidoLigaIniciado);

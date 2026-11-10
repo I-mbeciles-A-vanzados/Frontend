@@ -62,11 +62,21 @@
     color: #FFFFFF;
 }
 
+/* Distinción visual para las ligas del creador */
+.sett-liga-card.es-creador {
+    border-color: #eab308;
+    background-color: rgba(234, 179, 8, 0.12);
+}
+
+.sett-liga-card.es-creador:hover {
+    background-color: rgba(234, 179, 8, 0.22);
+}
+
 /* Tooltip personalizado */
 .sett-liga-card[data-tooltip]::after {
     content: attr(data-tooltip);
     position: absolute;
-    bottom: 4px;
+    bottom: 8px;
     left: 18px;
     font-size: 0.72rem;
     font-weight: 500;
@@ -83,26 +93,44 @@
 .liga {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    flex: 1;
 }
 
 .liga-header {
     display: flex;
     align-items: center;
-    gap: 12px;
+}
+
+/* Badge distintivo de Creador */
+.badge-creador {
+    font-size: 0.70rem;
+    font-weight: 700;
+    color: #facc15;
+    padding: 8px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+}
+
+/* Bloque derecho (Estado + Botón) */
+.sett-liga-derecha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
 }
 
 /* Estados de la liga */
 .liga-estado {
     font-size: 0.70rem;
     text-transform: uppercase;
-    padding: 2px 8px;
+    padding: 4px 10px;
     border-radius: 12px;
     letter-spacing: 0.5px;
     border: 1px solid #a3e6354d;
+    white-space: nowrap;
 }
 
-.liga-abierta{
+.liga-abierta {
     background-color: #22c55e33;
     color: #4ade80;
     border-color: #22c55e;
@@ -114,8 +142,6 @@
     border-color: #148caa;
 }
 
-/* ///Estados de la liga/// */
-
 .detalles-liga {
     font-size: 0.95rem;
     color: #a3e635;
@@ -123,23 +149,19 @@
 }
 
 .txt-privada {
-  color: #840808;
-  padding: 0px 10px;
+    color: #840808;
+    padding: 0px 10px;
 }
 
 .txt-publica {
-  color: #011c48;
-  padding: 0px 10px;
+    color: #011c48;
+    padding: 0px 10px;
 }
 
 /* Botón de unirse */
 .sett-liga-card .sett-liga-unirse {
-    margin-left: auto;
-    opacity: 0;
-}
-
-.sett-liga-card:hover .sett-liga-unirse {
-    opacity: 1;
+    display: flex;
+    align-items: center;
 }
 
 .btn-unirse {
@@ -152,6 +174,7 @@
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-unirse:hover:not(:disabled) {
@@ -165,5 +188,3 @@
     cursor: not-allowed;
     box-shadow: none;
 }
-
-/* ///Botón unirse/// */
