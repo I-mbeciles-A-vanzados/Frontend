@@ -41,9 +41,9 @@ describe('LeaguesList', () => {
     render(<LeaguesList ligas={mockLigas} currentClubId={1} onUnirseClick={mockOnUnirseClick} />);
 
     expect(screen.getByText('Liga Pub')).toBeInTheDocument();
-    expect(screen.getByText('ABIERTA').closest('.liga-header')).toHaveTextContent('Liga Pub');
+    expect(screen.getByText('ABIERTA').closest('.sett-liga-card')).toHaveTextContent('Liga Pub');
     expect(screen.getByText('Liga Priv')).toBeInTheDocument();
-    expect(screen.getByText('EN CURSO').closest('.liga-header')).toHaveTextContent('Liga Priv');
+    expect(screen.getByText('EN CURSO').closest('.sett-liga-card')).toHaveTextContent('Liga Priv');
     expect(screen.queryByText(/No hay ligas disponibles/i)).not.toBeInTheDocument();
   });
 
@@ -158,20 +158,45 @@ describe('LeaguesList', () => {
   });
 
   it('8. Habilita el botón "Unirse" si el club tiene 6 o más jugadores', () => {
-      render(
-          <LeaguesList
-            ligas={mockLigas}
-            currentClubId={1}
-            onUnirseClick={mockOnUnirseClick}
-            cantidadJugadores={6}
-          />
-      );
+    render(
+        <LeaguesList
+          ligas={mockLigas}
+          currentClubId={1}
+          onUnirseClick={mockOnUnirseClick}
+          cantidadJugadores={6}
+        />
+    );
 
-      const botonUnirse = screen.getAllByRole('button', { name: /Unirse/i })[0];
-      expect(botonUnirse).toBeEnabled();
+    const botonUnirse = screen.getAllByRole('button', { name: /Unirse/i })[0];
+    expect(botonUnirse).toBeEnabled();
 
-      fireEvent.click(botonUnirse);
-      expect(mockOnUnirseClick).toHaveBeenCalledWith(mockLigas[0]);
+    fireEvent.click(botonUnirse);
+    expect(mockOnUnirseClick).toHaveBeenCalledWith(mockLigas[0]);
+  });
+
+  it('9. Renderiza el identificador de creador y aplica la clase "es-creador" si el club es el creador', () => {
+    // currentClubId = 10 (Coincide con el creador_id de 'Liga Pub')
+    render(
+      <LeaguesList
+        ligas={mockLigas}
+        currentClubId={10}
+        onUnirseClick={mockOnUnirseClick}
+      />
+    );
+
+    // Debe existir el badge de Tu Liga
+    const badgeTuLiga = screen.getByText(/Tu Liga/i);
+    expect(badgeTuLiga).toBeInTheDocument();
+
+    // La card creada por el club debe tener la clase 'es-creador' y contener el badge
+    const cardPropia = screen.getByText('Liga Pub').closest('.sett-liga-card');
+    expect(cardPropia).toHaveClass('es-creador');
+    expect(cardPropia).toContainElement(badgeTuLiga);
+
+    // La card ajena NO debe tener la clase 'es-creador' ni incluir el badge
+    const cardAjena = screen.getByText('Liga Priv').closest('.sett-liga-card');
+    expect(cardAjena).not.toHaveClass('es-creador');
+    expect(cardAjena).not.toHaveTextContent(/Tu Liga/i);
   });
 });
 

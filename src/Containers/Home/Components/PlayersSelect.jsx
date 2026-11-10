@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-
+import "../../../Styles/Home/PlayersSelect.css";
 /*
     Componente que permite seleccionar jugadores titulares y suplentes para un amistoso
     Se llama en ModalInvitarAmistoso
@@ -119,7 +119,10 @@ export default function PlayersSelect({
             </div>
 
             {/* Lista de jugadores */}
-            <div className="jugadores-grid">
+            <div 
+                className="jugadores-grid"
+                style={{ gridTemplateColumns: `repeat(${jugadores.length >= 12 ? 4 : jugadores.length >= 6 ? 3 : 2}, 1fr)` }}
+            >
                 {jugadores.map(jugador => {
                     const jId = jugador.jugador_id || jugador.id;
                     const isTitular = titularesIds.includes(jId);

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import HttpService from '../Services/HttpService';
 import { createWSService } from '../Services/WSService';
-import { ClubSocketContext, useFutGameContext, useUserContext } from './createContext';
+import { ClubSocketContext, useFutGameContext, useUserContext, useLigaContext } from './createContext';
 
 export const ClubWSProv = ({ children }) => {
     const navigate = useNavigate();
@@ -22,7 +22,11 @@ export const ClubWSProv = ({ children }) => {
         setListaInvitacionesRecibidas,
         setListaLigas
     } = useUserContext();
+
+    const { setPartidoEnCurso } = useLigaContext();
+    
     const { setPartidoId } = useFutGameContext();
+
     const clubId = clubInfo?.id;
 
     const [clubWSocketService] = useState(() => createWSService());
@@ -147,7 +151,8 @@ export const ClubWSProv = ({ children }) => {
             partidosAbiertosRef.current.add(String(partidoId));
 
             try {
-                // Guardamos el partidoId y ligaId en sessionStorage 
+                // Guardamos el partidoId y ligaId en sessionStorage
+                setPartidoEnCurso(true)
                 sessionStorage.setItem("partidoLiga", JSON.stringify({ partidoId, ligaId: payload.liga_id }));
                 await setPartidoId(partidoId);
                 navigate(`/partido/${partidoId}`);
@@ -208,7 +213,7 @@ export const ClubWSProv = ({ children }) => {
         clubWSocketService.disconnect();
         };
         // 3. Matriz de dependencias fija (evita reconexiones continuas y limpia el error de hooks)
-    }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, setListaLigas, navigate]);
+    }, [clubId, clubWSocketService, setListaClubes, setListaClubesInvitados, setListaInvitacionesRecibidas, setListaLigas, setPartidoEnCurso, navigate]);
 
     return (
         <ClubSocketContext.Provider value={{

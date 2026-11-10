@@ -46,11 +46,12 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick, canti
                 ) : (
                     ligasFiltradas.map((liga) => {
                         const isSelected = ligasSeleccionadasIds.includes(liga.liga_id);
+                        const isCreador = liga.creador_id === currentClubId;
 
                         return (
                             <div
                                 key={liga.liga_id}
-                                className="sett-liga-card"
+                                className={`sett-liga-card ${isCreador ? "es-creador" : ""}`}
                                 data-tooltip={!isSelected ? "Click para ver detalles" : undefined}
                                 onClick={() => setLigasSeleccionadasIds((prevIds) => 
                                     prevIds.includes(liga.liga_id)
@@ -60,22 +61,24 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick, canti
                             >
                                 <div className="liga">
                                     <div className="liga-header">
-                                        <span className="outfit-font text-sm2 txt-white nombre-liga">
-                                            {liga.nombre_liga}
-                                        </span>
-
-                                        {liga.estado && (
-                                            <span className={(liga.estado == "ABIERTA") 
-                                                ? "liga-estado liga-abierta"
-                                                : "liga-estado liga-en-curso"}>
-                                                {liga.estado}
+                                        <div className="liga-titulos">
+                                            <span className="outfit-font text-sm2 txt-white nombre-liga">
+                                                {liga.nombre_liga}
                                             </span>
-                                        )}
+
+                                            {/* Creador */}
+                                            {isCreador && (
+                                                <span className="badge-creador">
+                                                    🜲 Tu Liga
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
+
                                     {isSelected && (
                                         <div className="detalles-liga">
                                             <p><strong>Duración de partidos:</strong> {liga.duracion_partido} min</p>
-                                            <p><strong>Equipos:</strong> {liga.min_equipos} minimo ~ {liga.max_equipos} máximo</p>
+                                            <p><strong>Equipos:</strong> {liga.min_equipos} mínimo ~ {liga.max_equipos} máximo</p>
                                             <p>
                                                 <strong>Tipo:</strong>
                                                 <span className={liga.es_privada ? "txt-privada" : "txt-publica"}>
@@ -86,21 +89,32 @@ export default function LeaguesList({ ligas, currentClubId, onUnirseClick, canti
                                     )}
                                 </div>
 
-                                {!(liga.creador_id == currentClubId) && liga.estado === "ABIERTA" && (
-                                    <div className="sett-liga-unirse">
-                                        <button
-                                            type="button"
-                                            className="btn-unirse"
-                                            disabled={cantidadJugadores < 6}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onUnirseClick(liga);
-                                            }}
-                                        >
-                                            Unirse
-                                        </button>
-                                    </div>
-                                )}
+                                {/* Contenedor derecho: Estado + Botón */}
+                                <div className="sett-liga-derecha">
+                                    {liga.estado && (
+                                        <span className={(liga.estado === "ABIERTA") 
+                                            ? "liga-estado liga-abierta"
+                                            : "liga-estado liga-en-curso"}>
+                                            {liga.estado}
+                                        </span>
+                                    )}
+
+                                    {!isCreador && liga.estado === "ABIERTA" && (
+                                        <div className="sett-liga-unirse">
+                                            <button
+                                                type="button"
+                                                className="btn-unirse"
+                                                disabled={cantidadJugadores < 6}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onUnirseClick(liga);
+                                                }}
+                                            >
+                                                Unirse
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         );
                     })

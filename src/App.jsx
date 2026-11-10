@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, Navigate, Outlet, useParams } from 'react-router-dom';
 import { UserContextProv } from './Context/userContext';
 import { ClubWSProv } from './Context/clubWSContext';
 import { LigaContextProv } from './Context/ligaContext';
@@ -6,95 +6,77 @@ import { LigaWSProv } from './Context/ligaWSContext';
 import { FutGameContextProv } from './Context/futGameContext';
 import { FutGameWSProv } from './Context/futGameWSContext';
 
-//PAGES:
+// PAGES:
 import Home from "./Pages/Home";
 import Authentication from "./Pages/Auth";
 import FutGame from "./Pages/FutGame";
 import LeagueLobby from "./Pages/LeagueLobby";
 import LeagueLobbyStarted from "./Pages/LeagueLobbyStarted";
+import BehavioursGuide from "./Pages/BehavioursGuide";
+import { useLigaContext, useUserContext } from './Context/createContext';
+
+const RequireToken = () => {
+  const { token } = useUserContext();
+
+  if (!token) {
+    return <Navigate to="/authentication" replace />;
+  }
+
+  return (
+    <LigaContextProv>
+      <FutGameContextProv>
+        <ClubWSProv>
+          <LigaWSProv>
+            <FutGameWSProv>
+              <Outlet />
+            </FutGameWSProv>
+          </LigaWSProv>
+        </ClubWSProv>
+      </FutGameContextProv>
+    </LigaContextProv>
+  );
+};
+
+const RequireLiga = () => {
+  const { ligaId } = useLigaContext();
+  const { ligaIdParams } = useParams();
+
+  if (!(ligaIdParams === ligaId)) {
+    return <Navigate to="/home" replace />;
+  }
+
+  return <Outlet />;
+};
 
 function App() {
   return (
     <BrowserRouter>
       <UserContextProv>
         <Routes>
+          {/* Rutas Públicas */}
           <Route path="/" element={<Navigate to="/authentication" replace />} />
           <Route path="/authentication" element={<Authentication />} />
 
-          {/* Ruta /home */}
-          <Route
-            path="/home"
-            element={
-              <LigaContextProv>
-                <FutGameContextProv>
-                  <FutGameWSProv>
-                    <ClubWSProv>
-                      <Home />
-                    </ClubWSProv>
-                  </FutGameWSProv>
-                </FutGameContextProv>
-              </LigaContextProv>
-            }
-          />
+          {/* Rutas Protegidas por Token */}
+          <Route element={<RequireToken />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/guia_comportamiento" element={<BehavioursGuide />} />
+            <Route path="/partido/:partidoId" element={<FutGame />} />
+            <Route path="/prueba_comportamiento" element={<FutGame />} />
+            <Route path="/lobby/liga" element={<LeagueLobbyStarted />} />
 
-          {/* Ruta /partido */}
-          <Route
-            path="/partido/:partidoId"
-            element={
-              <FutGameContextProv>
-                <FutGameWSProv>
-                  <ClubWSProv>
-                    <FutGame />
-                  </ClubWSProv>
-                </FutGameWSProv>
-              </FutGameContextProv>
-            }
-          />
-          {/* Ruta prueba comportamiento */}
-          <Route
-            path="/prueba_comportamiento"
-            element={
-              <FutGameContextProv>
-                <FutGameWSProv>
-                  <ClubWSProv>
-                    <FutGame />
-                  </ClubWSProv>
-                </FutGameWSProv>
-              </FutGameContextProv>
-            }
-          />
+            {/* Exige tener ligaId */}
+            <Route element={<RequireLiga />}>
+              <Route path="/liga/:ligaIdParams" element={<LeagueLobby />} />
+            </Route>
+          </Route>
 
-          {/* Ruta /lobby/liga (lobby de la liga iniciada, se abre en otra pestaña) */}
-          <Route
-            path="/lobby/liga"
-            element={
-              <FutGameContextProv>
-                <ClubWSProv>
-                  <LigaContextProv>
-                    <LigaWSProv>
-                      <LeagueLobbyStarted />
-                    </LigaWSProv>
-                  </LigaContextProv>
-                </ClubWSProv>
-              </FutGameContextProv>
-            }
-          />
-
-          {/* Ruta /liga */}
-          <Route
-            path="/liga/:ligaId"
-            element={
-              <LigaContextProv>
-                <LigaWSProv>
-                  <LeagueLobby />
-                </LigaWSProv>
-              </LigaContextProv>
-            }
-          />
+          {/* Cualquier otra URL */}
+          <Route path="*" element={<Navigate to="/authentication" replace />} />
         </Routes>
       </UserContextProv>
     </BrowserRouter>
   );
 }
 
-export default App
+export default App;

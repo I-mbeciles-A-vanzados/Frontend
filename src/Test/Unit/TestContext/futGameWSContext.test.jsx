@@ -1,10 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
+
 import { UserContextProv } from '../../../Context/userContext.jsx';
 import { FutGameContextProv } from '../../../Context/futGameContext.jsx';
 import { FutGameWSProv } from '../../../Context/futGameWSContext.jsx';
 import { ClubWSProv } from '../../../Context/clubWSContext.jsx';
+import { LigaContextProv } from '../../../Context/ligaContext.jsx';
 
 import { useFutGameContext, useFutGameWSContext } from '../../../Context/createContext.jsx';
 
@@ -25,13 +27,15 @@ vi.mock('../../../Services/WSService', () => ({
 // Wrapper
 const wrapper = ({ children }) => (
     <UserContextProv>
-        <FutGameContextProv>
-            <FutGameWSProv>
-                <ClubWSProv>
-                    {children}
-                </ClubWSProv>
-            </FutGameWSProv>
-        </FutGameContextProv>
+        <LigaContextProv>
+            <FutGameContextProv>
+                <FutGameWSProv>
+                    <ClubWSProv>
+                        {children}
+                    </ClubWSProv>
+                </FutGameWSProv>
+            </FutGameContextProv>
+        </LigaContextProv>
     </UserContextProv>
 );
 
